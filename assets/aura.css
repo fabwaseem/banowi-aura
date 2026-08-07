@@ -568,7 +568,8 @@ p { text-wrap: pretty; }
 .drawer__panel {
   position: absolute;
   top: 8px; bottom: 8px; right: 8px;
-  width: min(430px, calc(100vw - 16px));
+  /* 100% (not 100vw) — vw includes the scrollbar gutter and overflows */
+  width: min(430px, calc(100% - 16px));
   background: var(--surface);
   border-radius: var(--radius-card);
   display: flex;
@@ -1080,16 +1081,24 @@ p { text-wrap: pretty; }
   border-top: 1px solid var(--hairline);
 }
 @media (min-width: 750px) { .footer__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1150px) { .footer__grid { grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 7fr)); column-gap: 48px; } }
+/* auto-fit keeps the layout honest whatever number of menu blocks are added */
+@media (min-width: 990px) {
+  .footer__grid {
+    grid-template-columns: minmax(260px, 1.5fr) repeat(auto-fit, minmax(170px, 1fr));
+    column-gap: clamp(28px, 4vw, 60px);
+  }
+}
 .footer__brand p { color: var(--ink-2); font-size: 14px; max-width: 34ch; margin-top: 12px; }
 .footer__social { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
 .footer__social a {
-  width: 40px; height: 40px;
+  width: 36px; height: 36px;
   display: inline-flex; align-items: center; justify-content: center;
   border-radius: 50%;
   border: 1px solid var(--hairline);
+  color: var(--ink);
   transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--spring);
 }
+/* square viewBoxes (see snippets/icon.liquid) mean one size fits every glyph */
 .footer__social a svg { width: 15px; height: 15px; fill: currentColor; }
 @media (hover: hover) { .footer__social a:hover { background: var(--ink); color: #fff; transform: translateY(-2px); } }
 .footer__col h3 {
@@ -1099,27 +1108,49 @@ p { text-wrap: pretty; }
   color: var(--ink-2);
   margin-bottom: 16px;
 }
-.footer__col ul { display: flex; flex-direction: column; gap: 10px; }
+.footer__links { display: flex; flex-direction: column; gap: 10px; list-style: none; padding: 0; margin: 0; }
 .footer__col a, .footer__col p { color: var(--ink); font-size: 14.5px; }
-.footer__col a { display: inline-block; transition: color var(--dur) var(--ease), transform var(--dur) var(--ease); }
-@media (hover: hover) { .footer__col a:hover { color: var(--pop); transform: translateX(3px); } }
-.footer__contact { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
-.footer__contact .trust-chip { background: var(--tile); }
-/* mega outlined wordmark */
+.footer__links a { display: inline-block; transition: color var(--dur) var(--ease), transform var(--dur) var(--ease); }
+@media (hover: hover) { .footer__links a:hover { color: var(--pop); transform: translateX(3px); } }
+.footer__contact { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+/* contact chips — these live inside .footer__col, whose `a` rule would otherwise
+   force display:inline-block and stack the icon above the label */
+.footer__col a.footer__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 16px;
+  border-radius: var(--radius-pill);
+  background: var(--tile);
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1;
+  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.footer__col a.footer__chip svg { width: 15px; height: 15px; flex: none; }
+@media (hover: hover) {
+  .footer__col a.footer__chip:hover { background: var(--surface); border-color: var(--hairline); color: var(--ink); transform: none; }
+  .footer__col a.footer__chip--wa:hover { background: color-mix(in srgb, #25d366 14%, var(--surface)); border-color: #25d366; }
+}
+.footer__chip--wa svg { color: #25d366; }
+
+/* mega outlined wordmark — cropped by its own box, never by the bar below it */
 .footer__mega {
   user-select: none;
   pointer-events: none;
   font-family: var(--font-heading);
   font-weight: 700;
-  line-height: 0.78;
+  line-height: 0.82;
   text-align: center;
   letter-spacing: -0.03em;
-  font-size: clamp(64px, 14.5vw, 218px);
+  font-size: clamp(56px, 13vw, 190px);
   color: transparent;
-  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 16%, transparent);
-  transform: translateY(0.12em);
+  -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 14%, transparent);
   white-space: nowrap;
   overflow: hidden;
+  padding-block: 0.06em 0.1em;
+  margin-bottom: 6px;
 }
 /* bottom bar */
 .footer__bottom {
@@ -1139,6 +1170,19 @@ p { text-wrap: pretty; }
 @media (hover: hover) { .footer__legal a:hover { color: var(--ink); } }
 .footer__payments { display: flex; gap: 6px; flex-wrap: wrap; }
 .footer__payments svg { height: 24px; width: auto; }
+
+/* mobile: one readable column, centred bottom bar, calmer wordmark */
+@media (max-width: 749px) {
+  .footer { margin-top: 20px; }
+  .footer__inner { padding-top: 30px; }
+  .footer__hello { gap: 18px; padding-bottom: 24px; }
+  .footer__grid { gap: 28px; padding: 26px 0; }
+  .footer__brand p { max-width: none; }
+  .footer__mega { font-size: clamp(52px, 19vw, 96px); -webkit-text-stroke-width: 1px; margin-bottom: 2px; }
+  .footer__bottom { flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-bottom: 26px; }
+  .footer__legal { justify-content: center; gap: 12px 16px; }
+  .footer__payments { justify-content: center; }
+}
 
 /* --------------------------------------------------------------------------
    15. PDP
@@ -1526,7 +1570,7 @@ p { text-wrap: pretty; }
   font-weight: 600;
   box-shadow: var(--shadow-lg);
   transition: transform 0.35s var(--spring);
-  max-width: calc(100vw - 32px);
+  max-width: calc(100% - 32px);
 }
 .toast.is-visible { transform: translate(-50%, 0); }
 
@@ -1794,7 +1838,7 @@ p { text-wrap: pretty; }
   .facet-wrap .facet-card {
     position: absolute;
     top: 8px; bottom: 8px; left: 8px;
-    width: min(360px, calc(100vw - 16px));
+    width: min(360px, calc(100% - 16px));
     overflow-y: auto;
     transform: translateX(calc(-100% - 16px));
     transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
@@ -1871,7 +1915,7 @@ p { text-wrap: pretty; }
   display: flex;
   align-items: center;
   gap: 14px;
-  width: min(620px, calc(100vw - 24px));
+  width: min(620px, calc(100% - 24px));
   padding: 8px 8px 8px 10px;
   background: color-mix(in srgb, var(--surface) 88%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(1.5);

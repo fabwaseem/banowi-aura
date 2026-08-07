@@ -4,16 +4,6 @@
       "type": "main-contact",
       "settings": {}
     },
-    "whatsapp": {
-      "type": "whatsapp-cta",
-      "settings": {
-        "eyebrow": "Fastest reply",
-        "title": "Prefer WhatsApp?",
-        "text": "<p>Skip the form — message us and we'll answer in minutes during the day.</p>",
-        "message": "Hi! I have a question and would like support.",
-        "tone": "green"
-      }
-    },
     "trust": {
       "type": "trust-bar",
       "blocks": {
@@ -25,5 +15,5 @@
       "settings": {}
     }
   },
-  "order": ["main", "whatsapp", "trust"]
+  "order": ["main", "trust"]
 }

@@ -9,6 +9,15 @@
   #shopify-section-{{ section.id }} .lookbook { --look-cols: {{ section.settings.columns }}; }
 {%- endstyle -%}
 
+{%- liquid
+  assign look_count = 0
+  for block in section.blocks
+    if block.settings.image != blank or block.settings.product != blank
+      assign look_count = look_count | plus: 1
+    endif
+  endfor
+-%}
+{%- if look_count > 0 or request.design_mode -%}
 <div class="section">
   <div class="container">
     {%- render 'section-head',
@@ -22,6 +31,13 @@
     <div class="lookbook reveal">
       {%- for block in section.blocks -%}
         {%- assign hot = block.settings.product -%}
+        {%- comment -%}
+          An empty tile is scaffolding, not content — show it only in the theme
+          editor so the merchant has something to click, never on the storefront.
+        {%- endcomment -%}
+        {%- unless request.design_mode -%}
+          {%- if block.settings.image == blank and hot == blank -%}{%- continue -%}{%- endif -%}
+        {%- endunless -%}
         <figure class="look-tile{% if block.settings.wide %} look-tile--wide{% endif %}" {{ block.shopify_attributes }}>
           {%- if block.settings.image != blank -%}
             {{
@@ -59,6 +75,7 @@
     </div>
   </div>
 </div>
+{%- endif -%}
 
 {% schema %}
 {

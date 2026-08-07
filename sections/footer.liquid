@@ -55,14 +55,17 @@
       {%- for block in section.blocks -%}
         {%- case block.type -%}
           {%- when 'menu' -%}
-            <div class="footer__col" {{ block.shopify_attributes }}>
-              <h3>{{ block.settings.title | default: block.settings.menu.title | escape }}</h3>
-              <ul>
-                {%- for link in block.settings.menu.links -%}
-                  <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
-                {%- endfor -%}
-              </ul>
-            </div>
+            {%- comment -%} an empty menu would render a bare heading, so skip it {%- endcomment -%}
+            {%- if block.settings.menu.links.size > 0 -%}
+              <div class="footer__col" {{ block.shopify_attributes }}>
+                <h3>{{ block.settings.title | default: block.settings.menu.title | escape }}</h3>
+                <ul class="footer__links">
+                  {%- for link in block.settings.menu.links -%}
+                    <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
           {%- when 'contact' -%}
             <div class="footer__col" {{ block.shopify_attributes }}>
               <h3>{{ block.settings.title | escape }}</h3>
@@ -72,17 +75,20 @@
                 {%- endif -%}
                 {%- if settings.whatsapp_enable and settings.whatsapp_number != blank -%}
                   {%- capture footer_wa -%}{%- render 'whatsapp-url', message: settings.whatsapp_message -%}{%- endcapture -%}
-                  <a class="trust-chip" href="{{ footer_wa | strip }}" target="_blank" rel="noopener noreferrer">
-                    {%- render 'icon', name: 'whatsapp', size: 14 %} {{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}
+                  <a class="footer__chip footer__chip--wa" href="{{ footer_wa | strip }}" target="_blank" rel="noopener noreferrer">
+                    {%- render 'icon', name: 'whatsapp', size: 15 -%}
+                    <span>{{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}</span>
                   </a>
                 {%- elsif settings.social_whatsapp_link != blank -%}
-                  <a class="trust-chip" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener">
-                    {%- render 'icon', name: 'whatsapp', size: 14 %} {{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}
+                  <a class="footer__chip footer__chip--wa" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener">
+                    {%- render 'icon', name: 'whatsapp', size: 15 -%}
+                    <span>{{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}</span>
                   </a>
                 {%- endif -%}
                 {%- if block.settings.email != blank -%}
-                  <a class="trust-chip" href="mailto:{{ block.settings.email }}">
-                    {%- render 'icon', name: 'mail', size: 14 %} {{ block.settings.email | escape }}
+                  <a class="footer__chip" href="mailto:{{ block.settings.email }}">
+                    {%- render 'icon', name: 'mail', size: 15 -%}
+                    <span>{{ block.settings.email | escape }}</span>
                   </a>
                 {%- endif -%}
                 {%- if block.settings.hours != blank -%}

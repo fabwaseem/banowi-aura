@@ -9,6 +9,7 @@
             "style": "cover",
             "title": "Trending now",
             "subtitle": "What everyone is adding to cart",
+            "collection": "trending",
             "link": "shopify://collections/trending"
           }
         },
@@ -18,6 +19,7 @@
             "style": "cover",
             "title": "The home edit",
             "subtitle": "Everyday upgrades for every room",
+            "collection": "home-kitchen",
             "link": "shopify://collections/home-kitchen"
           }
         }
@@ -32,6 +34,7 @@
         "cta_label": "Shop all products",
         "show_social": true,
         "image_style": "photo",
+        "fallback_collection": "trending",
         "float_value": "Fast delivery",
         "float_caption": "All across Pakistan"
       }
@@ -134,21 +137,6 @@
       "block_order": ["t1", "t2", "t3", "t4"],
       "settings": {}
     },
-    "lookbook": {
-      "type": "lookbook",
-      "blocks": {
-        "l1": { "type": "tile", "settings": {} },
-        "l2": { "type": "tile", "settings": {} },
-        "l3": { "type": "tile", "settings": {} },
-        "l4": { "type": "tile", "settings": {} }
-      },
-      "block_order": ["l1", "l2", "l3", "l4"],
-      "settings": { "eyebrow": "In the wild", "title": "Shop the look", "columns": 4 }
-    },
-    "whatsapp": {
-      "type": "whatsapp-cta",
-      "settings": {}
-    },
     "faq": {
       "type": "faq",
       "blocks": {
@@ -183,9 +171,7 @@
     "trust",
     "duo",
     "home_kitchen",
-    "lookbook",
     "quotes",
-    "whatsapp",
     "faq",
     "news"
   ]

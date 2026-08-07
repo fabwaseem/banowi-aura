@@ -51,6 +51,9 @@
 }
 .wa-float--right { right: var(--float-floor); align-items: flex-end; }
 .wa-float--left { left: var(--float-floor); align-items: flex-start; }
+/* bound against the viewport (not 100vw, which counts the scrollbar gutter) so
+   the panel can never push the page sideways on a narrow screen */
+.wa-float { max-width: calc(100% - (var(--float-floor) * 2)); }
 
 .wa-float__btn {
   position: relative;
@@ -102,7 +105,7 @@
 @media (max-width: 749px) { .wa-float__tip { display: none; } }
 
 .wa-panel {
-  width: min(320px, calc(100vw - 36px));
+  width: min(320px, 100%);
   background: var(--surface);
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
@@ -522,7 +525,13 @@ body:has(.wa-float) .to-top {
 /* --------------------------------------------------------------------------
    10. Social proof popups
    -------------------------------------------------------------------------- */
-.proof { position: fixed; z-index: calc(var(--z-drawer) - 14); bottom: var(--float-floor); pointer-events: none; }
+.proof {
+  position: fixed;
+  z-index: calc(var(--z-drawer) - 14);
+  bottom: var(--float-floor);
+  pointer-events: none;
+  max-width: calc(100% - (var(--float-floor) * 2));
+}
 .proof--left { left: var(--float-floor); }
 .proof--right { right: var(--float-floor); }
 .proof__card {
@@ -530,7 +539,7 @@ body:has(.wa-float) .to-top {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: min(330px, calc(100vw - 36px));
+  width: min(330px, 100%);
   padding: 12px;
   padding-right: 30px;
   background: var(--surface);
@@ -735,9 +744,19 @@ body:has(.wa-float) .to-top {
   background: var(--tile);
   color: var(--ink);
 }
+/* pin every glyph to the same square box — the brand icons carry a 512 viewBox
+   and would otherwise sit at a different optical size to the 24×24 stroke set */
+.trust-item__icon svg {
+  grid-area: 1 / 1;
+  width: 19px;
+  height: 19px;
+  display: block;
+}
 .trust-item:hover .trust-item__icon { background: var(--lime); }
-.trust-item strong { display: block; font-size: 13.5px; }
-.trust-item span { display: block; font-size: 12px; color: var(--ink-2); }
+/* scoped to the copy block — a bare `.trust-item span` also matches the icon
+   wrapper and outranks .trust-item__icon, which flattens it back to display:block */
+.trust-item__copy strong { display: block; font-size: 13.5px; }
+.trust-item__copy span { display: block; font-size: 12px; color: var(--ink-2); }
 
 .pay-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-top: 14px; }
 .pay-row__label { font-size: 12px; color: var(--ink-2); font-weight: 600; }
