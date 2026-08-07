@@ -1,0 +1,83 @@
+{%- comment -%}
+  sections/social-proof.liquid — rotating "people are looking at this" cards.
+
+  Only real catalogue data is shown: product title, image and price from a
+  collection you choose. No invented names, cities or purchase events.
+{%- endcomment -%}
+{%- liquid
+  assign col = section.settings.collection
+  assign data_id = 'aura-proof-' | append: section.id
+-%}
+{%- if section.settings.enabled and col != blank and col.products_count > 0 -%}
+  <script type="application/json" id="{{ data_id }}">
+    {
+      "products": [
+        {%- for product in col.products limit: section.settings.max_products -%}
+          {
+            "title": {{ product.title | json }},
+            "url": {{ product.url | json }},
+            "img": {% if product.featured_image %}{{ product.featured_image | image_url: width: 160, height: 160, crop: 'center' | json }}{% else %}null{% endif %},
+            "price": {{ product.price | money | strip_html | json }},
+            "was": {% if product.compare_at_price > product.price %}{{ product.compare_at_price | money | strip_html | json }}{% else %}null{% endif %},
+            "off": {% if product.compare_at_price > product.price %}{{ product.compare_at_price | minus: product.price | times: 100 | divided_by: product.compare_at_price }}{% else %}null{% endif %}
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ],
+      "hooks": [{{ section.settings.hook_1 | json }}, {{ section.settings.hook_2 | json }}, {{ section.settings.hook_3 | json }}],
+      "position": {{ section.settings.position | json }},
+      "showMobile": {{ section.settings.show_mobile }},
+      "initialDelay": {{ section.settings.initial_delay | times: 1000 }},
+      "minGap": {{ section.settings.min_gap | times: 1000 }},
+      "maxGap": {{ section.settings.max_gap | times: 1000 }},
+      "duration": {{ section.settings.duration | times: 1000 }},
+      "snooze": {{ section.settings.snooze | times: 60000 }}
+    }
+  </script>
+
+  <aura-proof class="proof proof--{{ section.settings.position }}" data-source="{{ data_id }}" hidden>
+    <div class="proof__card" role="status" aria-live="polite">
+      <img class="proof__img" alt="" width="64" height="64" loading="lazy" hidden>
+      <div class="proof__body">
+        <span class="proof__hook"></span>
+        <a class="proof__title"></a>
+        <div class="proof__price num"></div>
+      </div>
+      <button type="button" class="proof__close" aria-label="Dismiss">
+        {%- render 'icon', name: 'close', size: 13 -%}
+      </button>
+    </div>
+  </aura-proof>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Social proof popups",
+  "tag": "aside",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Enable popups", "default": true },
+    { "type": "collection", "id": "collection", "label": "Products to rotate", "info": "Only real product data is shown — title, image and price." },
+    { "type": "range", "id": "max_products", "min": 4, "max": 24, "step": 2, "label": "Max products", "default": 12 },
+    {
+      "type": "select",
+      "id": "position",
+      "label": "Desktop position",
+      "options": [
+        { "value": "left", "label": "Bottom left" },
+        { "value": "right", "label": "Bottom right" }
+      ],
+      "default": "left"
+    },
+    { "type": "checkbox", "id": "show_mobile", "label": "Show on mobile", "default": false },
+    { "type": "header", "content": "Timing" },
+    { "type": "range", "id": "initial_delay", "min": 3, "max": 60, "step": 1, "unit": "sec", "label": "First popup after", "default": 10 },
+    { "type": "range", "id": "min_gap", "min": 5, "max": 60, "step": 5, "unit": "sec", "label": "Min gap", "default": 20 },
+    { "type": "range", "id": "max_gap", "min": 10, "max": 120, "step": 5, "unit": "sec", "label": "Max gap", "default": 50 },
+    { "type": "range", "id": "duration", "min": 3, "max": 15, "step": 1, "unit": "sec", "label": "Visible for", "default": 6 },
+    { "type": "range", "id": "snooze", "min": 5, "max": 120, "step": 5, "unit": "min", "label": "Snooze after dismiss", "default": 30 },
+    { "type": "header", "content": "Messages" },
+    { "type": "text", "id": "hook_1", "label": "Message 1", "default": "🔥 Trending now" },
+    { "type": "text", "id": "hook_2", "label": "Message 2", "default": "⭐ Customer favourite" },
+    { "type": "text", "id": "hook_3", "label": "Message 3", "default": "🚚 Cash on delivery" }
+  ]
+}
+{% endschema %}

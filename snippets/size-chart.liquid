@@ -1,0 +1,32 @@
+{%- comment -%}
+  Size / spec chart trigger + dialog. The body comes from a Shopify page so the
+  same table can be reused across products.
+
+  Accepts:
+  - page_handle: {String} handle of the page holding the table
+  - label:       {String} trigger label
+{%- endcomment -%}
+{%- liquid
+  assign chart_page = pages[page_handle]
+-%}
+{%- if chart_page != blank and chart_page.content != blank -%}
+  <button type="button" class="size-chart__trigger" data-drawer-open="size-chart-modal">
+    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="2" y="8" width="20" height="8" rx="2"/><path d="M6 8v3M10 8v5M14 8v3M18 8v5"/>
+    </svg>
+    {{ label | default: 'Size guide' | escape }}
+  </button>
+
+  <div id="size-chart-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ chart_page.title | escape }}">
+    <div class="modal__scrim"></div>
+    <div class="modal__card modal__card--sheet">
+      <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+        {%- render 'icon', name: 'close', size: 16 -%}
+      </button>
+      <div class="size-chart">
+        <h2 class="size-chart__title">{{ chart_page.title | escape }}</h2>
+        <div class="rte size-chart__body">{{ chart_page.content }}</div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}

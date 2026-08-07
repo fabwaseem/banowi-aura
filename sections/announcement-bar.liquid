@@ -1,0 +1,113 @@
+{%- comment -%}
+  sections/announcement-bar.liquid — top strip with rotating messages, an
+  optional live countdown, and quick links. Sits above the header group.
+{%- endcomment -%}
+{%- liquid
+  assign has_blocks = false
+  if section.blocks.size > 0
+    assign has_blocks = true
+  endif
+-%}
+{%- if has_blocks -%}
+  {%- style -%}
+    #shopify-section-{{ section.id }} .abar {
+      background: {{ section.settings.bg }};
+      color: {{ section.settings.fg }};
+    }
+    #shopify-section-{{ section.id }} .abar a { color: inherit; }
+  {%- endstyle -%}
+
+  <div class="abar" data-abar data-interval="{{ section.settings.rotate_seconds }}">
+    <div class="container abar__inner">
+      {%- if section.settings.show_left and section.settings.left_text != blank -%}
+        <span class="abar__side abar__side--left">{{ section.settings.left_text | escape }}</span>
+      {%- endif -%}
+
+      <div class="abar__rail" data-abar-rail>
+        {%- for block in section.blocks -%}
+          <div class="abar__msg{% if forloop.first %} is-active{% endif %}" data-abar-msg {{ block.shopify_attributes }}>
+            {%- if block.settings.icon != 'none' -%}
+              {%- render 'icon', name: block.settings.icon, size: 14 -%}
+            {%- endif -%}
+            {%- if block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}">{{ block.settings.text | escape }}</a>
+            {%- else -%}
+              <span>{{ block.settings.text | escape }}</span>
+            {%- endif -%}
+            {%- if block.settings.countdown_to != blank -%}
+              <span class="abar__count" data-countdown="{{ block.settings.countdown_to }}" data-expire-text="{{ block.settings.expired_text | escape }}">
+                <b data-cd-d>00</b>d <b data-cd-h>00</b>h <b data-cd-m>00</b>m <b data-cd-s>00</b>s
+              </span>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.show_right -%}
+        <span class="abar__side abar__side--right">
+          {%- if settings.whatsapp_enable and settings.whatsapp_number != blank -%}
+            {%- capture abar_msg -%}{{ settings.whatsapp_message | default: 'Hi! I have a question.' }}{%- endcapture -%}
+            {%- capture abar_href -%}{%- render 'whatsapp-url', message: abar_msg -%}{%- endcapture -%}
+            <a href="{{ abar_href | strip }}" target="_blank" rel="noopener noreferrer">
+              {%- render 'icon', name: 'whatsapp', size: 13 -%} {{ settings.whatsapp_number }}
+            </a>
+          {%- elsif section.settings.right_link != blank -%}
+            <a href="{{ section.settings.right_link }}">{{ section.settings.right_text | escape }}</a>
+          {%- endif -%}
+        </span>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "tag": "aside",
+  "settings": [
+    { "type": "color", "id": "bg", "label": "Background", "default": "#101418" },
+    { "type": "color", "id": "fg", "label": "Text", "default": "#ffffff" },
+    { "type": "range", "id": "rotate_seconds", "min": 3, "max": 15, "step": 1, "unit": "sec", "label": "Rotate every", "default": 5 },
+    { "type": "header", "content": "Sides (desktop only)" },
+    { "type": "checkbox", "id": "show_left", "label": "Show left text", "default": true },
+    { "type": "text", "id": "left_text", "label": "Left text", "default": "Cash on delivery nationwide" },
+    { "type": "checkbox", "id": "show_right", "label": "Show right link", "default": true },
+    { "type": "text", "id": "right_text", "label": "Right text", "default": "Track order" },
+    { "type": "url", "id": "right_link", "label": "Right link" }
+  ],
+  "blocks": [
+    {
+      "type": "message",
+      "name": "Message",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Free shipping over Rs 3,000" },
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "truck", "label": "Truck" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "package", "label": "Package" }
+          ],
+          "default": "truck"
+        },
+        { "type": "url", "id": "link", "label": "Link" },
+        { "type": "text", "id": "countdown_to", "label": "Countdown to", "info": "ISO date, e.g. 2026-12-31T23:59. Leave blank for no timer." },
+        { "type": "text", "id": "expired_text", "label": "Text when the timer ends", "default": "Offer ended" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar",
+      "blocks": [
+        { "type": "message" },
+        { "type": "message", "settings": { "text": "7-day easy returns", "icon": "shield" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

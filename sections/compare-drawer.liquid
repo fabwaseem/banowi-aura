@@ -1,0 +1,42 @@
+{%- comment -%}
+  sections/compare-drawer.liquid — side-by-side comparison tray.
+
+  The bar sits at the bottom once anything is selected; opening it renders a
+  spec table built client-side from /products/{handle}.js, so no page reload and
+  no server round trip per pick.
+{%- endcomment -%}
+{%- if settings.compare_enable -%}
+  <div class="cp-bar" data-compare-bar hidden aria-live="polite">
+    <div class="cp-bar__inner">
+      <div class="cp-bar__slots" data-compare-slots></div>
+      <div class="cp-bar__actions">
+        <button type="button" class="btn btn--ink" data-compare-open>
+          Compare <span class="num" data-compare-count>0</span>
+        </button>
+        <button type="button" class="btn--ghost" data-compare-clear>Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="compare-drawer" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Compare products">
+    <div class="modal__scrim"></div>
+    <div class="modal__card modal__card--wide">
+      <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+        {%- render 'icon', name: 'close', size: 16 -%}
+      </button>
+      <div class="cp-table-wrap" data-compare-body>
+        <div class="modal__loading"><div class="spinner"></div></div>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Compare tray",
+  "tag": "aside",
+  "settings": [
+    { "type": "paragraph", "content": "Turn compare on in Theme settings → Wishlist & compare. Add this section once, in the footer group." }
+  ]
+}
+{% endschema %}

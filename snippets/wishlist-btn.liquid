@@ -1,0 +1,26 @@
+{%- comment -%}
+  Wishlist toggle. State lives in localStorage (aura:wishlist) and is painted by
+  aura-plus.js on load, so it works for guests and stays out of the cache key.
+
+  Accepts:
+  - product: {Object}
+  - style: 'floating' (card corner) | 'inline' (PDP row)
+{%- endcomment -%}
+{%- if settings.wishlist_enable and product != blank -%}
+  {%- assign wl_style = style | default: 'floating' -%}
+  <button
+    type="button"
+    class="wl-btn wl-btn--{{ wl_style }}"
+    data-wishlist="{{ product.handle }}"
+    aria-pressed="false"
+    aria-label="Add {{ product.title | escape }} to wishlist"
+    title="Save for later"
+  >
+    <svg class="wl-btn__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20.5C7 16.6 3.5 13.3 3.5 9.6 3.5 7 5.5 5 8 5c1.6 0 3.1.8 4 2.1C12.9 5.8 14.4 5 16 5c2.5 0 4.5 2 4.5 4.6 0 3.7-3.5 7-8.5 10.9Z"/>
+    </svg>
+    {%- if wl_style == 'inline' -%}
+      <span data-wishlist-label>Save</span>
+    {%- endif -%}
+  </button>
+{%- endif -%}

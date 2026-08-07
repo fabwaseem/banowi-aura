@@ -78,6 +78,13 @@
       </div>
     {%- endform -%}
 
+    {%- render 'whatsapp-order-btn', product: product, variant: variant -%}
+
+    <div class="pdp__actions-row">
+      {%- render 'wishlist-btn', product: product, style: 'inline' -%}
+      {%- render 'compare-btn', product: product, style: 'inline' -%}
+    </div>
+
     {%- if product.description != blank -%}
       <p class="rte" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden">
         {{ product.description | strip_html | truncate: 180 }}

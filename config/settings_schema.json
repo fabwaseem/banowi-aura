@@ -35,6 +35,75 @@
     ]
   },
   {
+    "name": "WhatsApp",
+    "settings": [
+      { "type": "checkbox", "id": "whatsapp_enable", "label": "Enable WhatsApp features", "default": true, "info": "Master switch for the floating bubble, the product button, the cart button and every WhatsApp link in the theme." },
+      { "type": "text", "id": "whatsapp_number", "label": "WhatsApp number", "info": "Country code first, digits only — no +, spaces or dashes. Example: 923055274117", "default": "923055274117" },
+      { "type": "textarea", "id": "whatsapp_message", "label": "Default message", "info": "Used wherever no page-specific message applies.", "default": "Hi! I'd like to place an order." },
+
+      { "type": "header", "content": "Floating bubble" },
+      { "type": "checkbox", "id": "whatsapp_float_enable", "label": "Show floating bubble", "default": true },
+      { "type": "text", "id": "whatsapp_float_label", "label": "Tooltip", "default": "Chat on WhatsApp" },
+      {
+        "type": "select",
+        "id": "whatsapp_float_position",
+        "label": "Position",
+        "options": [
+          { "value": "right", "label": "Bottom right" },
+          { "value": "left", "label": "Bottom left" }
+        ],
+        "default": "right"
+      },
+      { "type": "text", "id": "whatsapp_greeting", "label": "Panel greeting", "default": "Hi there 👋 How can we help?" },
+      { "type": "text", "id": "whatsapp_reply_note", "label": "Reply time note", "default": "Typically replies within minutes" },
+      { "type": "text", "id": "whatsapp_panel_cta", "label": "Panel button label", "default": "Start chat" },
+      { "type": "text", "id": "whatsapp_chip_1", "label": "Quick reply 1", "info": "Leave all three blank to make the bubble a plain link with no panel.", "default": "Is cash on delivery available?" },
+      { "type": "text", "id": "whatsapp_chip_2", "label": "Quick reply 2", "default": "How long does delivery take?" },
+      { "type": "text", "id": "whatsapp_chip_3", "label": "Quick reply 3", "default": "I want to track my order" },
+
+      { "type": "header", "content": "Product page" },
+      { "type": "checkbox", "id": "whatsapp_product_enable", "label": "Show Order on WhatsApp button", "default": true },
+      { "type": "text", "id": "whatsapp_product_label", "label": "Button label", "default": "Order on WhatsApp" },
+      {
+        "type": "textarea",
+        "id": "whatsapp_product_template",
+        "label": "Message template",
+        "info": "Tokens: [title] [price] [qty] [url]. The message updates live as the shopper changes variant or quantity.",
+        "default": "Hi! I want to order:\n*[title]*\nPrice: [price]\nQty: [qty]\nLink: [url]"
+      },
+
+      { "type": "header", "content": "Cart" },
+      { "type": "checkbox", "id": "whatsapp_cart_enable", "label": "Show Order on WhatsApp in the cart", "default": true, "info": "Sends the full cart — every line, quantity and the subtotal — as a prefilled message." },
+      { "type": "text", "id": "whatsapp_cart_label", "label": "Cart button label", "default": "Order on WhatsApp" }
+    ]
+  },
+  {
+    "name": "Wishlist & compare",
+    "settings": [
+      { "type": "checkbox", "id": "wishlist_enable", "label": "Enable wishlist", "default": true, "info": "Saves to the shopper's browser — no account needed. Create a page with the handle 'wishlist' using the Wishlist template." },
+      { "type": "checkbox", "id": "compare_enable", "label": "Enable compare", "default": true, "info": "Up to 4 products, side by side in a table." }
+    ]
+  },
+  {
+    "name": "Urgency & delivery",
+    "settings": [
+      { "type": "checkbox", "id": "stock_meter_enable", "label": "Show stock meter", "default": true, "info": "Only appears when Shopify actually tracks inventory for the variant." },
+      { "type": "range", "id": "stock_meter_threshold", "min": 2, "max": 50, "step": 1, "label": "Low stock at or below", "default": 10 },
+      { "type": "text", "id": "stock_meter_sold_note", "label": "Low stock note", "default": "Selling fast" },
+      { "type": "header", "content": "Delivery estimate" },
+      { "type": "checkbox", "id": "delivery_estimate_enable", "label": "Show delivery estimate", "default": true },
+      { "type": "range", "id": "delivery_min_days", "min": 1, "max": 20, "step": 1, "unit": "d", "label": "Fastest", "default": 2 },
+      { "type": "range", "id": "delivery_max_days", "min": 1, "max": 30, "step": 1, "unit": "d", "label": "Slowest", "default": 5 },
+      { "type": "range", "id": "delivery_cutoff_hour", "min": 8, "max": 22, "step": 1, "label": "Same-day dispatch cut-off (24h)", "default": 16 }
+    ]
+  },
+  {
+    "name": "Product cards",
+    "settings": [
+      { "type": "checkbox", "id": "card_swatches_enable", "label": "Show colour swatches", "default": true, "info": "Reads the product's Color / Colour / Shade option and swaps the card image on hover." }
+    ]
+  },
+  {
     "name": "Social links",
     "settings": [
       { "type": "url", "id": "social_instagram_link", "label": "Instagram" },

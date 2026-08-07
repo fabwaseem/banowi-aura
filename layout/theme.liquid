@@ -51,7 +51,9 @@
     </style>
 
     {{ 'aura.css' | asset_url | stylesheet_tag: preload: true }}
+    {{ 'aura-plus.css' | asset_url | stylesheet_tag }}
     <script src="{{ 'aura.js' | asset_url }}" defer></script>
+    <script src="{{ 'aura-plus.js' | asset_url }}" defer></script>
     <script>
       window.Aura = {
         moneyFormat: {{ shop.money_format | json }},
@@ -75,6 +77,9 @@
 
     {% section 'cart-drawer' %}
     {% section 'mobile-dock' %}
+    {% section 'compare-drawer' %}
+    {% section 'newsletter-popup' %}
+    {% section 'social-proof' %}
 
     <div id="quick-view-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Quick view">
       <div class="modal__scrim"></div>
@@ -85,6 +90,8 @@
         <div data-modal-body></div>
       </div>
     </div>
+
+    {%- render 'whatsapp-float' -%}
 
     <button class="arrow-btn arrow-btn--ink to-top" type="button" aria-label="Back to top">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>

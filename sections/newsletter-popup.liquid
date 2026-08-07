@@ -1,0 +1,104 @@
+{%- comment -%}
+  sections/newsletter-popup.liquid — one-time welcome offer modal.
+
+  Opens on a timer or on exit intent, remembers dismissal in localStorage, and
+  never fires for a visitor who already subscribed in this browser.
+{%- endcomment -%}
+{%- if section.settings.enabled -%}
+  <div
+    class="modal news-pop"
+    id="newsletter-popup"
+    data-news-pop
+    data-delay="{{ section.settings.delay | times: 1000 }}"
+    data-exit-intent="{{ section.settings.exit_intent }}"
+    data-remember-days="{{ section.settings.remember_days }}"
+    data-mobile="{{ section.settings.show_mobile }}"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ section.settings.title | escape }}"
+  >
+    <div class="modal__scrim"></div>
+    <div class="modal__card news-pop__card">
+      <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+        {%- render 'icon', name: 'close', size: 16 -%}
+      </button>
+
+      {%- if section.settings.image != blank -%}
+        <div class="news-pop__media">
+          {{ section.settings.image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '400,600,800', sizes: '(min-width: 750px) 40vw, 90vw', alt: '' }}
+        </div>
+      {%- endif -%}
+
+      <div class="news-pop__body">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="chip chip--lime">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="news-pop__title">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.text != blank -%}
+          <div class="rte">{{ section.settings.text }}</div>
+        {%- endif -%}
+
+        {%- form 'customer', class: 'pill-form', data-news-form: '' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter,popup">
+          <input
+            class="input"
+            type="email"
+            name="contact[email]"
+            placeholder="{{ section.settings.placeholder | default: 'you@email.com' | escape }}"
+            aria-label="Email"
+            required
+          >
+          <button class="btn btn--lime" type="submit">
+            {{ section.settings.button_label | default: 'Get the code' | escape }}
+            {%- render 'icon', name: 'arrow-right', size: 15 -%}
+          </button>
+          {%- if form.posted_successfully? -%}
+            <p class="form-status form-status--ok">{{ section.settings.success_text | default: 'You are in — check your inbox.' | escape }}</p>
+          {%- elsif form.errors -%}
+            <p class="form-status form-status--err">{{ form.errors.messages.email }}</p>
+          {%- endif -%}
+        {%- endform -%}
+
+        {%- if settings.whatsapp_enable and section.settings.show_whatsapp -%}
+          {%- capture np_msg -%}{{ section.settings.whatsapp_message | default: 'Hi! Send me the welcome offer please.' }}{%- endcapture -%}
+          {%- capture np_href -%}{%- render 'whatsapp-url', message: np_msg -%}{%- endcapture -%}
+          <a class="btn btn--wa btn--full" href="{{ np_href | strip }}" target="_blank" rel="noopener noreferrer">
+            {%- render 'icon', name: 'whatsapp', size: 16 -%} {{ section.settings.whatsapp_label | default: 'Get it on WhatsApp' | escape }}
+          </a>
+        {%- endif -%}
+
+        <button type="button" class="news-pop__dismiss" data-drawer-close>
+          {{ section.settings.dismiss_label | default: 'No thanks, I’ll pay full price' | escape }}
+        </button>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Newsletter popup",
+  "tag": "aside",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Enable popup", "default": true },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Welcome offer" },
+    { "type": "text", "id": "title", "label": "Title", "default": "10% off your first order" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Drop your email and we'll send the code straight away. One email a week, no noise.</p>" },
+    { "type": "text", "id": "placeholder", "label": "Input placeholder", "default": "you@email.com" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Get the code" },
+    { "type": "text", "id": "success_text", "label": "Success message", "default": "You are in — check your inbox." },
+    { "type": "text", "id": "dismiss_label", "label": "Dismiss link", "default": "No thanks, I’ll pay full price" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    { "type": "header", "content": "WhatsApp" },
+    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp button", "default": true },
+    { "type": "text", "id": "whatsapp_label", "label": "WhatsApp button label", "default": "Get it on WhatsApp" },
+    { "type": "textarea", "id": "whatsapp_message", "label": "WhatsApp message", "default": "Hi! Send me the welcome offer please." },
+    { "type": "header", "content": "Behaviour" },
+    { "type": "range", "id": "delay", "min": 3, "max": 60, "step": 1, "unit": "sec", "label": "Open after", "default": 12 },
+    { "type": "checkbox", "id": "exit_intent", "label": "Also open on exit intent (desktop)", "default": true },
+    { "type": "checkbox", "id": "show_mobile", "label": "Show on mobile", "default": true },
+    { "type": "range", "id": "remember_days", "min": 1, "max": 90, "step": 1, "unit": "d", "label": "Do not ask again for", "default": 14 }
+  ]
+}
+{% endschema %}

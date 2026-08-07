@@ -1,0 +1,22 @@
+{%- comment -%}
+  Builds a wa.me URL with an optional prefilled message.
+
+  Accepts:
+  - message: {String} prefilled chat text (optional)
+  - number:  {String} override number (optional)
+
+  Usage:
+  {%- capture wa_href -%}{%- render 'whatsapp-url', message: msg -%}{%- endcapture -%}
+{%- endcomment -%}
+{%- liquid
+  assign wa_num = number | default: settings.whatsapp_number
+  if wa_num == blank
+    assign wa_num = settings.social_whatsapp_link | split: 'wa.me/' | last | split: '?' | first
+  endif
+  assign wa_num = wa_num | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')' | strip
+-%}
+{%- if message != blank -%}
+  https://wa.me/{{ wa_num }}?text={{ message | strip | url_encode }}
+{%- else -%}
+  https://wa.me/{{ wa_num }}
+{%- endif -%}

@@ -39,6 +39,9 @@
       {%- endif -%}
     </div>
 
+    {%- render 'wishlist-btn', product: product, style: 'floating' -%}
+    {%- render 'compare-btn', product: product, style: 'floating' -%}
+
     {%- if product.available -%}
       {%- if product.variants.size == 1 and product.selling_plan_groups.size == 0 -%}
         <button
@@ -68,5 +71,6 @@
     <div class="pcard__bottom">
       {%- render 'price', product: product -%}
     </div>
+    {%- render 'card-swatches', product: product -%}
   </div>
 </article>

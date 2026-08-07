@@ -3,9 +3,27 @@
     "main": {
       "type": "main-contact",
       "settings": {}
+    },
+    "whatsapp": {
+      "type": "whatsapp-cta",
+      "settings": {
+        "eyebrow": "Fastest reply",
+        "title": "Prefer WhatsApp?",
+        "text": "<p>Skip the form — message us and we'll answer in minutes during the day.</p>",
+        "message": "Hi! I have a question and would like support.",
+        "tone": "green"
+      }
+    },
+    "trust": {
+      "type": "trust-bar",
+      "blocks": {
+        "t1": { "type": "promise", "settings": { "icon": "truck", "title": "Free delivery over Rs 3,000", "text": "Nationwide, 2–5 working days" } },
+        "t2": { "type": "promise", "settings": { "icon": "refresh", "title": "7-day returns", "text": "No questions, no restocking fee" } },
+        "t3": { "type": "promise", "settings": { "icon": "shield", "title": "Checked before dispatch", "text": "Every order opened and inspected" } }
+      },
+      "block_order": ["t1", "t2", "t3"],
+      "settings": {}
     }
   },
-  "order": [
-    "main"
-  ]
+  "order": ["main", "whatsapp", "trust"]
 }

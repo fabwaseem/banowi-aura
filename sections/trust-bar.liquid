@@ -1,0 +1,90 @@
+{%- comment -%}
+  sections/trust-bar.liquid — icon promises row + optional payment badges.
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    <div class="trust-bar card reveal">
+      {%- for block in section.blocks -%}
+        <div class="trust-item" {{ block.shopify_attributes }}>
+          <span class="trust-item__icon">{%- render 'icon', name: block.settings.icon, size: 19 -%}</span>
+          <div>
+            <strong>{{ block.settings.title | escape }}</strong>
+            {%- if block.settings.text != blank -%}
+              <span>{{ block.settings.text | escape }}</span>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.show_payments -%}
+      <div class="pay-row">
+        <span class="pay-row__label">{{ section.settings.payments_label | escape }}</span>
+        <div class="pay-row__icons">
+          {%- for type in shop.enabled_payment_types -%}
+            {{ type | payment_type_svg_tag: class: 'pay-icon' }}
+          {%- endfor -%}
+          {%- if section.settings.show_cod -%}
+            <span class="pay-cod">{{ section.settings.cod_label | escape }}</span>
+          {%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Trust bar",
+  "tag": "section",
+  "settings": [
+    { "type": "checkbox", "id": "show_payments", "label": "Show payment badges", "default": true },
+    { "type": "text", "id": "payments_label", "label": "Payments label", "default": "Pay how you like" },
+    { "type": "checkbox", "id": "show_cod", "label": "Show cash-on-delivery badge", "default": true },
+    { "type": "text", "id": "cod_label", "label": "COD label", "default": "Cash on delivery" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 12 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 12 }
+  ],
+  "blocks": [
+    {
+      "type": "promise",
+      "name": "Promise",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Truck" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "refresh", "label": "Refresh" },
+            { "value": "package", "label": "Package" },
+            { "value": "check", "label": "Check" },
+            { "value": "sparkle", "label": "Sparkle" },
+            { "value": "whatsapp", "label": "WhatsApp" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Free delivery over Rs 3,000" },
+        { "type": "text", "id": "text", "label": "Text", "default": "Nationwide, 2–5 working days" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Trust bar",
+      "blocks": [
+        { "type": "promise" },
+        { "type": "promise", "settings": { "icon": "refresh", "title": "7-day returns", "text": "No questions, no restocking fee" } },
+        { "type": "promise", "settings": { "icon": "shield", "title": "Checked before dispatch", "text": "Every order opened and inspected" } },
+        { "type": "promise", "settings": { "icon": "whatsapp", "title": "Order on WhatsApp", "text": "We reply within minutes" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -15,13 +15,25 @@
     return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); };
   };
 
+  /* Shopify encodes precision and separators in the placeholder name itself
+     ({{amount}}, {{amount_no_decimals_with_comma_separator}}, …), so read them
+     off the shop's money format rather than guessing with toLocaleString —
+     otherwise trailing zeros get dropped and 2658.10 prints as 2,658.1 */
   const money = (cents) => {
     const fmt = window.Aura?.moneyFormat || 'Rs {{amount}}';
-    const amount = (cents / 100).toLocaleString(undefined, {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
+    const value = (Number(cents) || 0) / 100;
+
+    return fmt.replace(/\{\{\s*(\w+)\s*\}\}/, (_, name) => {
+      let thousands = ',';
+      let decimal = '.';
+      if (name.includes('comma_separator')) { thousands = '.'; decimal = ','; }
+      else if (name.includes('space_separator')) { thousands = ' '; decimal = ','; }
+      else if (name.includes('apostrophe_separator')) { thousands = "'"; decimal = '.'; }
+
+      const [whole, frac] = value.toFixed(name.includes('no_decimals') ? 0 : 2).split('.');
+      const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, thousands);
+      return frac ? grouped + decimal + frac : grouped;
     });
-    return fmt.replace(/\{\{\s*amount[^}]*\}\}/, amount);
   };
 
   /* ---------------- toast ---------------- */
@@ -280,7 +292,7 @@
     apply();
   };
   $$('[data-product-form]').forEach(initProductForm);
-  window.Aura = Object.assign(window.Aura || {}, { initProductForm, addToCart, toast, openLayer, closeLayers });
+  window.Aura = Object.assign(window.Aura || {}, { initProductForm, addToCart, toast, openLayer, closeLayers, money });
 
   /* ---------------- PDP gallery ---------------- */
   const gallery = $('[data-gallery]');

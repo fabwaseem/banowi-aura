@@ -1,0 +1,26 @@
+{%- comment -%}
+  Compare toggle. Selection is kept in localStorage (aura:compare, max 4) and
+  rendered into the compare drawer by aura-plus.js.
+
+  Accepts:
+  - product: {Object}
+  - style: 'floating' | 'inline'
+{%- endcomment -%}
+{%- if settings.compare_enable and product != blank -%}
+  {%- assign cp_style = style | default: 'floating' -%}
+  <button
+    type="button"
+    class="cp-btn cp-btn--{{ cp_style }}"
+    data-compare="{{ product.handle }}"
+    aria-pressed="false"
+    aria-label="Compare {{ product.title | escape }}"
+    title="Add to compare"
+  >
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 7h7M4 17h7M17 4v16"/><path d="m13 8 4-4 4 4"/>
+    </svg>
+    {%- if cp_style == 'inline' -%}
+      <span data-compare-label>Compare</span>
+    {%- endif -%}
+  </button>
+{%- endif -%}

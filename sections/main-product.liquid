@@ -93,6 +93,8 @@
           </button>
         </div>
 
+        {%- render 'stock-meter', variant: variant, product: product -%}
+
         {%- form 'product', product, data-ajax-cart: '' -%}
           <input type="hidden" name="id" value="{{ variant.id }}">
 
@@ -118,8 +120,13 @@
                   </div>
                 </fieldset>
               {%- endfor -%}
+              {%- if section.settings.size_chart_page != blank -%}
+                {%- render 'size-chart', page_handle: section.settings.size_chart_page, label: section.settings.size_chart_label -%}
+              {%- endif -%}
             </div>
           {%- endunless -%}
+
+          {%- render 'quantity-breaks', product: product, variant: variant, blocks: section.blocks -%}
 
           <div class="pdp__buy" data-buy-box>
             <div class="qty">
@@ -144,16 +151,16 @@
           {%- endif -%}
         {%- endform -%}
 
-        {%- if settings.social_whatsapp_link != blank and section.settings.show_whatsapp -%}
-          <a
-            class="btn btn--outline btn--full"
-            href="{{ settings.social_whatsapp_link }}"
-            target="_blank"
-            rel="noopener"
-          >
-            {%- render 'icon', name: 'whatsapp', size: 16 %} Order on WhatsApp
-          </a>
+        {%- if section.settings.show_whatsapp -%}
+          {%- render 'whatsapp-order-btn', product: product, variant: variant -%}
         {%- endif -%}
+
+        <div class="pdp__actions-row">
+          {%- render 'wishlist-btn', product: product, style: 'inline' -%}
+          {%- render 'compare-btn', product: product, style: 'inline' -%}
+        </div>
+
+        {%- render 'delivery-estimate' -%}
 
         <div class="pdp__trust">
           {%- for block in section.blocks -%}
@@ -215,8 +222,11 @@
   "settings": [
     { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false },
     { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout button", "default": false },
-    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp order button", "default": true },
+    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp order button", "default": true, "info": "Configure the number and message in Theme settings → WhatsApp." },
     { "type": "checkbox", "id": "show_sticky_atc", "label": "Show sticky add-to-cart bar", "default": true },
+    { "type": "header", "content": "Size guide" },
+    { "type": "text", "id": "size_chart_page", "label": "Size guide page handle", "info": "Handle of a page holding the table, e.g. size-guide. Leave blank to hide." },
+    { "type": "text", "id": "size_chart_label", "label": "Size guide link label", "default": "Size guide" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 16 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 36 }
   ],
@@ -239,6 +249,19 @@
           "default": "truck"
         },
         { "type": "text", "id": "text", "label": "Text", "default": "Cash on delivery" }
+      ]
+    },
+    {
+      "type": "qty_break",
+      "name": "Volume tier",
+      "limit": 4,
+      "settings": [
+        { "type": "paragraph", "content": "Shows a buy-more-save-more tier. Create a matching Shopify automatic discount, otherwise the checkout total will not match what is shown here." },
+        { "type": "text", "id": "label", "label": "Label", "default": "Buy" },
+        { "type": "range", "id": "quantity", "min": 1, "max": 12, "step": 1, "label": "Quantity", "default": 1 },
+        { "type": "range", "id": "discount", "min": 0, "max": 60, "step": 1, "unit": "%", "label": "Discount", "default": 0 },
+        { "type": "text", "id": "badge", "label": "Badge", "info": "Optional ribbon, e.g. Most popular." },
+        { "type": "checkbox", "id": "highlight", "label": "Highlight this tier", "default": false }
       ]
     },
     {

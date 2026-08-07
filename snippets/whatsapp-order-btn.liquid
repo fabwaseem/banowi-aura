@@ -1,0 +1,58 @@
+{%- comment -%}
+  "Order on WhatsApp" CTA for the product buy box.
+
+  The prefilled message is rebuilt live by aura-plus.js whenever the variant or
+  the quantity changes, so what lands in WhatsApp always matches what the
+  shopper is actually looking at.
+
+  Accepts:
+  - product:  {Object}
+  - variant:  {Object} currently selected variant (optional)
+  - full:     {Boolean} false renders an inline-width button (default full)
+{%- endcomment -%}
+{%- if settings.whatsapp_enable and settings.whatsapp_product_enable and product != blank -%}
+  {%- capture wa_default_template -%}
+Hi {{ shop.name }}! I want to order:
+*[title]*
+Price: [price]
+Qty: [qty]
+Link: [url]
+{%- endcapture -%}
+  {%- liquid
+    assign wa_variant = variant | default: product.selected_or_first_available_variant
+    assign wa_label = settings.whatsapp_product_label | default: 'Order on WhatsApp'
+
+    if settings.currency_code_enabled
+      assign wa_price = wa_variant.price | money_with_currency
+    else
+      assign wa_price = wa_variant.price | money
+    endif
+
+    assign wa_title = product.title
+    if wa_variant.title != blank and wa_variant.title != 'Default Title'
+      assign wa_title = product.title | append: ' — ' | append: wa_variant.title
+    endif
+
+    assign wa_template = settings.whatsapp_product_template | default: wa_default_template | strip
+    assign product_full_url = shop.url | append: product.url
+    assign wa_msg = wa_template | replace: '[title]', wa_title | replace: '[price]', wa_price | replace: '[qty]', 1 | replace: '[url]', product_full_url
+  -%}
+  {%- capture wa_href -%}{%- render 'whatsapp-url', message: wa_msg -%}{%- endcapture -%}
+
+  <a
+    class="btn btn--wa{% unless full == false %} btn--full{% endunless %}"
+    data-wa-order
+    href="{{ wa_href | strip }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    data-wa-number="{{ settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' }}"
+    data-wa-template="{{ wa_template | escape }}"
+    data-product-title="{{ product.title | escape }}"
+    data-product-url="{{ product_full_url }}"
+    data-variant-price="{{ wa_price | escape }}"
+    {% unless wa_variant.available %}hidden{% endunless %}
+  >
+    {%- render 'icon', name: 'whatsapp', size: 17 -%}
+    <span>{{ wa_label | escape }}</span>
+  </a>
+{%- endif -%}

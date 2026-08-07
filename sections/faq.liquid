@@ -1,0 +1,117 @@
+{%- comment -%}
+  sections/faq.liquid — accordion with an optional "still stuck?" WhatsApp card.
+  Emits FAQPage structured data so the answers can surface in search results.
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title,
+      link_label: section.settings.link_label,
+      link_url: section.settings.link_url
+    -%}
+
+    <div class="faq-layout">
+      <div class="card faq-list">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'question' -%}
+            <details class="faq-item" {{ block.shopify_attributes }}{% if forloop.first and section.settings.open_first %} open{% endif %}>
+              <summary>
+                <span>{{ block.settings.question | escape }}</span>
+                {%- render 'icon', name: 'plus', size: 15 -%}
+              </summary>
+              <div class="acc-body rte">{{ block.settings.answer }}</div>
+            </details>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+
+      {%- if section.settings.show_help -%}
+        <aside class="card faq-help">
+          <span class="chip chip--lime">{{ section.settings.help_chip | escape }}</span>
+          <h3>{{ section.settings.help_title | escape }}</h3>
+          <p>{{ section.settings.help_text | escape }}</p>
+          {%- if settings.whatsapp_enable -%}
+            {%- capture faq_msg -%}{{ section.settings.help_message | default: 'Hi! I have a question before ordering.' }}{%- endcapture -%}
+            {%- capture faq_href -%}{%- render 'whatsapp-url', message: faq_msg -%}{%- endcapture -%}
+            <a class="btn btn--wa btn--full" href="{{ faq_href | strip }}" target="_blank" rel="noopener noreferrer">
+              {%- render 'icon', name: 'whatsapp', size: 16 -%} Ask on WhatsApp
+            </a>
+          {%- endif -%}
+          {%- if section.settings.help_link != blank -%}
+            <a class="btn btn--outline btn--full" href="{{ section.settings.help_link }}">{{ section.settings.help_link_label | escape }}</a>
+          {%- endif -%}
+        </aside>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{%- if section.settings.emit_schema and section.blocks.size > 0 -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {%- assign q_blocks = section.blocks | where: 'type', 'question' -%}
+        {%- for block in q_blocks -%}
+          {
+            "@type": "Question",
+            "name": {{ block.settings.question | json }},
+            "acceptedAnswer": { "@type": "Answer", "text": {{ block.settings.answer | strip_html | json }} }
+          }{% unless forloop.last %},{% endunless %}
+        {%- endfor -%}
+      ]
+    }
+  </script>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "FAQ",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Good to know" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Questions, answered" },
+    { "type": "text", "id": "link_label", "label": "Link label" },
+    { "type": "url", "id": "link_url", "label": "Link URL" },
+    { "type": "checkbox", "id": "open_first", "label": "Open the first question", "default": true },
+    { "type": "checkbox", "id": "emit_schema", "label": "Output FAQ structured data", "default": true },
+    { "type": "header", "content": "Help card" },
+    { "type": "checkbox", "id": "show_help", "label": "Show help card", "default": true },
+    { "type": "text", "id": "help_chip", "label": "Chip", "default": "Still stuck?" },
+    { "type": "text", "id": "help_title", "label": "Title", "default": "Talk to a human" },
+    { "type": "text", "id": "help_text", "label": "Text", "default": "We answer within minutes during the day — sizes, stock, delivery, anything." },
+    { "type": "textarea", "id": "help_message", "label": "WhatsApp message", "default": "Hi! I have a question before ordering." },
+    { "type": "text", "id": "help_link_label", "label": "Secondary link label", "default": "Read our policies" },
+    { "type": "url", "id": "help_link", "label": "Secondary link" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 120, "step": 2, "unit": "px", "label": "Top", "default": 30 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 120, "step": 2, "unit": "px", "label": "Bottom", "default": 30 }
+  ],
+  "blocks": [
+    {
+      "type": "question",
+      "name": "Question",
+      "settings": [
+        { "type": "text", "id": "question", "label": "Question", "default": "Do you offer cash on delivery?" },
+        { "type": "richtext", "id": "answer", "label": "Answer", "default": "<p>Yes — cash on delivery is available across Pakistan. You pay the courier when the parcel arrives.</p>" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "FAQ",
+      "blocks": [
+        { "type": "question" },
+        { "type": "question", "settings": { "question": "How long does delivery take?", "answer": "<p>Most orders arrive in 2–5 working days. You get a tracking number as soon as the parcel is picked up.</p>" } },
+        { "type": "question", "settings": { "question": "Can I return something?", "answer": "<p>Yes, within 7 days of delivery as long as the item is unused and in its packaging.</p>" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

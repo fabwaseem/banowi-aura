@@ -70,7 +70,12 @@
                 {%- if block.settings.text != blank -%}
                   <p style="color: var(--ink-2); font-size: 13.5px">{{ block.settings.text | escape }}</p>
                 {%- endif -%}
-                {%- if settings.social_whatsapp_link != blank -%}
+                {%- if settings.whatsapp_enable and settings.whatsapp_number != blank -%}
+                  {%- capture footer_wa -%}{%- render 'whatsapp-url', message: settings.whatsapp_message -%}{%- endcapture -%}
+                  <a class="trust-chip" href="{{ footer_wa | strip }}" target="_blank" rel="noopener noreferrer">
+                    {%- render 'icon', name: 'whatsapp', size: 14 %} {{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}
+                  </a>
+                {%- elsif settings.social_whatsapp_link != blank -%}
                   <a class="trust-chip" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener">
                     {%- render 'icon', name: 'whatsapp', size: 14 %} {{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}
                   </a>

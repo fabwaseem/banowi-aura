@@ -69,6 +69,68 @@
               </div>
             </div>
           {%- endfor -%}
+
+          {%- if section.settings.show_note -%}
+            <button type="button" class="note-toggle" data-note-toggle aria-expanded="{% if cart.note != blank %}true{% else %}false{% endif %}">
+              {%- render 'icon', name: 'mail', size: 13 -%}
+              {{ section.settings.note_label | default: 'Add a note for us' | escape }}
+            </button>
+            <div class="note-box" data-note-box {% if cart.note == blank %}hidden{% endif %}>
+              <textarea
+                class="textarea"
+                data-cart-note
+                name="note"
+                placeholder="{{ section.settings.note_placeholder | default: 'Delivery instructions, gift message, anything else…' | escape }}"
+                aria-label="Order note"
+              >{{ cart.note }}</textarea>
+              <span class="note-status" data-cart-note-status></span>
+            </div>
+          {%- endif -%}
+
+          {%- if section.settings.show_upsell and section.settings.upsell_collection != blank -%}
+            {%- liquid
+              assign upsell_shown = 0
+              capture cart_ids
+                echo ','
+                for line in cart.items
+                  echo line.product_id
+                  echo ','
+                endfor
+              endcapture
+            -%}
+            <div class="drawer-upsell">
+              <p class="drawer-upsell__head">{{ section.settings.upsell_title | escape }}</p>
+              <div class="comp-rail">
+                {%- for candidate in section.settings.upsell_collection.products limit: 6 -%}
+                  {%- if upsell_shown >= 2 -%}
+                    {%- break -%}
+                  {%- endif -%}
+                  {%- capture id_token -%},{{ candidate.id }},{%- endcapture -%}
+                  {%- unless cart_ids contains id_token -%}
+                    {%- if candidate.available -%}
+                      {%- assign upsell_shown = upsell_shown | plus: 1 -%}
+                      <article class="comp-item">
+                        <a class="comp-item__media tile" href="{{ candidate.url }}" tabindex="-1">
+                          {%- if candidate.featured_media -%}
+                            {{ candidate.featured_media | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80,160', sizes: '64px', alt: candidate.title }}
+                          {%- endif -%}
+                        </a>
+                        <div class="comp-item__info">
+                          <a class="comp-item__title" href="{{ candidate.url }}">{{ candidate.title | escape | truncate: 42 }}</a>
+                          {%- render 'price', product: candidate -%}
+                        </div>
+                        {%- if candidate.variants.size == 1 -%}
+                          <button type="button" class="btn btn--outline comp-item__add" data-quick-add="{{ candidate.variants.first.id }}">Add</button>
+                        {%- else -%}
+                          <button type="button" class="btn btn--outline comp-item__add" data-quick-view="{{ candidate.url }}">Options</button>
+                        {%- endif -%}
+                      </article>
+                    {%- endif -%}
+                  {%- endunless -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
         {%- endif -%}
       </div>
 
@@ -83,6 +145,7 @@
             <a class="btn btn--lime btn--lg btn--full" href="{{ routes.cart_url }}/checkout">
               Checkout {% render 'icon', name: 'arrow-right', size: 15 %}
             </a>
+            {%- render 'whatsapp-cart-btn' -%}
             <a class="btn--ghost" style="text-align: center" href="{{ routes.cart_url }}">View cart</a>
           </div>
         </div>
@@ -101,7 +164,15 @@
       "label": "Free shipping threshold",
       "info": "In your store currency. Set 0 to hide the progress bar.",
       "default": 3000
-    }
+    },
+    { "type": "header", "content": "Order note" },
+    { "type": "checkbox", "id": "show_note", "label": "Let shoppers add a note", "default": true },
+    { "type": "text", "id": "note_label", "label": "Note link label", "default": "Add a note for us" },
+    { "type": "text", "id": "note_placeholder", "label": "Note placeholder", "default": "Delivery instructions, gift message, anything else…" },
+    { "type": "header", "content": "Upsell" },
+    { "type": "checkbox", "id": "show_upsell", "label": "Suggest products in the drawer", "default": true },
+    { "type": "text", "id": "upsell_title", "label": "Upsell title", "default": "Add one more" },
+    { "type": "collection", "id": "upsell_collection", "label": "Suggest from", "info": "Shows up to two available products that are not already in the cart." }
   ]
 }
 {% endschema %}

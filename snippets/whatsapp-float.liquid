@@ -1,0 +1,105 @@
+{%- comment -%}
+  Site-wide floating WhatsApp button with context-aware prefilled messages.
+
+  The bubble expands into a small panel of quick replies so a visitor can pick
+  the question they actually have — every chip opens WhatsApp with that exact
+  message already typed. Renders only when WhatsApp is enabled in settings.
+{%- endcomment -%}
+{%- if settings.whatsapp_enable and settings.whatsapp_float_enable -%}
+  {%- liquid
+    assign wa_label = settings.whatsapp_float_label | default: 'Chat on WhatsApp'
+    assign wa_pos = settings.whatsapp_float_position | default: 'right'
+    assign wa_default = settings.whatsapp_message | default: "Hi! I'd like to place an order."
+    assign shop_name = shop.name
+  -%}
+
+  {%- comment -%} context-aware opening line {%- endcomment -%}
+  {%- case request.page_type -%}
+    {%- when 'product' -%}
+      {%- capture wa_msg -%}Hi {{ shop_name }}! I am interested in: *{{ product.title }}*
+Link: {{ shop.url }}{{ product.url }}{%- endcapture -%}
+    {%- when 'collection' -%}
+      {%- capture wa_msg -%}Hi {{ shop_name }}! I am browsing the {{ collection.title }} collection and have a question.{%- endcapture -%}
+    {%- when 'cart' -%}
+      {%- capture wa_msg -%}Hi {{ shop_name }}! I have items in my cart and would like help placing an order.{%- endcapture -%}
+    {%- when 'article' -%}
+      {%- capture wa_msg -%}Hi {{ shop_name }}! I was reading "{{ article.title }}" and have a question.{%- endcapture -%}
+    {%- when 'page' -%}
+      {%- if page.handle contains 'contact' -%}
+        {%- capture wa_msg -%}Hi {{ shop_name }}! I have a question and would like support.{%- endcapture -%}
+      {%- else -%}
+        {%- assign wa_msg = wa_default -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- assign wa_msg = wa_default -%}
+  {%- endcase -%}
+
+  {%- capture wa_href -%}{%- render 'whatsapp-url', message: wa_msg -%}{%- endcapture -%}
+
+  <div
+    class="wa-float wa-float--{{ wa_pos }}"
+    id="wa-float"
+    data-wa-float
+    data-wa-number="{{ settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' }}"
+  >
+    {%- assign chip_1 = settings.whatsapp_chip_1 -%}
+    {%- assign chip_2 = settings.whatsapp_chip_2 -%}
+    {%- assign chip_3 = settings.whatsapp_chip_3 -%}
+    {%- if chip_1 != blank or chip_2 != blank or chip_3 != blank -%}
+      <div class="wa-panel" data-wa-panel hidden>
+        <div class="wa-panel__head">
+          <span class="wa-panel__dot" aria-hidden="true"></span>
+          <div>
+            <strong>{{ shop_name | escape }}</strong>
+            <span>{{ settings.whatsapp_reply_note | default: 'Typically replies within minutes' | escape }}</span>
+          </div>
+          <button type="button" class="wa-panel__close" data-wa-toggle aria-label="Close">
+            {%- render 'icon', name: 'close', size: 14 -%}
+          </button>
+        </div>
+        <p class="wa-panel__lede">{{ settings.whatsapp_greeting | default: 'Hi there 👋 How can we help?' | escape }}</p>
+        <div class="wa-panel__chips">
+          {%- for i in (1..3) -%}
+            {%- liquid
+              case i
+                when 1
+                  assign chip = chip_1
+                when 2
+                  assign chip = chip_2
+                else
+                  assign chip = chip_3
+              endcase
+            -%}
+            {%- if chip != blank -%}
+              {%- capture chip_msg -%}Hi {{ shop_name }}! {{ chip }}
+{%- if request.page_type == 'product' %}
+Product: *{{ product.title }}*
+Link: {{ shop.url }}{{ product.url }}{% endif -%}{%- endcapture -%}
+              {%- capture chip_href -%}{%- render 'whatsapp-url', message: chip_msg -%}{%- endcapture -%}
+              <a class="wa-chip" href="{{ chip_href | strip }}" target="_blank" rel="noopener noreferrer">
+                {{ chip | escape }}
+                {%- render 'icon', name: 'arrow-up-right', size: 12 -%}
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+        <a class="btn btn--lime btn--full wa-panel__cta" href="{{ wa_href | strip }}" target="_blank" rel="noopener noreferrer">
+          {%- render 'icon', name: 'whatsapp', size: 16 -%} {{ settings.whatsapp_panel_cta | default: 'Start chat' | escape }}
+        </a>
+      </div>
+    {%- endif -%}
+
+    <a
+      href="{{ wa_href | strip }}"
+      class="wa-float__btn"
+      data-wa-primary
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="{{ wa_label | escape }}"
+    >
+      <span class="wa-float__pulse" aria-hidden="true"></span>
+      {%- render 'icon', name: 'whatsapp', size: 26 -%}
+      <span class="wa-float__tip">{{ wa_label | escape }}</span>
+    </a>
+  </div>
+{%- endif -%}

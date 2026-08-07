@@ -1,0 +1,44 @@
+{%- comment -%}
+  Honest inventory meter — only renders when Shopify actually tracks the
+  variant's inventory, so it never invents scarcity.
+
+  Accepts:
+  - variant:   {Object}
+  - threshold: {Number} show the low-stock state at or below this count
+{%- endcomment -%}
+{%- if settings.stock_meter_enable and variant != blank and variant.inventory_management != blank -%}
+  {%- liquid
+    assign limit = threshold | default: settings.stock_meter_threshold | default: 10
+    assign qty = variant.inventory_quantity
+  -%}
+  {%- if variant.available and qty > 0 -%}
+    {%- assign pct = qty | times: 100 | divided_by: limit | at_most: 100 | at_least: 8 -%}
+    <div class="stock-meter{% if qty <= limit %} is-low{% endif %}" data-stock-meter data-variant-id="{{ variant.id }}">
+      <div class="stock-meter__row">
+        {%- if qty <= limit -%}
+          <span class="stock-meter__label">Only <strong class="num">{{ qty }}</strong> left in stock</span>
+        {%- else -%}
+          <span class="stock-meter__label">In stock and ready to ship</span>
+        {%- endif -%}
+        {%- if settings.stock_meter_sold_note != blank and qty <= limit -%}
+          <span class="stock-meter__note">{{ settings.stock_meter_sold_note | escape }}</span>
+        {%- endif -%}
+      </div>
+      <div class="stock-meter__bar"><i style="width: {{ pct }}%"></i></div>
+    </div>
+  {%- elsif variant.available == false and variant.inventory_policy == 'deny' -%}
+    <div class="stock-meter is-out">
+      <div class="stock-meter__row">
+        <span class="stock-meter__label">Out of stock right now</span>
+      </div>
+      {%- if settings.whatsapp_enable -%}
+        {%- capture bis_msg -%}Hi {{ shop.name }}! Please let me know when *{{ product.title }}*{% if variant.title != 'Default Title' %} ({{ variant.title }}){% endif %} is back in stock.
+Link: {{ shop.url }}{{ product.url }}{%- endcapture -%}
+        {%- capture bis_href -%}{%- render 'whatsapp-url', message: bis_msg -%}{%- endcapture -%}
+        <a class="stock-meter__bis" href="{{ bis_href | strip }}" target="_blank" rel="noopener noreferrer">
+          {%- render 'icon', name: 'whatsapp', size: 14 -%} Notify me on WhatsApp
+        </a>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endif -%}

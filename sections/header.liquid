@@ -47,6 +47,13 @@
         <a class="icon-btn icon-btn--line" href="{{ routes.search_url }}" aria-label="Search" style="display: var(--search-icon-display, none)">
           {%- render 'icon', name: 'search', size: 16 -%}
         </a>
+        {%- if settings.wishlist_enable and section.settings.show_wishlist -%}
+          {%- assign wishlist_url = routes.root_url | append: '/pages/wishlist' | replace: '//', '/' -%}
+          <a class="icon-btn icon-btn--line" href="{{ wishlist_url }}" aria-label="Wishlist" style="position: relative">
+            {%- render 'icon', name: 'heart', size: 16 -%}
+            <span class="cart-count num" data-wishlist-count hidden>0</span>
+          </a>
+        {%- endif -%}
         {%- if shop.customer_accounts_enabled -%}
           <a class="icon-btn icon-btn--line" href="{{ routes.account_url }}" aria-label="Account">
             {%- render 'icon', name: 'user', size: 16 -%}
@@ -113,7 +120,8 @@
   "settings": [
     { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Around 40px tall works best. Leave empty to use the shop name." },
     { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
-    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search products…" }
+    { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search products…" },
+    { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist icon", "default": true, "info": "Links to /pages/wishlist — create that page with the Wishlist template." }
   ]
 }
 {% endschema %}

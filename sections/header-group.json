@@ -2,20 +2,27 @@
   "type": "header",
   "name": "Header group",
   "sections": {
-    "marquee": {
-      "type": "marquee",
+    "announcement": {
+      "type": "announcement-bar",
       "blocks": {
-        "m1": { "type": "item", "settings": { "text": "Cash on delivery across Pakistan" } },
-        "m2": { "type": "item", "settings": { "text": "Fast nationwide shipping" } },
-        "m3": { "type": "item", "settings": { "text": "7-day easy returns" } }
+        "a1": { "type": "message", "settings": { "text": "Free shipping over Rs 3,000", "icon": "truck" } },
+        "a2": { "type": "message", "settings": { "text": "7-day easy returns", "icon": "shield" } },
+        "a3": { "type": "message", "settings": { "text": "Cash on delivery, nationwide", "icon": "package" } }
       },
-      "block_order": ["m1", "m2", "m3"],
-      "settings": { "style": "ink", "speed": 28 }
+      "block_order": ["a1", "a2", "a3"],
+      "settings": {
+        "bg": "#101418",
+        "fg": "#ffffff",
+        "rotate_seconds": 5,
+        "show_left": true,
+        "left_text": "Cash on delivery across Pakistan",
+        "show_right": true
+      }
     },
     "header": {
       "type": "header",
       "settings": {}
     }
   },
-  "order": ["marquee", "header"]
+  "order": ["announcement", "header"]
 }

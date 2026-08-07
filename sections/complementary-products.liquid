@@ -1,0 +1,62 @@
+{%- comment -%}
+  sections/complementary-products.liquid — "goes well with" rail.
+
+  Uses Shopify's complementary-product recommendations, which come from the
+  Search & Discovery app's manual pairings. Falls back to hiding itself when the
+  merchant has not paired anything for this product.
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+{%- if product != blank -%}
+  <div class="section">
+    <div class="container">
+      {%- render 'section-head', eyebrow: section.settings.eyebrow, title: section.settings.title -%}
+
+      <div
+        class="comp-rail"
+        data-complementary
+        data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&intent=complementary"
+        data-product-id="{{ product.id }}"
+        data-limit="{{ section.settings.limit }}"
+      >
+        {%- if recommendations.performed and recommendations.products_count > 0 -%}
+          {%- for rec in recommendations.products -%}
+            <article class="comp-item card">
+              <a class="comp-item__media tile" href="{{ rec.url }}" tabindex="-1">
+                {%- if rec.featured_media -%}
+                  {{ rec.featured_media | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120,240', sizes: '120px', alt: rec.title }}
+                {%- endif -%}
+              </a>
+              <div class="comp-item__info">
+                <a class="comp-item__title" href="{{ rec.url }}">{{ rec.title | escape | truncate: 46 }}</a>
+                {%- render 'price', product: rec -%}
+              </div>
+              {%- if rec.available and rec.variants.size == 1 -%}
+                <button type="button" class="btn btn--outline comp-item__add" data-quick-add="{{ rec.variants.first.id }}">Add</button>
+              {%- else -%}
+                <button type="button" class="btn btn--outline comp-item__add" data-quick-view="{{ rec.url }}">Options</button>
+              {%- endif -%}
+            </article>
+          {%- endfor -%}
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Goes well with",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Pairs nicely" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Goes well with" },
+    { "type": "range", "id": "limit", "min": 2, "max": 10, "step": 1, "label": "Products", "default": 4 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 20 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 20 }
+  ],
+  "presets": [{ "name": "Goes well with" }]
+}
+{% endschema %}

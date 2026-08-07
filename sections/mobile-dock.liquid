@@ -15,13 +15,31 @@
     {%- render 'icon', name: 'search', size: 19 -%}
     Search
   </a>
+  {%- if settings.wishlist_enable and section.settings.show_wishlist -%}
+    {%- assign wishlist_url = routes.root_url | append: '/pages/wishlist' | replace: '//', '/' -%}
+    <a class="dock__item" href="{{ wishlist_url }}" style="position: relative">
+      {%- render 'icon', name: 'heart', size: 19 -%}
+      Saved
+      <span class="cart-count num" data-wishlist-count hidden>0</span>
+    </a>
+  {%- endif -%}
   <button class="dock__item" type="button" data-drawer-open="cart-drawer" style="position: relative">
     {%- render 'icon', name: 'cart', size: 19 -%}
     Cart
     <span class="cart-count num" data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
   </button>
-  {%- if section.settings.show_whatsapp and settings.social_whatsapp_link != blank -%}
-    <a class="dock__item" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener">
+  {%- if section.settings.show_whatsapp and settings.whatsapp_enable -%}
+    {%- case template.name -%}
+      {%- when 'product' -%}
+        {%- capture dock_msg -%}Hi {{ shop.name }}! I am interested in: *{{ product.title }}*
+Link: {{ shop.url }}{{ product.url }}{%- endcapture -%}
+      {%- when 'cart' -%}
+        {%- capture dock_msg -%}Hi {{ shop.name }}! I have items in my cart and would like help placing an order.{%- endcapture -%}
+      {%- else -%}
+        {%- assign dock_msg = settings.whatsapp_message -%}
+    {%- endcase -%}
+    {%- capture dock_href -%}{%- render 'whatsapp-url', message: dock_msg -%}{%- endcapture -%}
+    <a class="dock__item" href="{{ dock_href | strip }}" target="_blank" rel="noopener noreferrer">
       {%- render 'icon', name: 'whatsapp', size: 19 -%}
       WhatsApp
     </a>
@@ -32,7 +50,8 @@
 {
   "name": "Mobile dock",
   "settings": [
-    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp", "default": true }
+    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp", "default": true },
+    { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist", "default": true }
   ]
 }
 {% endschema %}

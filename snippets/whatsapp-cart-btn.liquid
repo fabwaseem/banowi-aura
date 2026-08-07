@@ -1,0 +1,41 @@
+{%- comment -%}
+  "Order the whole cart on WhatsApp" CTA.
+
+  Builds an itemised message from the current cart. The cart drawer re-renders
+  through the section API on every change, so the Liquid message stays accurate;
+  aura-plus.js additionally rebuilds it from /cart.js for any host that is not
+  re-rendered (the cart page summary, for example).
+
+  Accepts:
+  - style: 'lime' | 'outline' | 'wa'  (default 'wa')
+{%- endcomment -%}
+{%- if settings.whatsapp_enable and settings.whatsapp_cart_enable and cart.item_count > 0 -%}
+  {%- liquid
+    assign wa_label = settings.whatsapp_cart_label | default: 'Order on WhatsApp'
+    assign btn_style = style | default: 'wa'
+  -%}
+  {%- capture wa_msg -%}
+Hi {{ shop.name }}! I would like to order this cart:
+{% for item in cart.items %}
+{{ forloop.index }}. *{{ item.product.title }}*{% unless item.product.has_only_default_variant %} ({{ item.variant.title }}){% endunless %} × {{ item.quantity }} — {{ item.final_line_price | money }}{% endfor %}
+
+Subtotal: {{ cart.total_price | money }}
+Items: {{ cart.item_count }}
+Cart link: {{ shop.url }}{{ routes.cart_url }}
+{%- endcapture -%}
+  {%- capture wa_href -%}{%- render 'whatsapp-url', message: wa_msg -%}{%- endcapture -%}
+
+  <a
+    class="btn btn--{{ btn_style }} btn--full"
+    data-wa-cart
+    href="{{ wa_href | strip }}"
+    target="_blank"
+    rel="noopener noreferrer"
+    data-wa-number="{{ settings.whatsapp_number | remove: '+' | remove: ' ' | remove: '-' }}"
+    data-shop-name="{{ shop.name | escape }}"
+    data-cart-url="{{ shop.url }}{{ routes.cart_url }}"
+  >
+    {%- render 'icon', name: 'whatsapp', size: 17 -%}
+    <span>{{ wa_label | escape }}</span>
+  </a>
+{%- endif -%}

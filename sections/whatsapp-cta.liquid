@@ -1,0 +1,93 @@
+{%- comment -%}
+  sections/whatsapp-cta.liquid — a drop-anywhere WhatsApp banner.
+  Add it to any page, the contact template, the cart or the PDP; the message is
+  written in the theme editor and lands prefilled in the chat.
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+{%- assign msg = section.settings.message | default: settings.whatsapp_message -%}
+{%- if section.settings.append_page_context -%}
+  {%- case request.page_type -%}
+    {%- when 'product' -%}
+      {%- capture msg -%}{{ msg }}
+Product: {{ product.title }}
+Link: {{ shop.url }}{{ product.url }}{%- endcapture -%}
+    {%- when 'cart' -%}
+      {%- if cart.item_count > 0 -%}
+        {%- capture msg -%}{{ msg }}
+Cart total: {{ cart.total_price | money }} ({{ cart.item_count }} items){%- endcapture -%}
+      {%- endif -%}
+  {%- endcase -%}
+{%- endif -%}
+{%- capture wa_href -%}{%- render 'whatsapp-url', message: msg, number: section.settings.number -%}{%- endcapture -%}
+
+<div class="section">
+  <div class="container">
+    <div class="card wa-cta wa-cta--{{ section.settings.tone }} reveal">
+      <div class="wa-cta__glow" aria-hidden="true"></div>
+      <div class="wa-cta__body">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="chip chip--lime">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="wa-cta__title">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.text != blank -%}
+          <p class="wa-cta__text">{{ section.settings.text }}</p>
+        {%- endif -%}
+        {%- if section.settings.show_hours and section.settings.hours != blank -%}
+          <span class="wa-cta__hours">
+            <span class="wa-cta__dot" aria-hidden="true"></span>{{ section.settings.hours | escape }}
+          </span>
+        {%- endif -%}
+      </div>
+      <div class="wa-cta__actions">
+        <a class="btn btn--wa btn--lg" href="{{ wa_href | strip }}" target="_blank" rel="noopener noreferrer">
+          {%- render 'icon', name: 'whatsapp', size: 18 -%}
+          <span>{{ section.settings.button_label | default: 'Chat on WhatsApp' | escape }}</span>
+        </a>
+        {%- if section.settings.secondary_label != blank and section.settings.secondary_link != blank -%}
+          <a class="btn btn--outline btn--lg" href="{{ section.settings.secondary_link }}">
+            {{ section.settings.secondary_label | escape }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "WhatsApp CTA",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Fastest way to order" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Order straight from WhatsApp." },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Send us a message and we'll confirm stock, share the total and book cash on delivery — no account needed.</p>" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Chat on WhatsApp" },
+    { "type": "textarea", "id": "message", "label": "Prefilled message", "info": "Leave blank to use the default message from Theme settings → WhatsApp.", "default": "Hi! I'd like to place an order." },
+    { "type": "checkbox", "id": "append_page_context", "label": "Append page context to the message", "info": "Adds the product or cart total when this section sits on a product or cart page.", "default": true },
+    { "type": "text", "id": "number", "label": "Override number", "info": "Digits only. Leave blank to use the theme setting." },
+    { "type": "header", "content": "Extras" },
+    { "type": "checkbox", "id": "show_hours", "label": "Show availability line", "default": true },
+    { "type": "text", "id": "hours", "label": "Availability", "default": "Replies daily, 10am – 10pm PKT" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary button label" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary button link" },
+    {
+      "type": "select",
+      "id": "tone",
+      "label": "Tone",
+      "options": [
+        { "value": "soft", "label": "Soft (surface card)" },
+        { "value": "ink", "label": "Ink (dark)" },
+        { "value": "green", "label": "WhatsApp green" }
+      ],
+      "default": "ink"
+    },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 22 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 22 }
+  ],
+  "presets": [{ "name": "WhatsApp CTA" }]
+}
+{% endschema %}

@@ -1,0 +1,64 @@
+{%- comment -%}
+  Volume pricing tiers for the PDP buy box.
+
+  Purely a merchandising surface: picking a tier sets the quantity input and
+  shows the per-unit maths. The actual money off must exist as a Shopify
+  automatic discount, otherwise the totals will not match at checkout.
+
+  Accepts:
+  - product: {Object}
+  - variant: {Object}
+  - blocks:  {Array} section blocks of type 'qty_break'
+{%- endcomment -%}
+{%- liquid
+  assign tiers = ''
+  for block in blocks
+    if block.type == 'qty_break'
+      assign tiers = tiers | append: '1'
+    endif
+  endfor
+-%}
+{%- if tiers != '' and product != blank -%}
+  {%- assign v = variant | default: product.selected_or_first_available_variant -%}
+  <div class="qbreaks" data-qbreaks data-unit-price="{{ v.price }}">
+    <div class="qbreaks__head">
+      <span class="qbreaks__title">{{ 'Buy more, pay less' }}</span>
+      <span class="qbreaks__hint">Discount applies automatically at checkout</span>
+    </div>
+    <div class="qbreaks__list" role="radiogroup" aria-label="Volume pricing">
+      {%- for block in blocks -%}
+        {%- if block.type == 'qty_break' -%}
+          {%- liquid
+            assign qty = block.settings.quantity | at_least: 1
+            assign pct = block.settings.discount | at_least: 0
+            assign cut = v.price | times: pct | divided_by: 100
+            assign unit_price = v.price | minus: cut
+            assign line_total = unit_price | times: qty
+          -%}
+          <button
+            type="button"
+            class="qbreak{% if block.settings.highlight %} is-featured{% endif %}{% if forloop.first %} is-active{% endif %}"
+            data-qbreak
+            data-qty="{{ qty }}"
+            data-discount="{{ pct }}"
+            role="radio"
+            aria-checked="{% if forloop.first %}true{% else %}false{% endif %}"
+            {{ block.shopify_attributes }}
+          >
+            {%- if block.settings.badge != blank -%}
+              <span class="qbreak__badge">{{ block.settings.badge | escape }}</span>
+            {%- endif -%}
+            <span class="qbreak__qty">{{ block.settings.label | default: 'Buy' | escape }} {{ qty }}</span>
+            <span class="qbreak__unit num" data-qbreak-unit>{{ unit_price | money }} <small>/ each</small></span>
+            {%- if pct > 0 -%}
+              <span class="qbreak__save num">Save {{ pct }}%</span>
+            {%- else -%}
+              <span class="qbreak__save qbreak__save--muted">Standard price</span>
+            {%- endif -%}
+            <span class="qbreak__total num" data-qbreak-total>{{ line_total | money }} total</span>
+          </button>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}

@@ -67,6 +67,21 @@
 
         <div class="card cart-summary">
           <h2 style="font-size: 20px">Summary</h2>
+          {%- if section.settings.free_shipping_min > 0 -%}
+            {%- liquid
+              assign threshold = section.settings.free_shipping_min | times: 100
+              assign remaining = threshold | minus: cart.total_price
+              assign pct = cart.total_price | times: 100 | divided_by: threshold | at_most: 100
+            -%}
+            <div class="free-ship{% if remaining <= 0 %} is-done{% endif %}">
+              {%- if remaining > 0 -%}
+                <span>You're <strong class="num">{{ remaining | money }}</strong> away from free shipping.</span>
+              {%- else -%}
+                <span><strong>Free shipping unlocked.</strong></span>
+              {%- endif -%}
+              <div class="free-ship__bar"><div class="free-ship__fill" style="width: {{ pct }}%"></div></div>
+            </div>
+          {%- endif -%}
           {%- if cart.cart_level_discount_applications.size > 0 -%}
             {%- for discount in cart.cart_level_discount_applications -%}
               <div class="cart-summary__row" style="color: var(--sale)">
@@ -83,6 +98,7 @@
           <button class="btn btn--lime btn--lg btn--full" type="submit" name="checkout">
             Checkout {% render 'icon', name: 'arrow-right', size: 15 %}
           </button>
+          {%- render 'whatsapp-cart-btn' -%}
           {%- if additional_checkout_buttons and section.settings.show_additional_buttons -%}
             <div class="additional-checkout-buttons">{{ content_for_additional_checkout_buttons }}</div>
           {%- endif -%}
@@ -98,6 +114,7 @@
   "settings": [
     { "type": "checkbox", "id": "show_note", "label": "Show order note", "default": true },
     { "type": "checkbox", "id": "show_additional_buttons", "label": "Show additional checkout buttons", "default": false },
+    { "type": "number", "id": "free_shipping_min", "label": "Free shipping threshold", "info": "In your store currency. Set 0 to hide the progress bar.", "default": 3000 },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 48 }
   ]

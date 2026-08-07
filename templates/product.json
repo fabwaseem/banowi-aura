@@ -2,6 +2,32 @@
   "sections": {
     "main": {
       "type": "main-product",
+      "blocks": {
+        "trust_cod": {
+          "type": "trust",
+          "settings": { "icon": "truck", "text": "Cash on delivery" }
+        },
+        "trust_returns": {
+          "type": "trust",
+          "settings": { "icon": "refresh", "text": "7-day returns" }
+        },
+        "trust_checked": {
+          "type": "trust",
+          "settings": { "icon": "shield", "text": "Checked before dispatch" }
+        },
+        "shipping": {
+          "type": "accordion",
+          "settings": {
+            "title": "Shipping & returns",
+            "content": "<p>Nationwide delivery in 2–5 working days. 7-day easy returns on unused items in original packaging.</p>"
+          }
+        }
+      },
+      "block_order": ["trust_cod", "trust_returns", "trust_checked", "shipping"],
+      "settings": {}
+    },
+    "complementary": {
+      "type": "complementary-products",
       "settings": {}
     },
     "related": {
@@ -15,6 +41,7 @@
   },
   "order": [
     "main",
+    "complementary",
     "related",
     "recent"
   ]
