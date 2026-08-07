@@ -699,12 +699,16 @@ p { text-wrap: pretty; }
 .hero { display: grid; gap: var(--gap); }
 @media (min-width: 990px) {
   .hero { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
-  .hero__side { display: grid; gap: var(--gap); grid-template-rows: auto minmax(0, 1fr); }
+  /* equal rows so the pair squares up against the main panel instead of one
+     card running tall and the other filling the remainder */
+  .hero__side { display: grid; gap: var(--gap); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+  .hero__side .side-card--cover { min-height: 0; }
 }
 .hero__main {
+  --hero-pad: clamp(24px, 3.6vw, 52px);
   display: grid;
   gap: 24px;
-  padding: clamp(24px, 3.6vw, 52px);
+  padding: var(--hero-pad);
   min-height: min(60vh, 620px);
   overflow: hidden;
 }
@@ -784,6 +788,36 @@ p { text-wrap: pretty; }
   width: 100%; height: 100%;
   object-fit: cover;
 }
+/* Photo style bleeds to the card edge from tablet up. Catalogue art is rarely
+   cropped for a hero — a framed inset leaves awkward margins around whatever
+   aspect ratio the merchant uploaded, while a full-bleed panel reads as
+   deliberate at any ratio. */
+@media (min-width: 750px) {
+  .hero__media--photo {
+    margin: calc(var(--hero-pad) * -1) calc(var(--hero-pad) * -1) calc(var(--hero-pad) * -1) 0;
+    border-radius: 0;
+    align-self: stretch;
+    min-height: 0;
+  }
+  /* soft fade into the card so the join never reads as a hard seam */
+  .hero__media--photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(to right, var(--surface), color-mix(in srgb, var(--surface) 30%, transparent) 14%, transparent 34%);
+  }
+}
+@media (max-width: 749px) {
+  .hero__media--photo {
+    margin-inline: calc(var(--hero-pad) * -1);
+    margin-bottom: calc(var(--hero-pad) * -1);
+    border-radius: 0;
+    aspect-ratio: 16 / 11;
+    min-height: 0;
+  }
+}
 .hero__media--cutout::before {
   content: "";
   position: absolute;
@@ -820,6 +854,7 @@ p { text-wrap: pretty; }
 .float-chip span { font-size: 12.5px; color: var(--ink-2); }
 
 .side-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -829,15 +864,33 @@ p { text-wrap: pretty; }
 }
 .side-card__title { font-size: 21px; letter-spacing: -0.015em; }
 .side-card__sub { font-size: 13.5px; color: var(--ink-2); }
-.side-card__img { position: absolute; inset: 0; }
-.side-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s var(--ease); }
+/* the image is the card — absolute on both wrapper and img so it fills
+   regardless of the intrinsic ratio of whatever was uploaded */
+.side-card__img { position: absolute; inset: 0; z-index: 0; }
+.side-card__img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
 .side-card--cover { justify-content: flex-end; min-height: 300px; }
-.side-card--cover > * { position: relative; z-index: 1; }
+/* lift the label above the picture — but never the picture wrapper itself, or
+   it drops back into flow and collapses to zero height inside the padding */
+.side-card--cover > :not(.side-card__img) { position: relative; z-index: 1; }
 .side-card--cover .side-card__title, .side-card--cover .side-card__sub { color: #fff; }
+.side-card--cover .side-card__sub { color: color-mix(in srgb, #fff 82%, transparent); }
+/* scrim only where the label sits, so the picture stays the hero of the card */
 .side-card--cover::after {
   content: "";
   position: absolute; inset: 0; z-index: 0;
-  background: linear-gradient(to top, color-mix(in srgb, var(--ink) 65%, transparent), transparent 55%);
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--ink) 82%, transparent) 0%,
+    color-mix(in srgb, var(--ink) 55%, transparent) 22%,
+    transparent 58%
+  );
 }
 .side-card--contain { padding-bottom: 0; }
 .side-card--contain .side-card__media { margin-top: auto; display: flex; justify-content: center; position: relative; }
