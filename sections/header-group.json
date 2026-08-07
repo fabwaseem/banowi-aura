@@ -1,0 +1,21 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "marquee": {
+      "type": "marquee",
+      "blocks": {
+        "m1": { "type": "item", "settings": { "text": "Cash on delivery across Pakistan" } },
+        "m2": { "type": "item", "settings": { "text": "Fast nationwide shipping" } },
+        "m3": { "type": "item", "settings": { "text": "7-day easy returns" } }
+      },
+      "block_order": ["m1", "m2", "m3"],
+      "settings": { "style": "ink", "speed": 28 }
+    },
+    "header": {
+      "type": "header",
+      "settings": {}
+    }
+  },
+  "order": ["marquee", "header"]
+}

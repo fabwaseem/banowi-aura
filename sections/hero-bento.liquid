@@ -1,0 +1,183 @@
+<!-- sections/hero-bento.liquid — Aura bento hero -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    <div class="hero">
+      <div class="card card--clip hero__main">
+        <div class="hero__content">
+          {%- if section.settings.eyebrow != blank -%}
+            <span class="chip chip--lime">{{ section.settings.eyebrow | escape }}</span>
+          {%- endif -%}
+
+          <h1 class="hero__title">
+            {%- assign parts = section.settings.heading | escape | split: '[' -%}
+            {%- for part in parts -%}
+              {%- if part contains ']' -%}
+                {%- assign inner = part | split: ']' -%}
+                <span class="hl">{{ inner[0] }}</span>{{ inner[1] }}
+              {%- else -%}
+                {{ part }}
+              {%- endif -%}
+            {%- endfor -%}
+          </h1>
+
+          {%- if section.settings.lede_title != blank or section.settings.lede_text != blank -%}
+            <div class="hero__lede">
+              <span class="hero__index" aria-hidden="true">{{ section.settings.lede_index | default: '01' | escape }}</span>
+              <div>
+                {%- if section.settings.lede_title != blank -%}<h3>{{ section.settings.lede_title | escape }}</h3>{%- endif -%}
+                {%- if section.settings.lede_text != blank -%}<p>{{ section.settings.lede_text | escape }}</p>{%- endif -%}
+              </div>
+            </div>
+          {%- endif -%}
+
+          <div class="hero__actions">
+            {%- if section.settings.cta_label != blank -%}
+              <a class="cta" href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}">
+                {{ section.settings.cta_label | escape }}
+                <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+              </a>
+            {%- endif -%}
+            {%- if section.settings.secondary_label != blank -%}
+              <a class="btn--ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label | escape }}</a>
+            {%- endif -%}
+          </div>
+
+          {%- if section.settings.show_social -%}
+            <div class="hero__social">
+              <span>Follow us on</span>
+              {%- assign socials = 'facebook,instagram,tiktok,x-social,pinterest' | split: ',' -%}
+              {%- for social in socials -%}
+                {%- liquid
+                  assign key = social | replace: 'x-social', 'x' | prepend: 'social_' | append: '_link'
+                  assign link = settings[key]
+                -%}
+                {%- if link != blank -%}
+                  <a href="{{ link }}" target="_blank" rel="noopener" aria-label="{{ social | remove: '-social' | capitalize }}">
+                    {%- render 'icon', name: social, size: 13 -%}
+                  </a>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="hero__media hero__media--{{ section.settings.image_style }}">
+          {%- if section.settings.image_style == 'cutout' -%}
+            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+          {%- endif -%}
+          {%- if section.settings.image != blank -%}
+            {{
+              section.settings.image
+              | image_url: width: 1400
+              | image_tag: loading: 'eager', fetchpriority: 'high', widths: '500,750,1000,1400', sizes: '(min-width: 990px) 44vw, 92vw', alt: section.settings.image.alt
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+          {%- if section.settings.float_value != blank -%}
+            <div class="float-chip">
+              <strong>{{ section.settings.float_value | escape }}</strong>
+              {%- if section.settings.float_caption != blank -%}<span>{{ section.settings.float_caption | escape }}</span>{%- endif -%}
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+
+      {%- if section.blocks.size > 0 -%}
+        <div class="hero__side">
+          {%- for block in section.blocks -%}
+            <div class="card side-card side-card--{{ block.settings.style }} arrow-hover" {{ block.shopify_attributes }}>
+              {%- if block.settings.style == 'cover' and block.settings.image != blank -%}
+                <div class="side-card__img">
+                  {{ block.settings.image | image_url: width: 900 | image_tag: loading: 'lazy', widths: '450,700,900', sizes: '(min-width: 990px) 30vw, 92vw', alt: block.settings.image.alt }}
+                </div>
+              {%- endif -%}
+              {%- if block.settings.title != blank -%}<h2 class="side-card__title">{{ block.settings.title | escape }}</h2>{%- endif -%}
+              {%- if block.settings.subtitle != blank -%}<p class="side-card__sub">{{ block.settings.subtitle | escape }}</p>{%- endif -%}
+              {%- if block.settings.style == 'contain' and block.settings.image != blank -%}
+                <div class="side-card__media">
+                  {{ block.settings.image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '350,500,700', sizes: '(min-width: 990px) 24vw, 70vw', alt: block.settings.image.alt }}
+                </div>
+              {%- endif -%}
+              {%- if block.settings.link != blank -%}
+                <a class="side-card__link" href="{{ block.settings.link }}" aria-label="{{ block.settings.title | default: 'View' | escape }}"></a>
+                <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Hero bento",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Cash on delivery, nationwide" },
+    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Wrap a word in [brackets] to highlight it with a lime sweep.", "default": "Everything your [home] has been waiting for." },
+    { "type": "text", "id": "lede_index", "label": "Index label", "default": "01" },
+    { "type": "text", "id": "lede_title", "label": "Lede title", "default": "Picked for daily life" },
+    { "type": "textarea", "id": "lede_text", "label": "Lede text", "default": "Kitchen, home and lifestyle essentials — quality checked, honestly priced, delivered fast." },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop all products" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+    { "type": "text", "id": "secondary_label", "label": "Secondary link label" },
+    { "type": "url", "id": "secondary_link", "label": "Secondary link" },
+    { "type": "checkbox", "id": "show_social", "label": "Show social icons", "default": true },
+    { "type": "header", "content": "Media" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "select",
+      "id": "image_style",
+      "label": "Image style",
+      "options": [
+        { "value": "photo", "label": "Photo (fills panel)" },
+        { "value": "cutout", "label": "Cut-out product (floats)" }
+      ],
+      "default": "photo"
+    },
+    { "type": "text", "id": "float_value", "label": "Floating chip value", "default": "Fast delivery" },
+    { "type": "text", "id": "float_caption", "label": "Floating chip caption", "default": "All across Pakistan" },
+    { "type": "header", "content": "Padding" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 16 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 8 }
+  ],
+  "blocks": [
+    {
+      "type": "side_card",
+      "name": "Side card",
+      "limit": 2,
+      "settings": [
+        {
+          "type": "select",
+          "id": "style",
+          "label": "Style",
+          "options": [
+            { "value": "contain", "label": "Product spotlight" },
+            { "value": "cover", "label": "Full image" }
+          ],
+          "default": "cover"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Trending now" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle" },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Hero bento",
+      "blocks": [
+        { "type": "side_card", "settings": { "style": "cover", "title": "Trending now", "subtitle": "What everyone is adding to cart" } },
+        { "type": "side_card", "settings": { "style": "cover", "title": "The home edit", "subtitle": "Everyday upgrades for every room" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

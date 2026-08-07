@@ -1,0 +1,68 @@
+<!-- sections/main-order.liquid -->
+<div class="section" style="--pt: 30px; --pb: 60px">
+  <div class="container">
+    <div class="sec-head">
+      <div>
+        <span class="chip">Order {{ order.name }}</span>
+        <h1 class="sec-head__title" style="font-size: clamp(24px, 3vw, 38px)">Placed {{ order.created_at | date: '%B %d, %Y' }}</h1>
+      </div>
+      <a class="btn btn--outline" href="{{ routes.account_url }}">Back to account</a>
+    </div>
+
+    <div class="cart-page">
+      <div class="card table-card">
+        <table class="table">
+          <thead><tr><th>Product</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+          <tbody>
+            {%- for line_item in order.line_items -%}
+              <tr>
+                <td>
+                  <strong>{{ line_item.title | escape }}</strong>
+                  {%- if line_item.variant.title != 'Default Title' -%}
+                    <br><span style="color: var(--ink-2); font-size: 12.5px">{{ line_item.variant.title | escape }}</span>
+                  {%- endif -%}
+                </td>
+                <td class="num">{{ line_item.original_price | money }}</td>
+                <td class="num">{{ line_item.quantity }}</td>
+                <td class="num" style="font-weight: 700">{{ line_item.final_line_price | money }}</td>
+              </tr>
+            {%- endfor -%}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card cart-summary" style="position: static">
+        <h2 style="font-size: 20px">Summary</h2>
+        <div class="cart-summary__row"><span>Subtotal</span><span class="num">{{ order.line_items_subtotal_price | money }}</span></div>
+        {%- for discount_application in order.cart_level_discount_applications -%}
+          <div class="cart-summary__row" style="color: var(--sale)">
+            <span>{{ discount_application.title | escape }}</span>
+            <span class="num">-{{ discount_application.total_allocated_amount | money }}</span>
+          </div>
+        {%- endfor -%}
+        {%- for shipping_method in order.shipping_methods -%}
+          <div class="cart-summary__row"><span>Shipping ({{ shipping_method.title | escape }})</span><span class="num">{{ shipping_method.price | money }}</span></div>
+        {%- endfor -%}
+        {%- for tax_line in order.tax_lines -%}
+          <div class="cart-summary__row"><span>Tax ({{ tax_line.title | escape }})</span><span class="num">{{ tax_line.price | money }}</span></div>
+        {%- endfor -%}
+        <div class="cart-summary__row" style="border-top: 1px solid var(--hairline); padding-top: 12px">
+          <strong>Total</strong><strong class="num">{{ order.total_price | money }}</strong>
+        </div>
+        {%- if order.shipping_address -%}
+          <div style="border-top: 1px solid var(--hairline); padding-top: 12px">
+            <h3 style="font-size: 14px; margin-bottom: 8px">Shipping address</h3>
+            <div style="font-size: 13.5px; color: var(--ink-2)">{{ order.shipping_address | format_address }}</div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Order",
+  "settings": []
+}
+{% endschema %}

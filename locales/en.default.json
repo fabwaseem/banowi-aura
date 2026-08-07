@@ -1,0 +1,52 @@
+{
+  "general": {
+    "meta": {
+      "page": "Page",
+      "tags": "Tagged"
+    },
+    "404": {
+      "title": "Page not found"
+    },
+    "search": {
+      "title": "Search"
+    },
+    "password_page": {
+      "opening_soon": "Opening soon"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to cart",
+      "sold_out": "Sold out",
+      "unavailable": "Unavailable",
+      "on_sale": "Sale",
+      "quantity": "Quantity"
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Your cart",
+      "empty": "Your cart is empty",
+      "subtotal": "Subtotal",
+      "checkout": "Checkout",
+      "remove": "Remove"
+    }
+  },
+  "customer": {
+    "login": {
+      "title": "Log in"
+    },
+    "register": {
+      "title": "Create account"
+    },
+    "account": {
+      "title": "Account"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "Gift card",
+      "subtext": "Here's your gift card"
+    }
+  }
+}

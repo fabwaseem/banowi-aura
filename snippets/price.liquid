@@ -1,0 +1,21 @@
+{%- comment -%}
+  Usage: {% render 'price', product: product %}  (uses selected_or_first_available_variant)
+  Marks up now/was prices; adds data hooks so JS can live-update on PDP.
+{%- endcomment -%}
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+  endif
+-%}
+<div class="price{% if on_sale %} price--sale{% endif %}">
+  {%- if product.price_varies and hide_from != true and on_sale == false -%}
+    <span class="price__now num" data-price-now>From {{ product.price_min | money }}</span>
+  {%- else -%}
+    <span class="price__now num" data-price-now>{{ variant.price | money }}</span>
+  {%- endif -%}
+  <s class="price__was num" data-price-was {% unless on_sale %}hidden{% endunless %}>
+    {{- variant.compare_at_price | money -}}
+  </s>
+</div>

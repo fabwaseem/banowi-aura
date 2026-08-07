@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="canonical" href="{{ canonical_url }}">
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+      <link rel="apple-touch-icon" href="{{ settings.favicon | image_url: width: 180, height: 180 }}">
+    {%- endif -%}
+
+    <title>
+      {{ page_title }}
+      {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {%- render 'meta-tags' -%}
+
+    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+
+    {%- liquid
+      assign heading_font = settings.heading_font
+      assign body_font = settings.body_font
+      assign body_font_bold = body_font | font_modify: 'weight', 'bolder'
+    -%}
+    <style>
+      {{ heading_font | font_face: font_display: 'swap' }}
+      {{ body_font | font_face: font_display: 'swap' }}
+      {%- if body_font_bold -%}{{ body_font_bold | font_face: font_display: 'swap' }}{%- endif -%}
+
+      :root {
+        --canvas: {{ settings.color_canvas }};
+        --surface: {{ settings.color_surface }};
+        --tile: {{ settings.color_tile }};
+        --ink: {{ settings.color_ink }};
+        --ink-2: {{ settings.color_ink_2 }};
+        --hairline: {{ settings.color_hairline }};
+        --lime: {{ settings.color_lime }};
+        --pop: {{ settings.color_pop }};
+        --sale: {{ settings.color_sale }};
+        --page-width: {{ settings.page_width }}px;
+        --font-heading: {{ heading_font.family }}, {{ heading_font.fallback_families }};
+        --font-body: {{ body_font.family }}, {{ body_font.fallback_families }};
+        --h-weight: {{ heading_font.weight | default: 600 }};
+      }
+    </style>
+
+    {{ 'aura.css' | asset_url | stylesheet_tag: preload: true }}
+    <script src="{{ 'aura.js' | asset_url }}" defer></script>
+    <script>
+      window.Aura = {
+        moneyFormat: {{ shop.money_format | json }},
+        rootUrl: {{ routes.root_url | json }}
+      };
+    </script>
+
+    {{ content_for_header }}
+  </head>
+
+  <body data-template="{{ template.name }}">
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    {% sections 'header-group' %}
+
+    <main id="main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {% sections 'footer-group' %}
+
+    {% section 'cart-drawer' %}
+  </body>
+</html>

@@ -1,0 +1,67 @@
+<!-- sections/editorial-duo.liquid — two big editorial banner cards -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title
+    -%}
+    <div class="duo{% if section.settings.asymmetric %} duo--wide{% endif %}">
+      {%- for block in section.blocks -%}
+        <div class="card card--clip banner-card arrow-hover" {{ block.shopify_attributes }}>
+          {%- if block.settings.image != blank -%}
+            <div class="banner-card__img">
+              {{ block.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '500,800,1200', sizes: '(min-width: 990px) 50vw, 92vw', alt: block.settings.image.alt }}
+            </div>
+          {%- endif -%}
+          {%- if block.settings.chip != blank -%}<span class="chip chip--lime chip--plain">{{ block.settings.chip | escape }}</span>{%- endif -%}
+          {%- if block.settings.title != blank -%}<h3 class="banner-card__title">{{ block.settings.title | escape }}</h3>{%- endif -%}
+          {%- if block.settings.subtitle != blank -%}<p class="banner-card__sub">{{ block.settings.subtitle | escape }}</p>{%- endif -%}
+          {%- if block.settings.link != blank -%}
+            <a class="side-card__link" href="{{ block.settings.link }}" aria-label="{{ block.settings.title | default: 'View' | escape }}"></a>
+            <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Editorial duo",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow chip" },
+    { "type": "text", "id": "title", "label": "Heading" },
+    { "type": "checkbox", "id": "asymmetric", "label": "Asymmetric split (5/7)", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 12 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 12 }
+  ],
+  "blocks": [
+    {
+      "type": "banner",
+      "name": "Banner card",
+      "limit": 2,
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "text", "id": "chip", "label": "Chip label" },
+        { "type": "text", "id": "title", "label": "Title", "default": "Great value deals" },
+        { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Find items on sale, 30–70% off" },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Editorial duo",
+      "blocks": [
+        { "type": "banner", "settings": { "title": "New deals", "subtitle": "Fresh price drops every week" } },
+        { "type": "banner", "settings": { "title": "Great value deals", "subtitle": "Find items on sale, 30–70% off" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,46 @@
+<!-- sections/main-register.liquid -->
+<div class="section" style="--pt: 40px; --pb: 60px">
+  <div class="container">
+    <div class="card auth-card">
+      <span class="chip chip--lime">Join us</span>
+      <h1>Create account</h1>
+      {%- form 'create_customer', novalidate: 'novalidate' -%}
+        {%- if form.errors -%}
+          <div class="form-status form-status--err" role="alert">
+            Please fix the following:
+            <ul>
+              {%- for field in form.errors -%}
+                <li>{{ form.errors.translated_fields[field] | capitalize }} {{ form.errors.messages[field] }}</li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+        <div class="field">
+          <label for="reg-first">First name</label>
+          <input class="input" id="reg-first" type="text" name="customer[first_name]" autocomplete="given-name">
+        </div>
+        <div class="field">
+          <label for="reg-last">Last name</label>
+          <input class="input" id="reg-last" type="text" name="customer[last_name]" autocomplete="family-name">
+        </div>
+        <div class="field">
+          <label for="reg-email">Email</label>
+          <input class="input" id="reg-email" type="email" name="customer[email]" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input class="input" id="reg-password" type="password" name="customer[password]" autocomplete="new-password" required>
+        </div>
+        <button class="btn btn--lg btn--full" type="submit">Create account</button>
+      {%- endform -%}
+      <p class="aux">Already have an account? <a href="{{ routes.account_login_url }}">Log in</a></p>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Register",
+  "settings": []
+}
+{% endschema %}

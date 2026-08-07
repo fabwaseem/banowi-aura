@@ -1,0 +1,24 @@
+<!-- sections/main-404.liquid -->
+<div class="section" style="--pt: 40px; --pb: 60px">
+  <div class="container">
+    <div class="card splash">
+      <span class="mega" aria-hidden="true">404</span>
+      <h1 style="font-size: clamp(24px, 3vw, 38px)">This page wandered off.</h1>
+      <p>The link may be old, or the page may have moved. The good stuff is still here though.</p>
+      <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">
+        <a class="cta" href="{{ routes.root_url }}">
+          Back home
+          <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+        </a>
+        <a class="btn btn--outline" href="{{ routes.all_products_collection_url }}">Shop all products</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "404",
+  "settings": []
+}
+{% endschema %}

@@ -1,0 +1,224 @@
+<!-- sections/main-product.liquid — Aura product page -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+  endif
+-%}
+
+<div class="section">
+  <div class="container">
+    <nav class="crumbs" aria-label="Breadcrumb" style="margin-bottom: 14px">
+      <a href="{{ routes.root_url }}">Home</a>
+      {%- render 'icon', name: 'chev-right', size: 10 -%}
+      {%- if collection -%}
+        <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
+        {%- render 'icon', name: 'chev-right', size: 10 -%}
+      {%- endif -%}
+      <span aria-current="page">{{ product.title | escape }}</span>
+    </nav>
+
+    <div class="pdp" data-product-form>
+      <script type="application/json" data-variants-json>
+        {{ product.variants | json }}
+      </script>
+
+      {%- comment -%} ---------- gallery ---------- {%- endcomment -%}
+      <div class="card pdp__gallery" data-gallery>
+        <div class="pdp__main-media" data-gallery-main>
+          {%- if product.featured_media -%}
+            {{
+              product.featured_media
+              | image_url: width: 1400
+              | image_tag: loading: 'eager', fetchpriority: 'high', widths: '500,750,1000,1400', sizes: '(min-width: 990px) 55vw, 92vw', alt: product.featured_media.alt
+            }}
+          {%- else -%}
+            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+          {%- endif -%}
+          <div class="pcard__badges" style="top: 16px; left: 16px">
+            {%- if product.available == false -%}
+              <span class="badge badge--soldout">Sold out</span>
+            {%- elsif on_sale -%}
+              {%- assign pct = variant.compare_at_price | minus: variant.price | times: 100 | divided_by: variant.compare_at_price -%}
+              <span class="badge badge--sale">-{{ pct }}%</span>
+            {%- endif -%}
+          </div>
+        </div>
+        {%- if product.media.size > 1 -%}
+          <div class="pdp__thumbs" role="list">
+            {%- for media in product.media -%}
+              <button
+                type="button"
+                class="pdp__thumb{% if forloop.first %} is-active{% endif %}"
+                data-gallery-thumb
+                data-media-id="{{ media.id }}"
+                data-full="{{ media | image_url: width: 1400 }}"
+                aria-label="View image {{ forloop.index }}"
+              >
+                {{ media | image_url: width: 152 | image_tag: loading: 'lazy', widths: '76,152', sizes: '76px', alt: media.alt }}
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} ---------- info ---------- {%- endcomment -%}
+      <div class="card pdp__info">
+        {%- if section.settings.show_vendor and product.vendor != blank -%}
+          <span class="pdp__vendor">{{ product.vendor | escape }}</span>
+        {%- endif -%}
+        <h1 class="pdp__title">{{ product.title | escape }}</h1>
+
+        <div class="pdp__price-row">
+          {%- render 'price', product: product, hide_from: true -%}
+          <span class="pdp__tax">Tax included.</span>
+        </div>
+
+        {%- form 'product', product, data-ajax-cart: '' -%}
+          <input type="hidden" name="id" value="{{ variant.id }}">
+
+          {%- unless product.has_only_default_variant -%}
+            <div style="display: flex; flex-direction: column; gap: 18px; margin-block: 6px 14px">
+              {%- for option in product.options_with_values -%}
+                <fieldset class="option-group" style="border: 0; padding: 0">
+                  <legend class="option-group__label">
+                    {{ option.name | escape }}: <span data-option-value-label="option-{{ section.id }}-{{ forloop.index0 }}">{{ option.selected_value | escape }}</span>
+                  </legend>
+                  <div class="option-pills">
+                    {%- assign opt_idx = forloop.index0 -%}
+                    {%- for value in option.values -%}
+                      <input
+                        type="radio"
+                        id="opt-{{ section.id }}-{{ opt_idx }}-{{ forloop.index0 }}"
+                        name="option-{{ section.id }}-{{ opt_idx }}"
+                        value="{{ value | escape }}"
+                        {% if option.selected_value == value %}checked{% endif %}
+                      >
+                      <label for="opt-{{ section.id }}-{{ opt_idx }}-{{ forloop.index0 }}">{{ value | escape }}</label>
+                    {%- endfor -%}
+                  </div>
+                </fieldset>
+              {%- endfor -%}
+            </div>
+          {%- endunless -%}
+
+          <div class="pdp__buy">
+            <div class="qty">
+              <button type="button" data-qty-step="-1" aria-label="Decrease quantity">{% render 'icon', name: 'minus', size: 13 %}</button>
+              <input type="text" inputmode="numeric" name="quantity" value="1" aria-label="Quantity">
+              <button type="button" data-qty-step="1" aria-label="Increase quantity">{% render 'icon', name: 'plus', size: 13 %}</button>
+            </div>
+            <button
+              type="submit"
+              class="btn btn--lime btn--lg"
+              data-atc
+              data-label-add="Add to cart"
+              {% unless variant.available %}disabled{% endunless %}
+            >
+              <span>{% if variant.available %}Add to cart{% else %}Sold out{% endif %}</span>
+              {%- render 'icon', name: 'arrow-right', size: 15 -%}
+            </button>
+          </div>
+
+          {%- if section.settings.show_dynamic_checkout -%}
+            {{ form | payment_button }}
+          {%- endif -%}
+        {%- endform -%}
+
+        {%- if settings.social_whatsapp_link != blank and section.settings.show_whatsapp -%}
+          <a
+            class="btn btn--outline btn--full"
+            href="{{ settings.social_whatsapp_link }}"
+            target="_blank"
+            rel="noopener"
+          >
+            {%- render 'icon', name: 'whatsapp', size: 16 %} Order on WhatsApp
+          </a>
+        {%- endif -%}
+
+        <div class="pdp__trust">
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'trust' -%}
+              <span class="trust-chip" {{ block.shopify_attributes }}>
+                {%- render 'icon', name: block.settings.icon, size: 14 -%}
+                {{ block.settings.text | escape }}
+              </span>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        <div class="pdp__accordions">
+          {%- if product.description != blank -%}
+            <details open>
+              <summary>Description {% render 'icon', name: 'plus', size: 14 %}</summary>
+              <div class="acc-body rte">{{ product.description }}</div>
+            </details>
+          {%- endif -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'accordion' -%}
+              <details {{ block.shopify_attributes }}>
+                <summary>{{ block.settings.title | escape }} {% render 'icon', name: 'plus', size: 14 %}</summary>
+                <div class="acc-body rte">{{ block.settings.content }}</div>
+              </details>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        {%- for block in section.blocks -%}
+          {%- if block.type == '@app' -%}
+            {%- render block -%}
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Product page",
+  "settings": [
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false },
+    { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout button", "default": false },
+    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp order button", "default": true },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 16 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 36 }
+  ],
+  "blocks": [
+    {
+      "type": "trust",
+      "name": "Trust chip",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Truck" },
+            { "value": "shield", "label": "Shield" },
+            { "value": "refresh", "label": "Refresh" },
+            { "value": "package", "label": "Package" },
+            { "value": "check", "label": "Check" }
+          ],
+          "default": "truck"
+        },
+        { "type": "text", "id": "text", "label": "Text", "default": "Cash on delivery" }
+      ]
+    },
+    {
+      "type": "accordion",
+      "name": "Accordion",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Title", "default": "Shipping & returns" },
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Nationwide delivery in 2–5 working days. 7-day easy returns.</p>" }
+      ]
+    },
+    { "type": "@app" }
+  ]
+}
+{% endschema %}

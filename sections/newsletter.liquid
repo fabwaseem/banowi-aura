@@ -1,0 +1,59 @@
+<!-- sections/newsletter.liquid — Aura newsletter card -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    <div class="card news-card reveal">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<span class="chip chip--lime">{{ section.settings.eyebrow | escape }}</span>{%- endif -%}
+        <h2 class="news-card__title">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.text != blank -%}<p class="news-card__text">{{ section.settings.text | escape }}</p>{%- endif -%}
+      </div>
+      <div>
+        {%- form 'customer', id: 'section-newsletter' -%}
+          <input type="hidden" name="contact[tags]" value="newsletter">
+          {%- if form.posted_successfully? -%}
+            <p class="form-status form-status--ok" role="status">Thanks for subscribing — talk soon.</p>
+          {%- elsif form.errors -%}
+            <p class="form-status form-status--err" role="alert">Please enter a valid email address.</p>
+          {%- endif -%}
+          <div class="pill-form">
+            <label class="sr-only" for="news-email-{{ section.id }}">Email</label>
+            <input
+              id="news-email-{{ section.id }}"
+              type="email"
+              name="contact[email]"
+              value="{{ form.email }}"
+              required
+              autocomplete="email"
+              placeholder="{{ section.settings.placeholder | default: 'Your email' | escape }}"
+            >
+            <button class="btn" type="submit">{{ section.settings.button_label | default: 'Subscribe' | escape }}</button>
+          </div>
+          {%- if section.settings.note != blank -%}
+            <p class="news-card__note">{{ section.settings.note | escape }}</p>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Newsletter card",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Get a little extra" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "First dibs on new drops and deals" },
+    { "type": "textarea", "id": "text", "label": "Text", "default": "One short email when something worth knowing lands. No spam, unsubscribe anytime." },
+    { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "Your email" },
+    { "type": "text", "id": "button_label", "label": "Button label", "default": "Subscribe" },
+    { "type": "text", "id": "note", "label": "Small note", "default": "Cash on delivery across Pakistan." },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 40 }
+  ],
+  "presets": [{ "name": "Newsletter card" }]
+}
+{% endschema %}

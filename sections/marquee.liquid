@@ -1,0 +1,60 @@
+<!-- sections/marquee.liquid — Aura announcement ticker -->
+{%- liquid
+  assign items = section.blocks
+-%}
+{%- if items.size > 0 -%}
+  <div
+    class="marquee{% if section.settings.style == 'lime' %} marquee--lime{% endif %}"
+    style="--marquee-speed: {{ section.settings.speed }}s"
+    aria-label="Announcements"
+  >
+    <div class="marquee__track">
+      {%- for i in (1..2) -%}
+        <div class="marquee__item" {% if i == 2 %}aria-hidden="true"{% endif %}>
+          {%- for block in items -%}
+            <span {{ block.shopify_attributes }}>{{ block.settings.text | escape }}</span>
+            {%- render 'icon', name: 'sparkle', size: 14 -%}
+          {%- endfor -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement ticker",
+  "settings": [
+    {
+      "type": "select",
+      "id": "style",
+      "label": "Style",
+      "options": [
+        { "value": "ink", "label": "Ink" },
+        { "value": "lime", "label": "Lime" }
+      ],
+      "default": "ink"
+    },
+    { "type": "range", "id": "speed", "min": 10, "max": 60, "step": 2, "unit": "s", "label": "Loop duration", "default": 28 }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Message",
+      "settings": [
+        { "type": "text", "id": "text", "label": "Text", "default": "Cash on delivery across Pakistan" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement ticker",
+      "blocks": [
+        { "type": "item", "settings": { "text": "Cash on delivery across Pakistan" } },
+        { "type": "item", "settings": { "text": "Fast nationwide shipping" } },
+        { "type": "item", "settings": { "text": "7-day easy returns" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

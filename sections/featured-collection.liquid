@@ -1,0 +1,59 @@
+<!-- sections/featured-collection.liquid — Aura product grid with section head -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+{%- liquid
+  assign coll = collections[section.settings.collection]
+  assign limit = section.settings.products_count
+  assign cols = section.settings.columns
+-%}
+
+<div class="section">
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title,
+      subtitle: section.settings.subtitle,
+      link_label: section.settings.link_label,
+      link_url: coll.url
+    -%}
+
+    <div class="product-grid" style="--cols: {{ cols }}">
+      {%- if coll != blank and coll.products.size > 0 -%}
+        {%- for product in coll.products limit: limit -%}
+          {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor -%}
+        {%- endfor -%}
+      {%- else -%}
+        {%- for i in (1..limit) -%}
+          <article class="pcard">
+            <div class="pcard__media">{{ 'product-' | append: forloop.rindex | placeholder_svg_tag: 'placeholder-svg' }}</div>
+            <div class="pcard__info">
+              <h3 class="pcard__title">Example product</h3>
+              <div class="pcard__bottom"><div class="price"><span class="price__now">Rs 1,999</span></div></div>
+            </div>
+          </article>
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "settings": [
+    { "type": "collection", "id": "collection", "label": "Collection" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Handpicked" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Trending this week" },
+    { "type": "textarea", "id": "subtitle", "label": "Subtitle" },
+    { "type": "text", "id": "link_label", "label": "Link label", "default": "View all" },
+    { "type": "range", "id": "products_count", "min": 2, "max": 12, "step": 1, "label": "Products", "default": 8 },
+    { "type": "range", "id": "columns", "min": 2, "max": 5, "step": 1, "label": "Columns on desktop", "default": 4 },
+    { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 36 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 36 }
+  ],
+  "presets": [{ "name": "Featured collection" }]
+}
+{% endschema %}

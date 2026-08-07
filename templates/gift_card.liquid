@@ -1,0 +1,35 @@
+{% layout none %}
+<!doctype html>
+<html lang="{{ request.locale.iso_code }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>{{ shop.name }} — Gift card</title>
+    <meta name="robots" content="noindex">
+    {{ 'aura.css' | asset_url | stylesheet_tag }}
+    <style>
+      :root { --canvas: #eef0e8; --surface: #fff; --tile: #f5f6f1; --ink: #101418; --ink-2: #5c6470; --hairline: #e3e5dc; --lime: #d8f14e; --pop: #3567f6; --sale: #e05426; --font-heading: sans-serif; --font-body: sans-serif; --h-weight: 700; --page-width: 1440px; }
+    </style>
+  </head>
+  <body>
+    <main class="section" style="--pt: 50px; --pb: 50px">
+      <div class="container">
+        <div class="card gift-card-box">
+          <span class="chip chip--lime">Gift card</span>
+          <h1 style="font-size: clamp(26px, 4vw, 40px)">{{ shop.name }}</h1>
+          <p style="color: var(--ink-2)">Here's your gift card{% if gift_card.recipient %} for {{ gift_card.recipient.name }}{% endif %} — worth <strong>{{ gift_card.initial_value | money }}</strong>.</p>
+          {%- if gift_card.enabled == false or gift_card.expired -%}
+            <p class="form-status form-status--err">This gift card has expired or is disabled.</p>
+          {%- endif -%}
+          <div class="code num">{{ gift_card.code | format_code }}</div>
+          <p style="color: var(--ink-2); font-size: 13.5px">
+            Balance: {{ gift_card.balance | money }}.
+            Enter this code at checkout to use it.
+          </p>
+          <a class="btn btn--lime btn--lg" href="{{ shop.url }}">Start shopping</a>
+          <button class="btn btn--outline" onclick="window.print()">Print gift card</button>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

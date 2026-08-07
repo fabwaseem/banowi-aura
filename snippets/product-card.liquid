@@ -1,0 +1,71 @@
+{%- comment -%}
+  Usage: {% render 'product-card', product: product, sizes: '(min-width:1150px) 25vw, 50vw' %}
+  White mini-card, tile media, hover swap + lift, quick add for
+  single-variant products, badges, price.
+{%- endcomment -%}
+{%- liquid
+  assign card_sizes = sizes | default: '(min-width: 1150px) 25vw, (min-width: 750px) 33vw, 50vw'
+  assign variant = product.selected_or_first_available_variant
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+  endif
+-%}
+<article class="pcard">
+  <div class="pcard__media">
+    {%- if product.featured_media -%}
+      {{
+        product.featured_media
+        | image_url: width: 700
+        | image_tag: class: 'main', loading: 'lazy', widths: '300,450,600,700', sizes: card_sizes, alt: product.featured_media.alt
+      }}
+      {%- if product.media[1] -%}
+        {{
+          product.media[1]
+          | image_url: width: 700
+          | image_tag: class: 'alt', loading: 'lazy', widths: '300,450,600', sizes: card_sizes, alt: ''
+        }}
+      {%- endif -%}
+    {%- else -%}
+      {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+    {%- endif -%}
+
+    <div class="pcard__badges">
+      {%- if product.available == false -%}
+        <span class="badge badge--soldout">Sold out</span>
+      {%- elsif on_sale -%}
+        {%- assign pct = variant.compare_at_price | minus: variant.price | times: 100 | divided_by: variant.compare_at_price -%}
+        <span class="badge badge--sale">-{{ pct }}%</span>
+      {%- endif -%}
+    </div>
+
+    {%- if product.available -%}
+      {%- if product.variants.size == 1 and product.selling_plan_groups.size == 0 -%}
+        <button
+          type="button"
+          class="pcard__quick"
+          data-quick-add="{{ variant.id }}"
+          aria-label="Add {{ product.title | escape }} to cart"
+        >
+          {%- render 'icon', name: 'plus', size: 15 -%}
+        </button>
+      {%- else -%}
+        <a class="pcard__quick" href="{{ product.url }}" aria-label="Choose options for {{ product.title | escape }}" tabindex="-1">
+          {%- render 'icon', name: 'arrow-up-right', size: 15 -%}
+        </a>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+  <div class="pcard__info">
+    {%- if show_vendor and product.vendor != blank -%}
+      <span class="pcard__vendor">{{ product.vendor | escape }}</span>
+    {%- endif -%}
+    <h3 class="pcard__title">
+      <a href="{{ product.url }}">{{ product.title | escape }}</a>
+    </h3>
+    <div class="pcard__bottom">
+      {%- render 'price', product: product -%}
+    </div>
+  </div>
+</article>

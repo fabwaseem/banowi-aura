@@ -1,0 +1,58 @@
+<!-- sections/main-login.liquid -->
+<div class="section" style="--pt: 40px; --pb: 60px">
+  <div class="container">
+    <div class="card auth-card">
+      <span class="chip">Welcome back</span>
+      <h1>Log in</h1>
+
+      {%- form 'customer_login', novalidate: 'novalidate' -%}
+        {%- if form.errors -%}
+          <div class="form-status form-status--err" role="alert">Incorrect email or password.</div>
+        {%- endif -%}
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input class="input" id="login-email" type="email" name="customer[email]" autocomplete="email" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input class="input" id="login-password" type="password" name="customer[password]" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn--lg btn--full" type="submit">Log in</button>
+        <p class="aux">
+          <a href="#recover" onclick="document.getElementById('recover-box').hidden = false; this.closest('p').hidden = true; return false;">Forgot your password?</a>
+        </p>
+      {%- endform -%}
+
+      <div id="recover-box" hidden>
+        {%- form 'recover_customer_password' -%}
+          {%- if form.posted_successfully? or form.errors -%}
+            {%- comment -%} reveal the box after a recover submit round-trip {%- endcomment -%}
+            <script>document.getElementById('recover-box').hidden = false;</script>
+          {%- endif -%}
+          {%- if form.posted_successfully? -%}
+            <p class="form-status form-status--ok" role="status">If that email exists, we've sent a reset link.</p>
+          {%- else -%}
+            <h2 style="font-size: 19px; margin-bottom: 10px">Reset password</h2>
+            {%- if form.errors -%}
+              <p class="form-status form-status--err">Please enter a valid email.</p>
+            {%- endif -%}
+            <div class="field" style="margin-bottom: 12px">
+              <label for="recover-email">Email</label>
+              <input class="input" id="recover-email" type="email" name="email" autocomplete="email" required>
+            </div>
+            <button class="btn btn--outline btn--full" type="submit">Send reset link</button>
+          {%- endif -%}
+        {%- endform -%}
+      </div>
+
+      <p class="aux">New here? <a href="{{ routes.account_register_url }}">Create an account</a></p>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Login",
+  "settings": []
+}
+{% endschema %}

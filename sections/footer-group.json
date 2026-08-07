@@ -1,0 +1,17 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "menu1": { "type": "menu", "settings": { "title": "Shop" } },
+        "menu2": { "type": "menu", "settings": { "title": "Help" } },
+        "news": { "type": "newsletter", "settings": {} }
+      },
+      "block_order": ["menu1", "menu2", "news"],
+      "settings": {}
+    }
+  },
+  "order": ["footer"]
+}

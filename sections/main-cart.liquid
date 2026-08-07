@@ -1,0 +1,105 @@
+<!-- sections/main-cart.liquid — Aura cart page -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    {%- if cart.item_count == 0 -%}
+      <div class="card empty-state">
+        <span class="chip chip--lime">Your cart is empty</span>
+        <h1>Let's fix that.</h1>
+        <p>Browse what everyone is loving right now — cash on delivery, nationwide.</p>
+        <a class="cta" href="{{ routes.all_products_collection_url }}">
+          Shop all products
+          <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+        </a>
+      </div>
+    {%- else -%}
+      <div class="sec-head">
+        <div>
+          <span class="chip">{{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}</span>
+          <h1 class="sec-head__title">Your cart</h1>
+        </div>
+        <a class="sec-head__link arrow-hover" href="{{ routes.all_products_collection_url }}">
+          Keep shopping
+          <span class="arrow-btn arrow-btn--ink">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+        </a>
+      </div>
+
+      <form action="{{ routes.cart_url }}" method="post" class="cart-page">
+        <div class="card cart-page__lines">
+          {%- for item in cart.items -%}
+            <div class="cart-line">
+              <a class="cart-line__media" href="{{ item.url }}" tabindex="-1">
+                {%- if item.image -%}
+                  {{ item.image | image_url: width: 168 | image_tag: widths: '84,168', sizes: '84px', alt: item.image.alt }}
+                {%- endif -%}
+              </a>
+              <div>
+                <p class="cart-line__title"><a href="{{ item.url }}">{{ item.product.title | escape }}</a></p>
+                {%- unless item.product.has_only_default_variant -%}
+                  <p class="cart-line__meta">{{ item.variant.title | escape }}</p>
+                {%- endunless -%}
+                {%- if item.original_price != item.final_price -%}
+                  <p class="cart-line__meta"><s>{{ item.original_price | money }}</s> {{ item.final_price | money }}</p>
+                {%- endif -%}
+                <div class="cart-line__controls">
+                  <div class="qty">
+                    <button type="button" data-line-qty="-1" data-line="{{ forloop.index }}" aria-label="Decrease quantity">{% render 'icon', name: 'minus', size: 12 %}</button>
+                    <input type="text" inputmode="numeric" value="{{ item.quantity }}" aria-label="Quantity" readonly>
+                    <button type="button" data-line-qty="1" data-line="{{ forloop.index }}" aria-label="Increase quantity">{% render 'icon', name: 'plus', size: 12 %}</button>
+                  </div>
+                  <button type="button" class="cart-line__remove" data-line-remove="{{ forloop.index }}">Remove</button>
+                </div>
+              </div>
+              <div class="cart-line__price num">{{ item.final_line_price | money }}</div>
+            </div>
+          {%- endfor -%}
+
+          {%- if section.settings.show_note -%}
+            <div class="field" style="margin-top: 18px">
+              <label for="cart-note">Order note</label>
+              <textarea id="cart-note" class="textarea" name="note" placeholder="Delivery instructions, gift note…">{{ cart.note }}</textarea>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <div class="card cart-summary">
+          <h2 style="font-size: 20px">Summary</h2>
+          {%- if cart.cart_level_discount_applications.size > 0 -%}
+            {%- for discount in cart.cart_level_discount_applications -%}
+              <div class="cart-summary__row" style="color: var(--sale)">
+                <span>{{ discount.title | escape }}</span>
+                <span class="num">-{{ discount.total_allocated_amount | money }}</span>
+              </div>
+            {%- endfor -%}
+          {%- endif -%}
+          <div class="cart-summary__row">
+            <span>Subtotal</span>
+            <strong class="num">{{ cart.total_price | money }}</strong>
+          </div>
+          <p class="cart-summary__note">Shipping and discount codes are calculated at checkout.</p>
+          <button class="btn btn--lime btn--lg btn--full" type="submit" name="checkout">
+            Checkout {% render 'icon', name: 'arrow-right', size: 15 %}
+          </button>
+          {%- if additional_checkout_buttons and section.settings.show_additional_buttons -%}
+            <div class="additional-checkout-buttons">{{ content_for_additional_checkout_buttons }}</div>
+          {%- endif -%}
+        </div>
+      </form>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Cart page",
+  "settings": [
+    { "type": "checkbox", "id": "show_note", "label": "Show order note", "default": true },
+    { "type": "checkbox", "id": "show_additional_buttons", "label": "Show additional checkout buttons", "default": false },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 48 }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,33 @@
+<!-- sections/main-activate-account.liquid -->
+<div class="section" style="--pt: 40px; --pb: 60px">
+  <div class="container">
+    <div class="card auth-card">
+      <span class="chip chip--lime">One last step</span>
+      <h1>Activate account</h1>
+      {%- form 'activate_customer_password' -%}
+        {%- if form.errors -%}
+          <div class="form-status form-status--err" role="alert">Please check the passwords and try again.</div>
+        {%- endif -%}
+        <div class="field">
+          <label for="act-pw">Password</label>
+          <input class="input" id="act-pw" type="password" name="customer[password]" autocomplete="new-password" required>
+        </div>
+        <div class="field">
+          <label for="act-pw2">Confirm password</label>
+          <input class="input" id="act-pw2" type="password" name="customer[password_confirmation]" autocomplete="new-password" required>
+        </div>
+        <div style="display: flex; gap: 10px">
+          <button class="btn btn--lg" type="submit" style="flex: 1">Activate</button>
+          <button class="btn btn--outline btn--lg" type="submit" name="decline" style="flex: 1">Decline</button>
+        </div>
+      {%- endform -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Activate account",
+  "settings": []
+}
+{% endschema %}

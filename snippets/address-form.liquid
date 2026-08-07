@@ -1,0 +1,54 @@
+{%- comment -%} Shared address fields. Usage inside a customer_address form:
+  {% render 'address-form', form: form %}
+{%- endcomment -%}
+<div style="display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))">
+  <div class="field">
+    <label for="addr-first-{{ form.id }}">First name</label>
+    <input class="input" id="addr-first-{{ form.id }}" type="text" name="address[first_name]" value="{{ form.first_name }}" autocomplete="given-name">
+  </div>
+  <div class="field">
+    <label for="addr-last-{{ form.id }}">Last name</label>
+    <input class="input" id="addr-last-{{ form.id }}" type="text" name="address[last_name]" value="{{ form.last_name }}" autocomplete="family-name">
+  </div>
+</div>
+<div class="field" style="margin-top: 12px">
+  <label for="addr-a1-{{ form.id }}">Address</label>
+  <input class="input" id="addr-a1-{{ form.id }}" type="text" name="address[address1]" value="{{ form.address1 }}" autocomplete="address-line1">
+</div>
+<div class="field" style="margin-top: 12px">
+  <label for="addr-a2-{{ form.id }}">Apartment, suite, etc.</label>
+  <input class="input" id="addr-a2-{{ form.id }}" type="text" name="address[address2]" value="{{ form.address2 }}" autocomplete="address-line2">
+</div>
+<div style="display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top: 12px">
+  <div class="field">
+    <label for="addr-city-{{ form.id }}">City</label>
+    <input class="input" id="addr-city-{{ form.id }}" type="text" name="address[city]" value="{{ form.city }}" autocomplete="address-level2">
+  </div>
+  <div class="field">
+    <label for="addr-zip-{{ form.id }}">Postal code</label>
+    <input class="input" id="addr-zip-{{ form.id }}" type="text" name="address[zip]" value="{{ form.zip }}" autocomplete="postal-code">
+  </div>
+</div>
+<div style="display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); margin-top: 12px">
+  <div class="field">
+    <label for="addr-country-{{ form.id }}">Country</label>
+    <select class="select" id="addr-country-{{ form.id }}" name="address[country]" data-default="{{ form.country }}">
+      {{ all_country_option_tags }}
+    </select>
+  </div>
+  <div class="field">
+    <label for="addr-phone-{{ form.id }}">Phone</label>
+    <input class="input" id="addr-phone-{{ form.id }}" type="tel" name="address[phone]" value="{{ form.phone }}" autocomplete="tel">
+  </div>
+</div>
+<label class="opt" style="display: flex; gap: 10px; margin-top: 12px; font-size: 14px; align-items: center">
+  <input type="checkbox" name="address[default]" value="1" {% if form.default %}checked{% endif %} style="accent-color: var(--ink); width: 16px; height: 16px">
+  Set as default address
+</label>
+<script>
+  /* preselect saved country */
+  (() => {
+    const sel = document.getElementById('addr-country-{{ form.id }}');
+    if (sel && sel.dataset.default) sel.value = sel.dataset.default;
+  })();
+</script>

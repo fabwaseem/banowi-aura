@@ -1,0 +1,54 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Aura",
+    "theme_version": "1.0.0",
+    "theme_author": "Banowi",
+    "theme_documentation_url": "https://banowi.com",
+    "theme_support_url": "https://banowi.com"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      { "type": "color", "id": "color_canvas", "label": "Canvas", "default": "#eef0e8", "info": "Page background — soft tinted porcelain." },
+      { "type": "color", "id": "color_surface", "label": "Surface", "default": "#ffffff", "info": "Cards and panels." },
+      { "type": "color", "id": "color_tile", "label": "Tile", "default": "#f5f6f1", "info": "Media tiles inside cards." },
+      { "type": "color", "id": "color_ink", "label": "Ink", "default": "#101418", "info": "Text and primary buttons." },
+      { "type": "color", "id": "color_ink_2", "label": "Ink secondary", "default": "#5c6470" },
+      { "type": "color", "id": "color_hairline", "label": "Hairline", "default": "#e3e5dc" },
+      { "type": "color", "id": "color_lime", "label": "Highlight", "default": "#d8f14e", "info": "Chips, highlight pills, primary CTA." },
+      { "type": "color", "id": "color_pop", "label": "Pop", "default": "#3567f6", "info": "Cart badge, focus, small accents." },
+      { "type": "color", "id": "color_sale", "label": "Sale", "default": "#e05426" }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      { "type": "font_picker", "id": "heading_font", "label": "Heading font", "default": "outfit_n6" },
+      { "type": "font_picker", "id": "body_font", "label": "Body font", "default": "manrope_n4" }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      { "type": "range", "id": "page_width", "min": 1200, "max": 1720, "step": 20, "unit": "px", "label": "Page width", "default": 1440 }
+    ]
+  },
+  {
+    "name": "Social links",
+    "settings": [
+      { "type": "url", "id": "social_instagram_link", "label": "Instagram" },
+      { "type": "url", "id": "social_facebook_link", "label": "Facebook" },
+      { "type": "url", "id": "social_tiktok_link", "label": "TikTok" },
+      { "type": "url", "id": "social_x_link", "label": "X (Twitter)" },
+      { "type": "url", "id": "social_pinterest_link", "label": "Pinterest" },
+      { "type": "url", "id": "social_whatsapp_link", "label": "WhatsApp", "info": "e.g. https://wa.me/9230XXXXXXXX" }
+    ]
+  },
+  {
+    "name": "Favicon",
+    "settings": [
+      { "type": "image_picker", "id": "favicon", "label": "Favicon", "info": "Square, at least 180×180px." }
+    ]
+  }
+]

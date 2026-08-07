@@ -1,0 +1,65 @@
+<!-- sections/main-contact.liquid — Aura contact page -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    <div class="duo duo--wide" style="align-items: start">
+      <div class="card" style="padding: clamp(24px, 3.4vw, 44px); display: flex; flex-direction: column; gap: 16px">
+        <span class="chip chip--lime">{{ section.settings.eyebrow | default: 'Say hello' | escape }}</span>
+        <h1 style="font-size: clamp(28px, 3.6vw, 46px)">{{ page.title | escape }}</h1>
+        {%- if page.content != blank -%}
+          <div class="rte">{{ page.content }}</div>
+        {%- endif -%}
+        {%- if settings.social_whatsapp_link != blank -%}
+          <a class="btn btn--outline" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener" style="width: fit-content">
+            {%- render 'icon', name: 'whatsapp', size: 16 %} Chat on WhatsApp
+          </a>
+        {%- endif -%}
+      </div>
+
+      <div class="card" style="padding: clamp(24px, 3.4vw, 44px)">
+        {%- form 'contact' -%}
+          {%- if form.posted_successfully? -%}
+            <p class="form-status form-status--ok" role="status">Thanks — we'll get back to you soon.</p>
+          {%- elsif form.errors -%}
+            <p class="form-status form-status--err" role="alert">Please check the highlighted fields and try again.</p>
+          {%- endif -%}
+          <div style="display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+            <div class="field">
+              <label for="contact-name">Name</label>
+              <input class="input" id="contact-name" type="text" name="contact[name]" value="{{ form.name }}" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="contact-email">Email</label>
+              <input class="input" id="contact-email" type="email" name="contact[email]" value="{{ form.email }}" autocomplete="email" required>
+            </div>
+          </div>
+          <div class="field" style="margin-top: 14px">
+            <label for="contact-phone">Phone (optional)</label>
+            <input class="input" id="contact-phone" type="tel" name="contact[phone]" value="{{ form.phone }}" autocomplete="tel">
+          </div>
+          <div class="field" style="margin-top: 14px">
+            <label for="contact-body">Message</label>
+            <textarea class="textarea" id="contact-body" name="contact[body]" required>{{ form.body }}</textarea>
+          </div>
+          <button class="btn btn--lime btn--lg" type="submit" style="margin-top: 16px">
+            Send message {% render 'icon', name: 'arrow-right', size: 15 %}
+          </button>
+        {%- endform -%}
+      </div>
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Contact page",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Say hello" },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 48 }
+  ]
+}
+{% endschema %}

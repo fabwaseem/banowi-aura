@@ -1,0 +1,77 @@
+<!-- sections/main-search.liquid — Aura search page -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    <div class="card search-hero reveal">
+      <span class="chip">Search</span>
+      <h1 style="font-size: clamp(28px, 4vw, 48px)">
+        {%- if search.performed and search.terms != blank -%}
+          Results for &ldquo;{{ search.terms | escape }}&rdquo;
+        {%- else -%}
+          What are you looking for?
+        {%- endif -%}
+      </h1>
+      <form action="{{ routes.search_url }}" method="get" role="search" class="pill-form">
+        <label class="sr-only" for="search-page-input">Search</label>
+        <input id="search-page-input" type="search" name="q" value="{{ search.terms | escape }}" placeholder="Search products…" data-autofocus>
+        <button class="btn" type="submit">{% render 'icon', name: 'search', size: 15 %} Search</button>
+      </form>
+      {%- if search.performed -%}
+        <p style="color: var(--ink-2); font-size: 13.5px">{{ search.results_count }} result{% if search.results_count != 1 %}s{% endif %}</p>
+      {%- endif -%}
+    </div>
+
+    {%- if search.performed -%}
+      {%- if search.results_count > 0 -%}
+        {%- paginate search.results by 24 -%}
+          <div class="product-grid" style="margin-top: 18px">
+            {%- for item in search.results -%}
+              {%- case item.object_type -%}
+                {%- when 'product' -%}
+                  {%- render 'product-card', product: item -%}
+                {%- when 'article' -%}
+                  <article class="card post-card">
+                    <div class="post-card__media">
+                      {%- if item.image -%}
+                        {{ item.image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300,600', sizes: '(min-width: 750px) 33vw, 50vw', alt: item.image.alt }}
+                      {%- endif -%}
+                    </div>
+                    <div class="post-card__body">
+                      <span class="post-card__date">Article · {{ item.published_at | date: '%b %d, %Y' }}</span>
+                      <h3 class="post-card__title"><a href="{{ item.url }}">{{ item.title | escape }}</a></h3>
+                    </div>
+                  </article>
+                {%- when 'page' -%}
+                  <article class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 8px">
+                    <span class="chip chip--plain">Page</span>
+                    <h3 style="font-size: 18px"><a href="{{ item.url }}">{{ item.title | escape }}</a></h3>
+                  </article>
+              {%- endcase -%}
+            {%- endfor -%}
+          </div>
+          {%- render 'pagination', paginate: paginate -%}
+        {%- endpaginate -%}
+      {%- else -%}
+        <div class="card empty-state" style="margin-top: 18px">
+          <span class="chip">No results</span>
+          <h2>Nothing matched &ldquo;{{ search.terms | escape }}&rdquo;</h2>
+          <p>Check the spelling, try a shorter word, or browse everything.</p>
+          <a class="btn" href="{{ routes.all_products_collection_url }}">Shop all products</a>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Search page",
+  "settings": [
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 48 }
+  ]
+}
+{% endschema %}

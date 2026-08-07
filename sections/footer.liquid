@@ -1,0 +1,115 @@
+<!-- sections/footer.liquid — Aura footer -->
+<footer class="footer">
+  <div class="container footer__inner">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
+          {%- if section.settings.logo != blank -%}
+            {{ section.settings.logo | image_url: width: 300 | image_tag: widths: '150,300', style: 'height:36px;width:auto', alt: shop.name }}
+          {%- else -%}
+            <span class="logo-text">{{ shop.name }}<span style="color: var(--pop)">.</span></span>
+          {%- endif -%}
+        </a>
+        {%- if section.settings.blurb != blank -%}
+          <p>{{ section.settings.blurb | escape }}</p>
+        {%- endif -%}
+        <div class="footer__social">
+          {%- assign socials = 'instagram,facebook,tiktok,x-social,pinterest,whatsapp' | split: ',' -%}
+          {%- for social in socials -%}
+            {%- liquid
+              assign key = social | replace: 'x-social', 'x' | prepend: 'social_' | append: '_link'
+              assign link = settings[key]
+            -%}
+            {%- if link != blank -%}
+              <a href="{{ link }}" target="_blank" rel="noopener" aria-label="{{ social | remove: '-social' | capitalize }}">
+                {%- render 'icon', name: social, size: 14 -%}
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+
+      {%- for block in section.blocks -%}
+        {%- case block.type -%}
+          {%- when 'menu' -%}
+            <div class="footer__col" {{ block.shopify_attributes }}>
+              <h3>{{ block.settings.title | default: block.settings.menu.title | escape }}</h3>
+              <ul>
+                {%- for link in block.settings.menu.links -%}
+                  <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- when 'newsletter' -%}
+            <div class="footer__col" {{ block.shopify_attributes }}>
+              <h3>{{ block.settings.title | escape }}</h3>
+              {%- if block.settings.text != blank -%}
+                <p style="color: var(--ink-2); font-size: 13.5px; margin-bottom: 14px">{{ block.settings.text | escape }}</p>
+              {%- endif -%}
+              {%- form 'customer', id: 'footer-newsletter' -%}
+                <input type="hidden" name="contact[tags]" value="newsletter">
+                {%- if form.posted_successfully? -%}
+                  <p class="form-status form-status--ok">Thanks for subscribing.</p>
+                {%- elsif form.errors -%}
+                  <p class="form-status form-status--err">Please enter a valid email address.</p>
+                {%- endif -%}
+                <div class="pill-form">
+                  <label class="sr-only" for="footer-news-email">Email</label>
+                  <input id="footer-news-email" type="email" name="contact[email]" value="{{ form.email }}" required autocomplete="email" placeholder="Your email">
+                  <button class="btn" type="submit" aria-label="Subscribe">{% render 'icon', name: 'arrow-right', size: 15 %}</button>
+                </div>
+              {%- endform -%}
+            </div>
+        {%- endcase -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="footer__bottom">
+      <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</span>
+      <div class="footer__legal">
+        {%- for policy in shop.policies -%}
+          {%- if policy != blank -%}
+            <a href="{{ policy.url }}">{{ policy.title }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+      {%- if section.settings.show_payments -%}
+        <div class="footer__payments" role="img" aria-label="Accepted payment methods">
+          {%- for type in shop.enabled_payment_types -%}
+            {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    { "type": "image_picker", "id": "logo", "label": "Logo" },
+    { "type": "textarea", "id": "blurb", "label": "Short blurb", "default": "Quality home, kitchen and lifestyle essentials. Cash on delivery across Pakistan." },
+    { "type": "checkbox", "id": "show_payments", "label": "Show payment icons", "default": true }
+  ],
+  "blocks": [
+    {
+      "type": "menu",
+      "name": "Menu column",
+      "settings": [
+        { "type": "text", "id": "title", "label": "Heading" },
+        { "type": "link_list", "id": "menu", "label": "Menu", "default": "footer" }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "limit": 1,
+      "settings": [
+        { "type": "text", "id": "title", "label": "Heading", "default": "Stay in the loop" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "New drops and honest deals. One short email, no spam." }
+      ]
+    }
+  ]
+}
+{% endschema %}

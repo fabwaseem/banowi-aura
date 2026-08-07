@@ -1,0 +1,39 @@
+<!-- sections/main-list-collections.liquid — Aura collection index -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: 'Browse',
+      title: 'All collections'
+    -%}
+    {%- paginate collections by 24 -%}
+      <div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr))">
+        {%- for collection in collections -%}
+          <a class="coll-card" href="{{ collection.url }}">
+            {%- if collection.featured_image -%}
+              {{ collection.featured_image | image_url: width: 800 | image_tag: loading: 'lazy', widths: '400,600,800', sizes: '(min-width: 990px) 33vw, 92vw', alt: collection.featured_image.alt }}
+            {%- endif -%}
+            <span class="coll-card__label">
+              {{ collection.title | escape }}
+              <span class="cnt num">{{ collection.products_count }}</span>
+            </span>
+          </a>
+        {%- endfor -%}
+      </div>
+      {%- render 'pagination', paginate: paginate -%}
+    {%- endpaginate -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Collections list",
+  "settings": [
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 48 }
+  ]
+}
+{% endschema %}

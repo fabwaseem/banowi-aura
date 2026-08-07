@@ -1,0 +1,132 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-bento",
+      "blocks": {
+        "side_a": {
+          "type": "side_card",
+          "settings": {
+            "style": "cover",
+            "title": "Trending now",
+            "subtitle": "What everyone is adding to cart",
+            "link": "shopify://collections/trending"
+          }
+        },
+        "side_b": {
+          "type": "side_card",
+          "settings": {
+            "style": "cover",
+            "title": "The home edit",
+            "subtitle": "Everyday upgrades for every room",
+            "link": "shopify://collections/home-kitchen"
+          }
+        }
+      },
+      "block_order": ["side_a", "side_b"],
+      "settings": {
+        "eyebrow": "Cash on delivery, nationwide",
+        "heading": "Everything your [home] has been waiting for.",
+        "lede_index": "01",
+        "lede_title": "Picked for daily life",
+        "lede_text": "Kitchen, home and lifestyle essentials — quality checked, honestly priced, delivered fast.",
+        "cta_label": "Shop all products",
+        "show_social": true,
+        "image_style": "photo",
+        "float_value": "Fast delivery",
+        "float_caption": "All across Pakistan"
+      }
+    },
+    "cats": {
+      "type": "category-pills",
+      "blocks": {
+        "c1": { "type": "category", "settings": { "collection": "home-kitchen" } },
+        "c2": { "type": "category", "settings": { "collection": "tech-electronics" } },
+        "c3": { "type": "category", "settings": { "collection": "health-beauty" } },
+        "c4": { "type": "category", "settings": { "collection": "storage-organizers" } },
+        "c5": { "type": "category", "settings": { "collection": "travel-bags" } },
+        "c6": { "type": "category", "settings": { "collection": "desk-mounts" } },
+        "c7": { "type": "category", "settings": { "collection": "trending" } }
+      },
+      "block_order": ["c1", "c2", "c3", "c4", "c5", "c6", "c7"],
+      "settings": {}
+    },
+    "trending": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "trending",
+        "eyebrow": "Handpicked",
+        "title": "Trending this week",
+        "link_label": "View all",
+        "products_count": 8,
+        "columns": 4
+      }
+    },
+    "duo": {
+      "type": "editorial-duo",
+      "blocks": {
+        "b1": {
+          "type": "banner",
+          "settings": {
+            "chip": "New deals",
+            "title": "Fresh price drops",
+            "subtitle": "New offers land every week",
+            "link": "shopify://collections/deals-bundles"
+          }
+        },
+        "b2": {
+          "type": "banner",
+          "settings": {
+            "chip": "Most loved",
+            "title": "The home & kitchen edit",
+            "subtitle": "Small upgrades, big difference",
+            "link": "shopify://collections/home-kitchen"
+          }
+        }
+      },
+      "block_order": ["b1", "b2"],
+      "settings": { "asymmetric": true }
+    },
+    "home_kitchen": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "home-kitchen",
+        "eyebrow": "460 plus items",
+        "title": "More for your home",
+        "link_label": "View all",
+        "products_count": 8,
+        "columns": 4
+      }
+    },
+    "quotes": {
+      "type": "testimonials",
+      "blocks": {
+        "q1": { "type": "quote", "settings": {} },
+        "q2": {
+          "type": "quote",
+          "settings": {
+            "quote": "Cash on delivery made it easy to trust a new store. Now half my kitchen is from here.",
+            "name": "Bilal K.",
+            "detail": "Karachi",
+            "stars": 5
+          }
+        },
+        "q3": {
+          "type": "quote",
+          "settings": {
+            "quote": "Packaging was solid and the product matched the photos exactly.",
+            "name": "Mahnoor S.",
+            "detail": "Islamabad",
+            "stars": 4
+          }
+        }
+      },
+      "block_order": ["q1", "q2", "q3"],
+      "settings": {}
+    },
+    "news": {
+      "type": "newsletter",
+      "settings": {}
+    }
+  },
+  "order": ["hero", "cats", "trending", "duo", "home_kitchen", "quotes", "news"]
+}

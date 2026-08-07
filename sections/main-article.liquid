@@ -1,0 +1,60 @@
+<!-- sections/main-article.liquid -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    <article class="card article" style="padding: clamp(24px, 4vw, 56px); max-width: 900px">
+      <span class="chip">{{ article.published_at | date: '%b %d, %Y' }}</span>
+      <h1 style="font-size: clamp(30px, 4.4vw, 56px); margin-top: 14px">{{ article.title | escape }}</h1>
+      {%- if article.image -%}
+        <div class="article__hero">
+          {{ article.image | image_url: width: 1400 | image_tag: loading: 'eager', widths: '600,900,1400', sizes: '(min-width: 990px) 860px, 92vw', alt: article.image.alt }}
+        </div>
+      {%- endif -%}
+      <div class="article__body rte">{{ article.content }}</div>
+
+      {%- if blog.comments_enabled? -%}
+        <div style="margin-top: 40px; border-top: 1px solid var(--hairline); padding-top: 28px">
+          <h2 style="font-size: 24px; margin-bottom: 18px">Comments ({{ article.comments_count }})</h2>
+          {%- paginate article.comments by 10 -%}
+            {%- for comment in article.comments -%}
+              <div style="padding: 14px 0; border-bottom: 1px solid var(--hairline)">
+                <strong style="font-size: 14px">{{ comment.author | escape }}</strong>
+                <span style="font-size: 12px; color: var(--ink-2)"> · {{ comment.created_at | date: '%b %d, %Y' }}</span>
+                <div class="rte" style="margin-top: 6px">{{ comment.content }}</div>
+              </div>
+            {%- endfor -%}
+            {%- render 'pagination', paginate: paginate -%}
+          {%- endpaginate -%}
+
+          {%- form 'new_comment', article -%}
+            <h3 style="font-size: 18px; margin: 22px 0 14px">Leave a comment</h3>
+            {%- if form.posted_successfully? -%}
+              <p class="form-status form-status--ok">Your comment was posted{% if blog.moderated? %} and is awaiting moderation{% endif %}.</p>
+            {%- elsif form.errors -%}
+              <p class="form-status form-status--err">Please check the form and try again.</p>
+            {%- endif -%}
+            <div style="display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
+              <input class="input" type="text" name="comment[author]" placeholder="Name" value="{{ form.author }}" required>
+              <input class="input" type="email" name="comment[email]" placeholder="Email" value="{{ form.email }}" required>
+            </div>
+            <textarea class="textarea" name="comment[body]" placeholder="Your comment" required style="margin-top: 12px">{{ form.body }}</textarea>
+            <button class="btn" type="submit" style="margin-top: 12px">Post comment</button>
+          {%- endform -%}
+        </div>
+      {%- endif -%}
+    </article>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Article",
+  "settings": [
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 48 }
+  ]
+}
+{% endschema %}

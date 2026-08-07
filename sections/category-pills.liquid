@@ -1,0 +1,59 @@
+<!-- sections/category-pills.liquid — Aura pill category nav -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    <nav class="cat-pills" aria-label="Shop by category">
+      {%- for block in section.blocks -%}
+        {%- liquid
+          assign coll = collections[block.settings.collection]
+          assign label = block.settings.label | default: coll.title
+          assign url = block.settings.link | default: coll.url | default: routes.all_products_collection_url
+          assign img = block.settings.image | default: coll.featured_image
+        -%}
+        {%- if label != blank -%}
+          <a class="cat-pill" href="{{ url }}" {{ block.shopify_attributes }}>
+            {%- if section.settings.show_images and img != blank -%}
+              {{ img | image_url: width: 112 | image_tag: loading: 'lazy', widths: '56,112', sizes: '28px', alt: '' }}
+            {%- endif -%}
+            {{ label | escape }}
+          </a>
+        {%- endif -%}
+      {%- endfor -%}
+    </nav>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Category pills",
+  "settings": [
+    { "type": "checkbox", "id": "show_images", "label": "Show images", "default": false },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 8 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 8 }
+  ],
+  "blocks": [
+    {
+      "type": "category",
+      "name": "Category",
+      "settings": [
+        { "type": "collection", "id": "collection", "label": "Collection" },
+        { "type": "text", "id": "label", "label": "Custom label" },
+        { "type": "url", "id": "link", "label": "Custom link" },
+        { "type": "image_picker", "id": "image", "label": "Custom image" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Category pills",
+      "blocks": [
+        { "type": "category" }, { "type": "category" }, { "type": "category" },
+        { "type": "category" }, { "type": "category" }, { "type": "category" }
+      ]
+    }
+  ]
+}
+{% endschema %}
