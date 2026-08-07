@@ -26,8 +26,8 @@
         {%- endfor -%}
       </nav>
 
-      <div class="header__search">
-        <form action="{{ routes.search_url }}" method="get" role="search">
+      <div class="header__search" data-predictive>
+        <form action="{{ routes.search_url }}" method="get" role="search" autocomplete="off">
           <input
             type="search"
             name="q"
@@ -40,6 +40,7 @@
             {%- render 'icon', name: 'search', size: 15 -%}
           </button>
         </form>
+        <div class="search-suggest" role="listbox" aria-label="Search suggestions"></div>
       </div>
 
       <div class="header__icons">

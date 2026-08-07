@@ -3,9 +3,19 @@
     "main": {
       "type": "main-product",
       "settings": {}
+    },
+    "related": {
+      "type": "related-products",
+      "settings": {}
+    },
+    "recent": {
+      "type": "recently-viewed",
+      "settings": {}
     }
   },
   "order": [
-    "main"
+    "main",
+    "related",
+    "recent"
   ]
 }

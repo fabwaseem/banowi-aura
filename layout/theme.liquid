@@ -62,7 +62,7 @@
     {{ content_for_header }}
   </head>
 
-  <body data-template="{{ template.name }}">
+  <body data-template="{{ template.name }}"{% if request.page_type == 'product' %} data-product-handle="{{ product.handle }}"{% endif %}>
     <a class="skip-link" href="#main">Skip to content</a>
 
     {% sections 'header-group' %}
@@ -74,5 +74,20 @@
     {% sections 'footer-group' %}
 
     {% section 'cart-drawer' %}
+    {% section 'mobile-dock' %}
+
+    <div id="quick-view-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Quick view">
+      <div class="modal__scrim"></div>
+      <div class="modal__card">
+        <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+          {%- render 'icon', name: 'close', size: 16 -%}
+        </button>
+        <div data-modal-body></div>
+      </div>
+    </div>
+
+    <button class="arrow-btn arrow-btn--ink to-top" type="button" aria-label="Back to top">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+    </button>
   </body>
 </html>

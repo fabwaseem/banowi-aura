@@ -50,9 +50,10 @@
           {%- render 'icon', name: 'plus', size: 15 -%}
         </button>
       {%- else -%}
-        <a class="pcard__quick" href="{{ product.url }}" aria-label="Choose options for {{ product.title | escape }}" tabindex="-1">
-          {%- render 'icon', name: 'arrow-up-right', size: 15 -%}
-        </a>
+        {%- comment -%} multi-variant: open the quick-view popup to pick options {%- endcomment -%}
+        <button type="button" class="pcard__quick" data-quick-view="{{ product.url }}" aria-label="Choose options for {{ product.title | escape }}">
+          {%- render 'icon', name: 'plus', size: 15 -%}
+        </button>
       {%- endif -%}
     {%- endif -%}
   </div>

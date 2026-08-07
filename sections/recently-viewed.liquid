@@ -1,0 +1,31 @@
+<!-- sections/recently-viewed.liquid — client-side, from localStorage -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title
+    -%}
+    <div class="product-grid" style="--cols: 4" data-recently-viewed data-limit="{{ section.settings.limit }}">
+      {%- for i in (1..4) -%}
+        <div class="skel" style="aspect-ratio: 1 / 1.3" aria-hidden="true"></div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Recently viewed",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Pick up where you left off" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "Recently viewed" },
+    { "type": "range", "id": "limit", "min": 2, "max": 10, "step": 1, "label": "Products", "default": 8 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 10 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 36 }
+  ]
+}
+{% endschema %}

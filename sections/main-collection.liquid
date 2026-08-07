@@ -1,15 +1,31 @@
-<!-- sections/main-collection.liquid — Aura collection page with filters -->
+<!-- sections/main-collection.liquid — Aura collection v2: hero, sidebar filters, views, infinite load -->
 {%- style -%}
   #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
 {%- endstyle -%}
 
 <div class="section">
   <div class="container">
-    <div class="card coll-hero reveal">
-      <span class="chip">{{ collection.products_count }} products</span>
-      <h1 class="coll-hero__title">{{ collection.title | escape }}</h1>
-      {%- if collection.description != blank -%}
-        <div class="coll-hero__desc rte">{{ collection.description }}</div>
+
+    {%- comment -%} ---------- hero ---------- {%- endcomment -%}
+    <div class="card chero{% if collection.image and section.settings.show_image %} chero--img{% endif %} reveal">
+      <div class="chero__content">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="{{ routes.root_url }}">Home</a>
+          {%- render 'icon', name: 'chev-right', size: 10 -%}
+          <a href="{{ routes.collections_url }}">Collections</a>
+          {%- render 'icon', name: 'chev-right', size: 10 -%}
+          <span aria-current="page">{{ collection.title | escape }}</span>
+        </nav>
+        <h1 class="coll-hero__title">{{ collection.title | escape }}</h1>
+        {%- if collection.description != blank -%}
+          <div class="coll-hero__desc rte">{{ collection.description }}</div>
+        {%- endif -%}
+        <span class="chip chip--lime">{{ collection.products_count }} product{% if collection.products_count != 1 %}s{% endif %}</span>
+      </div>
+      {%- if collection.image and section.settings.show_image -%}
+        <div class="chero__img">
+          {{ collection.image | image_url: width: 1000 | image_tag: loading: 'eager', widths: '500,800,1000', sizes: '40vw', alt: collection.image.alt }}
+        </div>
       {%- endif -%}
     </div>
 
@@ -18,120 +34,181 @@
         {%- if collection.sort_by != blank -%}
           <input type="hidden" name="sort_by" value="{{ collection.sort_by }}">
         {%- endif -%}
+
+        {%- comment -%} ---------- toolbar ---------- {%- endcomment -%}
         <div class="toolbar">
           <div class="toolbar__filters">
             {%- if section.settings.enable_filters -%}
-              {%- for filter in collection.filters -%}
-                {%- case filter.type -%}
-                  {%- when 'boolean', 'list' -%}
-                    <details class="filter-pop">
-                      <summary>
-                        {{ filter.label | escape }}
-                        {%- if filter.active_values.size > 0 %} ({{ filter.active_values.size }}){% endif %}
-                        {% render 'icon', name: 'chev-down', size: 12 %}
-                      </summary>
-                      <div class="filter-pop__panel">
-                        {%- for value in filter.values -%}
-                          <label class="opt">
-                            <input
-                              type="checkbox"
-                              name="{{ value.param_name }}"
-                              value="{{ value.value }}"
-                              data-facet-input
-                              {% if value.active %}checked{% endif %}
-                              {% if value.count == 0 and value.active == false %}disabled{% endif %}
-                            >
-                            {{ value.label | escape }}
-                            <span class="cnt num">{{ value.count }}</span>
-                          </label>
-                        {%- endfor -%}
-                      </div>
-                    </details>
-                  {%- when 'price_range' -%}
-                    <details class="filter-pop">
-                      <summary>Price {% render 'icon', name: 'chev-down', size: 12 %}</summary>
-                      <div class="filter-pop__panel">
-                        <div class="price-inputs">
-                          <input
-                            class="input num"
-                            type="number"
-                            name="{{ filter.min_value.param_name }}"
-                            data-facet-input
-                            placeholder="From"
-                            min="0"
-                            {% if filter.min_value.value %}value="{{ filter.min_value.value | money_without_currency | remove: ',' }}"{% endif %}
-                            aria-label="Minimum price"
-                          >
-                          <input
-                            class="input num"
-                            type="number"
-                            name="{{ filter.max_value.param_name }}"
-                            data-facet-input
-                            placeholder="To"
-                            min="0"
-                            {% if filter.max_value.value %}value="{{ filter.max_value.value | money_without_currency | remove: ',' }}"{% endif %}
-                            aria-label="Maximum price"
-                          >
-                        </div>
-                      </div>
-                    </details>
-                {%- endcase -%}
-              {%- endfor -%}
+              <button class="btn btn--outline filters-btn" type="button" data-filters-open style="min-height: 44px">
+                {%- render 'icon', name: 'filter', size: 15 %} Filters
+                {%- liquid
+                  assign active_count = 0
+                  for filter in collection.filters
+                    assign active_count = active_count | plus: filter.active_values.size
+                    if filter.type == 'price_range'
+                      if filter.min_value.value != nil or filter.max_value.value != nil
+                        assign active_count = active_count | plus: 1
+                      endif
+                    endif
+                  endfor
+                -%}
+                {%- if active_count > 0 -%}<span class="badge-dot">{{ active_count }}</span>{%- endif -%}
+              </button>
             {%- endif -%}
+            <span class="infinite-foot__count">Showing {{ collection.products.size }} of {{ collection.products_count }}</span>
           </div>
 
-          <label class="sr-only" for="sort-select">Sort by</label>
-          <select id="sort-select" class="select" data-sort-select>
-            {%- for option in collection.sort_options -%}
-              <option value="{{ option.value }}" {% if option.value == collection.sort_by %}selected{% endif %}>
-                {{ option.name | escape }}
-              </option>
+          <div style="display: flex; gap: 10px; align-items: center">
+            <div class="view-switch" data-view-switch role="group" aria-label="View options">
+              <button type="button" data-view="2" aria-label="2 columns"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
+              <button type="button" data-view="3" aria-label="3 columns"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="4" width="5.4" height="5.4" rx="1.5"/><rect x="9.3" y="4" width="5.4" height="5.4" rx="1.5"/><rect x="16.6" y="4" width="5.4" height="5.4" rx="1.5"/><rect x="2" y="14.6" width="5.4" height="5.4" rx="1.5"/><rect x="9.3" y="14.6" width="5.4" height="5.4" rx="1.5"/><rect x="16.6" y="14.6" width="5.4" height="5.4" rx="1.5"/></svg></button>
+              <button type="button" data-view="4" class="is-active" aria-label="4 columns"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="4" height="4" rx="1.2"/><rect x="7.3" y="5" width="4" height="4" rx="1.2"/><rect x="12.6" y="5" width="4" height="4" rx="1.2"/><rect x="18" y="5" width="4" height="4" rx="1.2"/><rect x="2" y="15" width="4" height="4" rx="1.2"/><rect x="7.3" y="15" width="4" height="4" rx="1.2"/><rect x="12.6" y="15" width="4" height="4" rx="1.2"/><rect x="18" y="15" width="4" height="4" rx="1.2"/></svg></button>
+              <button type="button" data-view="list" aria-label="List view"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="5" height="5" rx="1.5"/><rect x="10" y="5.2" width="11" height="2.6" rx="1.3"/><rect x="3" y="15" width="5" height="5" rx="1.5"/><rect x="10" y="16.2" width="11" height="2.6" rx="1.3"/></svg></button>
+            </div>
+
+            <label class="sr-only" for="sort-select">Sort by</label>
+            <select id="sort-select" class="select" data-sort-select data-custom-select>
+              {%- for option in collection.sort_options -%}
+                <option value="{{ option.value }}" {% if option.value == collection.sort_by %}selected{% endif %}>
+                  {{ option.name | escape }}
+                </option>
+              {%- endfor -%}
+            </select>
+          </div>
+        </div>
+
+        {%- comment -%} ---------- active filters ---------- {%- endcomment -%}
+        {%- if active_count > 0 -%}
+          <div class="active-filters">
+            {%- for filter in collection.filters -%}
+              {%- for value in filter.active_values -%}
+                <a href="{{ value.url_to_remove }}">{{ value.label | escape }} {% render 'icon', name: 'close', size: 10 %}</a>
+              {%- endfor -%}
+              {%- if filter.type == 'price_range' -%}
+                {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                  <a href="{{ filter.url_to_remove }}">
+                    {{ filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money }}
+                    {% render 'icon', name: 'close', size: 10 %}
+                  </a>
+                {%- endif -%}
+              {%- endif -%}
             {%- endfor -%}
-          </select>
+            <a href="{{ collection.url }}" style="background: transparent; color: var(--ink); border: 1px solid var(--hairline)">Clear all</a>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} ---------- layout: sidebar + grid ---------- {%- endcomment -%}
+        <div class="coll-layout{% if section.settings.enable_filters %} coll-layout--sidebar{% endif %}">
+          {%- if section.settings.enable_filters -%}
+            <div class="facet-wrap" aria-label="Filters">
+              <div class="card facet-card">
+                <div class="facet-card__head">
+                  <h2>Filters</h2>
+                  <div style="display: flex; gap: 10px; align-items: center">
+                    {%- if active_count > 0 -%}
+                      <a class="facet-card__clear" href="{{ collection.url }}">Clear all</a>
+                    {%- endif -%}
+                    <button class="icon-btn icon-btn--line facet-card__close" type="button" data-filters-close aria-label="Close filters">
+                      {%- render 'icon', name: 'close', size: 15 -%}
+                    </button>
+                  </div>
+                </div>
+                {%- for filter in collection.filters -%}
+                  {%- case filter.type -%}
+                    {%- when 'boolean', 'list' -%}
+                      <details class="facet-group" {% if filter.active_values.size > 0 or forloop.first %}open{% endif %}>
+                        <summary>
+                          <span>{{ filter.label | escape }}{% if filter.active_values.size > 0 %}<span class="badge-dot">{{ filter.active_values.size }}</span>{% endif %}</span>
+                          {% render 'icon', name: 'chev-down', size: 13 %}
+                        </summary>
+                        <div class="facet-group__body">
+                          {%- for value in filter.values -%}
+                            <label class="check">
+                              <input
+                                type="checkbox"
+                                name="{{ value.param_name }}"
+                                value="{{ value.value }}"
+                                data-facet-input
+                                {% if value.active %}checked{% endif %}
+                                {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                              >
+                              {{ value.label | escape }}
+                              <span class="cnt num">{{ value.count }}</span>
+                            </label>
+                          {%- endfor -%}
+                        </div>
+                      </details>
+                    {%- when 'price_range' -%}
+                      <details class="facet-group" {% if filter.min_value.value != nil or filter.max_value.value != nil %}open{% endif %}>
+                        <summary><span>Price</span> {% render 'icon', name: 'chev-down', size: 13 %}</summary>
+                        <div class="facet-group__body">
+                          <div class="price-inputs">
+                            <input
+                              class="input num"
+                              type="number"
+                              name="{{ filter.min_value.param_name }}"
+                              data-facet-input
+                              placeholder="From"
+                              min="0"
+                              {% if filter.min_value.value %}value="{{ filter.min_value.value | money_without_currency | remove: ',' }}"{% endif %}
+                              aria-label="Minimum price"
+                            >
+                            <input
+                              class="input num"
+                              type="number"
+                              name="{{ filter.max_value.param_name }}"
+                              data-facet-input
+                              placeholder="To"
+                              min="0"
+                              {% if filter.max_value.value %}value="{{ filter.max_value.value | money_without_currency | remove: ',' }}"{% endif %}
+                              aria-label="Maximum price"
+                            >
+                          </div>
+                        </div>
+                      </details>
+                  {%- endcase -%}
+                {%- endfor -%}
+              </div>
+            </div>
+          {%- endif -%}
+
+          <div>
+            {%- if collection.products.size > 0 -%}
+              <div class="product-grid" data-collection-grid style="--cols: {{ section.settings.columns }}">
+                {%- for product in collection.products -%}
+                  {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor -%}
+                {%- endfor -%}
+              </div>
+
+              {%- if section.settings.pagination_type == 'pages' -%}
+                {%- render 'pagination', paginate: paginate -%}
+              {%- else -%}
+                <div
+                  class="infinite-foot"
+                  data-infinite="{{ section.settings.pagination_type }}"
+                  data-next-url="{% if paginate.next %}{{ paginate.next.url }}{% endif %}"
+                >
+                  <div class="spinner" aria-hidden="true"></div>
+                  <button class="btn btn--outline" type="button" data-load-more {% unless paginate.next %}hidden{% endunless %}>
+                    Load more products
+                  </button>
+                  <span class="infinite-foot__count">
+                    Showing <span class="num" data-shown-count>{{ collection.products.size }}</span> of {{ collection.products_count }}
+                  </span>
+                  <span data-infinite-done {% if paginate.next %}hidden{% endif %} class="infinite-foot__count">You've seen everything.</span>
+                </div>
+              {%- endif -%}
+            {%- else -%}
+              <div class="card empty-state">
+                <span class="chip">No matches</span>
+                <h2>Nothing here (yet)</h2>
+                <p>Try removing a filter, or browse everything we have.</p>
+                <a class="btn" href="{{ collection.url }}">Clear filters</a>
+              </div>
+            {%- endif -%}
+          </div>
         </div>
       </form>
-
-      {%- liquid
-        assign has_active = false
-        for filter in collection.filters
-          if filter.active_values.size > 0 or filter.min_value.value != nil or filter.max_value.value != nil
-            assign has_active = true
-          endif
-        endfor
-      -%}
-      {%- if has_active -%}
-        <div class="active-filters">
-          {%- for filter in collection.filters -%}
-            {%- for value in filter.active_values -%}
-              <a href="{{ value.url_to_remove }}">{{ value.label | escape }} {% render 'icon', name: 'close', size: 10 %}</a>
-            {%- endfor -%}
-            {%- if filter.type == 'price_range' -%}
-              {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
-                <a href="{{ filter.url_to_remove }}">
-                  {{ filter.min_value.value | default: 0 | money }} – {{ filter.max_value.value | default: filter.range_max | money }}
-                  {% render 'icon', name: 'close', size: 10 %}
-                </a>
-              {%- endif -%}
-            {%- endif -%}
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
-
-      {%- if collection.products.size > 0 -%}
-        <div class="product-grid" style="--cols: {{ section.settings.columns }}">
-          {%- for product in collection.products -%}
-            {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor -%}
-          {%- endfor -%}
-        </div>
-        {%- render 'pagination', paginate: paginate -%}
-      {%- else -%}
-        <div class="card empty-state">
-          <span class="chip">No matches</span>
-          <h2>Nothing here (yet)</h2>
-          <p>Try removing a filter, or browse everything we have.</p>
-          <a class="btn" href="{{ collection.url }}">Clear filters</a>
-        </div>
-      {%- endif -%}
     {%- endpaginate -%}
   </div>
 </div>
@@ -140,8 +217,20 @@
 {
   "name": "Collection page",
   "settings": [
-    { "type": "checkbox", "id": "enable_filters", "label": "Enable filters", "default": true },
-    { "type": "range", "id": "per_page", "min": 8, "max": 48, "step": 4, "label": "Products per page", "default": 24 },
+    { "type": "checkbox", "id": "show_image", "label": "Show collection image in header", "default": true },
+    { "type": "checkbox", "id": "enable_filters", "label": "Enable filter sidebar", "default": true },
+    {
+      "type": "select",
+      "id": "pagination_type",
+      "label": "Pagination",
+      "options": [
+        { "value": "infinite", "label": "Infinite scroll" },
+        { "value": "loadmore", "label": "Load more button" },
+        { "value": "pages", "label": "Page numbers" }
+      ],
+      "default": "infinite"
+    },
+    { "type": "range", "id": "per_page", "min": 8, "max": 48, "step": 4, "label": "Products per page", "default": 16 },
     { "type": "range", "id": "columns", "min": 2, "max": 5, "step": 1, "label": "Columns on desktop", "default": 4 },
     { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 16 },

@@ -1,0 +1,96 @@
+<!-- sections/quick-view.liquid — fetched via /products/<handle>?section_id=quick-view -->
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign on_sale = false
+  if variant.compare_at_price > variant.price
+    assign on_sale = true
+  endif
+-%}
+<div class="qview" data-product-form>
+  <script type="application/json" data-variants-json>
+    {{ product.variants | json }}
+  </script>
+
+  <div class="qview__media">
+    {%- if product.featured_media -%}
+      {{ product.featured_media | image_url: width: 900 | image_tag: widths: '450,700,900', sizes: '(min-width: 750px) 440px, 92vw', alt: product.featured_media.alt }}
+    {%- endif -%}
+    <div class="pcard__badges" style="top: 14px; left: 14px">
+      {%- if product.available == false -%}
+        <span class="badge badge--soldout">Sold out</span>
+      {%- elsif on_sale -%}
+        {%- assign pct = variant.compare_at_price | minus: variant.price | times: 100 | divided_by: variant.compare_at_price -%}
+        <span class="badge badge--sale">-{{ pct }}%</span>
+      {%- endif -%}
+    </div>
+  </div>
+
+  <div class="qview__info">
+    <h2>{{ product.title | escape }}</h2>
+    <div class="pdp__price-row">
+      {%- render 'price', product: product, hide_from: true -%}
+    </div>
+
+    {%- form 'product', product, data-ajax-cart: '' -%}
+      <input type="hidden" name="id" value="{{ variant.id }}">
+
+      {%- unless product.has_only_default_variant -%}
+        <div style="display: flex; flex-direction: column; gap: 16px; margin-block: 4px 14px">
+          {%- for option in product.options_with_values -%}
+            <fieldset class="option-group" style="border: 0; padding: 0">
+              <legend class="option-group__label">
+                {{ option.name | escape }}: <span data-option-value-label="qv-option-{{ forloop.index0 }}">{{ option.selected_value | escape }}</span>
+              </legend>
+              <div class="option-pills">
+                {%- assign opt_idx = forloop.index0 -%}
+                {%- for value in option.values -%}
+                  <input
+                    type="radio"
+                    id="qv-opt-{{ opt_idx }}-{{ forloop.index0 }}"
+                    name="qv-option-{{ opt_idx }}"
+                    value="{{ value | escape }}"
+                    {% if option.selected_value == value %}checked{% endif %}
+                  >
+                  <label for="qv-opt-{{ opt_idx }}-{{ forloop.index0 }}">{{ value | escape }}</label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- endfor -%}
+        </div>
+      {%- endunless -%}
+
+      <div class="pdp__buy">
+        <div class="qty">
+          <button type="button" data-qty-step="-1" aria-label="Decrease quantity">{% render 'icon', name: 'minus', size: 13 %}</button>
+          <input type="text" inputmode="numeric" name="quantity" value="1" aria-label="Quantity">
+          <button type="button" data-qty-step="1" aria-label="Increase quantity">{% render 'icon', name: 'plus', size: 13 %}</button>
+        </div>
+        <button
+          type="submit"
+          class="btn btn--lime btn--lg"
+          data-atc
+          data-label-add="Add to cart"
+          {% unless variant.available %}disabled{% endunless %}
+        >
+          <span>{% if variant.available %}Add to cart{% else %}Sold out{% endif %}</span>
+          {%- render 'icon', name: 'arrow-right', size: 15 -%}
+        </button>
+      </div>
+    {%- endform -%}
+
+    {%- if product.description != blank -%}
+      <p class="rte" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden">
+        {{ product.description | strip_html | truncate: 180 }}
+      </p>
+    {%- endif -%}
+
+    <a class="btn--ghost qview__details-link" href="{{ product.url }}">View full details →</a>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Quick view",
+  "settings": []
+}
+{% endschema %}

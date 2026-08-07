@@ -1,0 +1,40 @@
+<!-- sections/related-products.liquid — Shopify recommendations, hydrated client-side -->
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title
+    -%}
+    <div
+      class="product-grid"
+      style="--cols: 4"
+      data-related
+      data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}"
+      data-product-id="{{ product.id }}"
+      data-limit="{{ section.settings.limit }}"
+    >
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+        {%- for rec in recommendations.products -%}
+          {%- render 'product-card', product: rec -%}
+        {%- endfor -%}
+      {%- endif -%}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Related products",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Goes well with" },
+    { "type": "text", "id": "title", "label": "Heading", "default": "You may also like" },
+    { "type": "range", "id": "limit", "min": 2, "max": 10, "step": 1, "label": "Products", "default": 8 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 30 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 30 }
+  ]
+}
+{% endschema %}

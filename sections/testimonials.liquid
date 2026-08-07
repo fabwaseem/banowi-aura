@@ -1,33 +1,51 @@
-<!-- sections/testimonials.liquid — quote cards -->
+<!-- sections/testimonials.liquid — quote carousel -->
 {%- style -%}
   #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
 {%- endstyle -%}
 
 <div class="section">
   <div class="container">
-    {%- render 'section-head',
-      eyebrow: section.settings.eyebrow,
-      title: section.settings.title,
-      subtitle: section.settings.subtitle
-    -%}
-    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr))">
-      {%- for block in section.blocks -%}
-        <blockquote class="card quote-card reveal" {{ block.shopify_attributes }}>
-          <div class="quote-card__stars" aria-label="{{ block.settings.stars }} out of 5 stars">
-            {%- for i in (1..block.settings.stars) -%}{% render 'icon', name: 'star', size: 15 %}{%- endfor -%}
-          </div>
-          <p class="quote-card__text">{{ block.settings.quote | escape }}</p>
-          <footer class="quote-card__who">
-            {%- if block.settings.avatar != blank -%}
-              {{ block.settings.avatar | image_url: width: 80 | image_tag: widths: '40,80', sizes: '40px', alt: block.settings.name }}
-            {%- endif -%}
-            <div>
-              <strong>{{ block.settings.name | escape }}</strong>
-              <span>{{ block.settings.detail | escape }}</span>
+    <div class="sec-head reveal">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}<span class="chip">{{ section.settings.eyebrow | escape }}</span>{%- endif -%}
+        {%- if section.settings.title != blank -%}<h2 class="sec-head__title">{{ section.settings.title | escape }}</h2>{%- endif -%}
+        {%- if section.settings.subtitle != blank -%}<p class="sec-head__sub">{{ section.settings.subtitle | escape }}</p>{%- endif -%}
+      </div>
+      {%- if section.settings.show_arrows -%}
+        <div class="carousel__nav" data-nav-for="testimonials-{{ section.id }}">
+          <button class="arrow-btn" type="button" data-carousel-prev aria-label="Previous">{% render 'icon', name: 'chev-left', size: 15 %}</button>
+          <button class="arrow-btn" type="button" data-carousel-next aria-label="Next">{% render 'icon', name: 'chev-right', size: 15 %}</button>
+        </div>
+      {%- endif -%}
+    </div>
+
+    <div
+      class="carousel"
+      data-carousel
+      {% if section.settings.autoplay %}data-autoplay="{{ section.settings.autoplay_interval }}"{% endif %}
+    >
+      <div class="carousel__track" style="--per-view: {{ section.settings.per_view }}">
+        {%- for block in section.blocks -%}
+          <blockquote class="card quote-card" {{ block.shopify_attributes }}>
+            <div class="quote-card__stars" aria-label="{{ block.settings.stars }} out of 5 stars">
+              {%- for i in (1..block.settings.stars) -%}{% render 'icon', name: 'star', size: 15 %}{%- endfor -%}
             </div>
-          </footer>
-        </blockquote>
-      {%- endfor -%}
+            <p class="quote-card__text">{{ block.settings.quote | escape }}</p>
+            <footer class="quote-card__who">
+              {%- if block.settings.avatar != blank -%}
+                {{ block.settings.avatar | image_url: width: 80 | image_tag: widths: '40,80', sizes: '40px', alt: block.settings.name }}
+              {%- endif -%}
+              <div>
+                <strong>{{ block.settings.name | escape }}</strong>
+                <span>{{ block.settings.detail | escape }}</span>
+              </div>
+            </footer>
+          </blockquote>
+        {%- endfor -%}
+      </div>
+      {%- if section.settings.show_progress -%}
+        <div class="carousel__progress" aria-hidden="true"><i></i></div>
+      {%- endif -%}
     </div>
   </div>
 </div>
@@ -39,6 +57,13 @@
     { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "From real orders" },
     { "type": "text", "id": "title", "label": "Heading", "default": "People keep coming back" },
     { "type": "textarea", "id": "subtitle", "label": "Subtitle" },
+    { "type": "header", "content": "Carousel" },
+    { "type": "range", "id": "per_view", "min": 2, "max": 4, "step": 1, "label": "Cards per view (desktop)", "default": 3 },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show arrows", "default": true },
+    { "type": "checkbox", "id": "show_progress", "label": "Show progress bar", "default": true },
+    { "type": "checkbox", "id": "autoplay", "label": "Autoplay", "default": false },
+    { "type": "range", "id": "autoplay_interval", "min": 3, "max": 10, "step": 1, "unit": "s", "label": "Autoplay interval", "default": 5 },
+    { "type": "header", "content": "Padding" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 36 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 36 }
   ],
@@ -61,7 +86,8 @@
       "blocks": [
         { "type": "quote" },
         { "type": "quote", "settings": { "quote": "Cash on delivery made it easy to trust a new store. Now half my kitchen is from here.", "name": "Bilal K.", "detail": "Karachi", "stars": 5 } },
-        { "type": "quote", "settings": { "quote": "Packaging was solid and the product matched the photos exactly.", "name": "Mahnoor S.", "detail": "Islamabad", "stars": 4 } }
+        { "type": "quote", "settings": { "quote": "Packaging was solid and the product matched the photos exactly.", "name": "Mahnoor S.", "detail": "Islamabad", "stars": 4 } },
+        { "type": "quote", "settings": { "quote": "The WhatsApp ordering flow is genuinely convenient — two messages and done.", "name": "Hassan T.", "detail": "Faisalabad", "stars": 5 } }
       ]
     }
   ]

@@ -7,9 +7,9 @@
       "blocks": {
         "menu1": { "type": "menu", "settings": { "title": "Shop" } },
         "menu2": { "type": "menu", "settings": { "title": "Help" } },
-        "news": { "type": "newsletter", "settings": {} }
+        "contact": { "type": "contact", "settings": {} }
       },
-      "block_order": ["menu1", "menu2", "news"],
+      "block_order": ["menu1", "menu2", "contact"],
       "settings": {}
     }
   },

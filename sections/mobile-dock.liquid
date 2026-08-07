@@ -1,0 +1,38 @@
+<!-- sections/mobile-dock.liquid — floating bottom bar on mobile -->
+{%- liquid
+  assign tpl = template.name
+-%}
+<nav class="dock" aria-label="Quick navigation">
+  <a class="dock__item{% if tpl == 'index' %} is-active{% endif %}" href="{{ routes.root_url }}">
+    {%- render 'icon', name: 'sparkle', size: 19 -%}
+    Home
+  </a>
+  <button class="dock__item" type="button" data-drawer-open="menu-drawer">
+    {%- render 'icon', name: 'menu', size: 19 -%}
+    Menu
+  </button>
+  <a class="dock__item{% if tpl == 'search' %} is-active{% endif %}" href="{{ routes.search_url }}">
+    {%- render 'icon', name: 'search', size: 19 -%}
+    Search
+  </a>
+  <button class="dock__item" type="button" data-drawer-open="cart-drawer" style="position: relative">
+    {%- render 'icon', name: 'cart', size: 19 -%}
+    Cart
+    <span class="cart-count num" data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
+  </button>
+  {%- if section.settings.show_whatsapp and settings.social_whatsapp_link != blank -%}
+    <a class="dock__item" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener">
+      {%- render 'icon', name: 'whatsapp', size: 19 -%}
+      WhatsApp
+    </a>
+  {%- endif -%}
+</nav>
+
+{% schema %}
+{
+  "name": "Mobile dock",
+  "settings": [
+    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp", "default": true }
+  ]
+}
+{% endschema %}

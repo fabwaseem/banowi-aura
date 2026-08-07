@@ -1,6 +1,29 @@
-<!-- sections/footer.liquid — Aura footer -->
+<!-- sections/footer.liquid — Aura footer v2 -->
 <footer class="footer">
   <div class="container footer__inner">
+
+    {%- if section.settings.statement != blank -%}
+      <div class="footer__hello">
+        <h2>
+          {%- assign parts = section.settings.statement | escape | split: '[' -%}
+          {%- for part in parts -%}
+            {%- if part contains ']' -%}
+              {%- assign inner = part | split: ']' -%}
+              <span class="hl">{{ inner[0] }}</span>{{ inner[1] }}
+            {%- else -%}
+              {{ part }}
+            {%- endif -%}
+          {%- endfor -%}
+        </h2>
+        {%- if section.settings.statement_cta_label != blank -%}
+          <a class="cta cta--ink" href="{{ section.settings.statement_cta_link | default: routes.all_products_collection_url }}">
+            {{ section.settings.statement_cta_label | escape }}
+            <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
     <div class="footer__grid">
       <div class="footer__brand">
         <a class="header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
@@ -22,7 +45,7 @@
             -%}
             {%- if link != blank -%}
               <a href="{{ link }}" target="_blank" rel="noopener" aria-label="{{ social | remove: '-social' | capitalize }}">
-                {%- render 'icon', name: social, size: 14 -%}
+                {%- render 'icon', name: social, size: 15 -%}
               </a>
             {%- endif -%}
           {%- endfor -%}
@@ -40,29 +63,35 @@
                 {%- endfor -%}
               </ul>
             </div>
-          {%- when 'newsletter' -%}
+          {%- when 'contact' -%}
             <div class="footer__col" {{ block.shopify_attributes }}>
               <h3>{{ block.settings.title | escape }}</h3>
-              {%- if block.settings.text != blank -%}
-                <p style="color: var(--ink-2); font-size: 13.5px; margin-bottom: 14px">{{ block.settings.text | escape }}</p>
-              {%- endif -%}
-              {%- form 'customer', id: 'footer-newsletter' -%}
-                <input type="hidden" name="contact[tags]" value="newsletter">
-                {%- if form.posted_successfully? -%}
-                  <p class="form-status form-status--ok">Thanks for subscribing.</p>
-                {%- elsif form.errors -%}
-                  <p class="form-status form-status--err">Please enter a valid email address.</p>
+              <div class="footer__contact">
+                {%- if block.settings.text != blank -%}
+                  <p style="color: var(--ink-2); font-size: 13.5px">{{ block.settings.text | escape }}</p>
                 {%- endif -%}
-                <div class="pill-form">
-                  <label class="sr-only" for="footer-news-email">Email</label>
-                  <input id="footer-news-email" type="email" name="contact[email]" value="{{ form.email }}" required autocomplete="email" placeholder="Your email">
-                  <button class="btn" type="submit" aria-label="Subscribe">{% render 'icon', name: 'arrow-right', size: 15 %}</button>
-                </div>
-              {%- endform -%}
+                {%- if settings.social_whatsapp_link != blank -%}
+                  <a class="trust-chip" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener">
+                    {%- render 'icon', name: 'whatsapp', size: 14 %} {{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.email != blank -%}
+                  <a class="trust-chip" href="mailto:{{ block.settings.email }}">
+                    {%- render 'icon', name: 'mail', size: 14 %} {{ block.settings.email | escape }}
+                  </a>
+                {%- endif -%}
+                {%- if block.settings.hours != blank -%}
+                  <p style="color: var(--ink-2); font-size: 12.5px">{{ block.settings.hours | escape }}</p>
+                {%- endif -%}
+              </div>
             </div>
         {%- endcase -%}
       {%- endfor -%}
     </div>
+
+    {%- if section.settings.show_mega -%}
+      <div class="footer__mega" aria-hidden="true">{{ section.settings.mega_text | default: shop.name | escape }}</div>
+    {%- endif -%}
 
     <div class="footer__bottom">
       <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</span>
@@ -88,8 +117,16 @@
 {
   "name": "Footer",
   "settings": [
+    { "type": "header", "content": "Brand statement" },
+    { "type": "textarea", "id": "statement", "label": "Statement", "info": "Wrap a word in [brackets] for a lime highlight.", "default": "Good things for [every] home." },
+    { "type": "text", "id": "statement_cta_label", "label": "Statement button label", "default": "Start shopping" },
+    { "type": "url", "id": "statement_cta_link", "label": "Statement button link" },
+    { "type": "header", "content": "Brand column" },
     { "type": "image_picker", "id": "logo", "label": "Logo" },
     { "type": "textarea", "id": "blurb", "label": "Short blurb", "default": "Quality home, kitchen and lifestyle essentials. Cash on delivery across Pakistan." },
+    { "type": "header", "content": "Extras" },
+    { "type": "checkbox", "id": "show_mega", "label": "Show giant wordmark", "default": true },
+    { "type": "text", "id": "mega_text", "label": "Wordmark text", "info": "Defaults to the shop name." },
     { "type": "checkbox", "id": "show_payments", "label": "Show payment icons", "default": true }
   ],
   "blocks": [
@@ -102,12 +139,15 @@
       ]
     },
     {
-      "type": "newsletter",
-      "name": "Newsletter",
+      "type": "contact",
+      "name": "Contact column",
       "limit": 1,
       "settings": [
-        { "type": "text", "id": "title", "label": "Heading", "default": "Stay in the loop" },
-        { "type": "textarea", "id": "text", "label": "Text", "default": "New drops and honest deals. One short email, no spam." }
+        { "type": "text", "id": "title", "label": "Heading", "default": "Get in touch" },
+        { "type": "textarea", "id": "text", "label": "Text", "default": "Questions about an order? We reply fast." },
+        { "type": "text", "id": "whatsapp_label", "label": "WhatsApp label", "default": "Chat on WhatsApp" },
+        { "type": "text", "id": "email", "label": "Email" },
+        { "type": "text", "id": "hours", "label": "Hours", "default": "Mon–Sat, 10am–8pm PKT" }
       ]
     }
   ]
