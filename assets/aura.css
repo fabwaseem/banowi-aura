@@ -1327,6 +1327,9 @@ p { text-wrap: pretty; }
 .pcard__bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 4px; }
 .pcard__rating { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; color: var(--ink-2); }
 .pcard__rating svg { width: 13px; height: 13px; fill: #f5b400; }
+/* Judge.me's preview-badge widget on product cards — its own script fills this in */
+.pcard__info .review-badge { font-size: 12.5px; line-height: 1; }
+.pcard__info .review-badge .jdgm-widget:empty { display: none; }
 
 /* price */
 .price { display: inline-flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -1585,6 +1588,9 @@ p { text-wrap: pretty; }
 .pdp__info { padding: clamp(20px, 3vw, 36px); display: flex; flex-direction: column; gap: 18px; }
 .pdp__vendor { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
 .pdp__title { font-size: clamp(26px, 3vw, 38px); }
+/* pulls the badge up out of .pdp__info's flex gap so it sits close under the title */
+.pdp__info .review-badge { margin-top: -10px; font-size: 13.5px; }
+.pdp__info .review-badge .jdgm-widget:empty { display: none; }
 .pdp__price-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .pdp__price-row .price__now { font-size: 24px; }
 .pdp__tax { font-size: 12.5px; color: var(--ink-2); }
@@ -2361,6 +2367,9 @@ p { text-wrap: pretty; }
 .infinite-foot .spinner { display: none; }
 .infinite-foot.is-loading .spinner { display: block; }
 .infinite-foot__count { font-size: 12.5px; color: var(--ink-2); }
+/* .btn sets display, which outranks the UA rule for [hidden] — so the
+   load-more button needs this to actually disappear on the last page */
+.infinite-foot [hidden] { display: none; }
 
 /* sticky add-to-cart */
 .satc {

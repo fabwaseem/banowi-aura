@@ -90,10 +90,10 @@
           <span class="pdp__vendor">{{ product.vendor | escape }}</span>
         {%- endif -%}
         <h1 class="pdp__title">{{ product.title | escape }}</h1>
+        {%- render 'review-badge', product: product, link_to_reviews: true -%}
 
         <div class="pdp__price-row">
           {%- render 'price', product: product, hide_from: true -%}
-          <span class="pdp__tax">Tax included.</span>
         </div>
 
         {%- render 'stock-meter', variant: variant, product: product -%}
@@ -201,6 +201,12 @@
               </details>
             {%- endif -%}
           {%- endfor -%}
+          {%- if settings.reviews_enable -%}
+            <details id="pdp-reviews">
+              <summary>Reviews {% render 'icon', name: 'plus', size: 14 %}</summary>
+              <div class="acc-body">{%- render 'review-widget', product: product -%}</div>
+            </details>
+          {%- endif -%}
         </div>
 
         {%- for block in section.blocks -%}

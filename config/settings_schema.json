@@ -124,6 +124,12 @@
     ]
   },
   {
+    "name": "Reviews",
+    "settings": [
+      { "type": "checkbox", "id": "reviews_enable", "label": "Enable Judge.me reviews", "default": true, "info": "Requires the Judge.me app installed on the store, with its app embed turned on under Theme editor → App embeds. Adds a star badge to product cards and the product page, plus a Reviews accordion on the product page." }
+    ]
+  },
+  {
     "name": "Social links",
     "settings": [
       { "type": "url", "id": "social_instagram_link", "label": "Instagram" },
