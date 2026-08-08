@@ -1834,18 +1834,42 @@
         <button type="button" class="lightbox__close icon-btn" aria-label="Close">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
         </button>
-        <button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="Previous image">‹</button>
+        <button type="button" class="lightbox__nav lightbox__nav--prev" aria-label="Previous image">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+        </button>
         <img class="lightbox__img" src="${imgs[index]}" alt="">
-        <button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Next image">›</button>
+        <button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Next image">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
         <div class="lightbox__count num">${index + 1} / ${imgs.length}</div>`;
       document.body.appendChild(box);
       window.Aura?.lockScroll?.();
       requestAnimationFrame(() => box.classList.add('is-open'));
 
-      const paint = () => {
-        $('.lightbox__img', box).src = imgs[index];
-        $('.lightbox__count', box).textContent = `${index + 1} / ${imgs.length}`;
+      /* paging here is arrow-key fast, so the neighbours are fetched and
+         decoded ahead of the shopper rather than on demand */
+      const warm = (i) => {
+        const url = imgs[(i + imgs.length) % imgs.length];
+        if (!url) return;
+        const im = new Image();
+        im.decoding = 'async';
+        im.src = url;
       };
+      const paint = () => {
+        const img = $('.lightbox__img', box);
+        const url = imgs[index];
+        const pre = new Image();
+        pre.decoding = 'async';
+        pre.src = url;
+        /* hold the current frame until the next one can be shown in one paint */
+        const apply = () => { if (imgs[index] === url) img.src = url; };
+        (pre.decode ? pre.decode() : Promise.reject()).then(apply, apply);
+        $('.lightbox__count', box).textContent = `${index + 1} / ${imgs.length}`;
+        warm(index + 1);
+        warm(index - 1);
+      };
+      warm(index + 1);
+      warm(index - 1);
       const go = (step) => { index = (index + step + imgs.length) % imgs.length; paint(); };
       const close = () => {
         box.classList.remove('is-open');
@@ -1867,10 +1891,132 @@
       $('.lightbox__close', box).focus();
     };
 
-    mainWrap?.addEventListener('click', () => {
+    mainWrap?.addEventListener('click', (e) => {
+      /* the paging arrows and the share trigger sit on top of the image */
+      if (e.target.closest('button')) return;
       const active = $('[data-gallery-thumb].is-active', lightboxHost);
       const list = $$('[data-gallery-thumb]', lightboxHost);
       openLightbox(active ? list.indexOf(active) : 0);
+    });
+  }
+
+  /* ======================================================================
+     11b. Share dialog
+     ====================================================================== */
+
+  const shareModal = $('#share-modal');
+  if (shareModal) {
+    const urlField = $('[data-share-url]', shareModal);
+    const copyBtn = $('[data-share-copy]', shareModal);
+    const copyLabel = copyBtn && $('[data-copy-label]', copyBtn);
+    const nativeBtn = $('[data-share-native]', shareModal);
+
+    /* The address bar is the source of truth: it carries the variant the
+       shopper is actually looking at, and the domain they actually reached us
+       on. Campaign params are noise in a link about to be handed to a friend —
+       worse, they would credit the friend's visit to the wrong source. */
+    const NOISE = /^(utm_|fbclid|gclid|gbraid|wbraid|msclkid|mc_|_ga|igsh|si$)/i;
+    const shareUrl = () => {
+      try {
+        const u = new URL(window.location.href);
+        [...u.searchParams.keys()].forEach((k) => { if (NOISE.test(k)) u.searchParams.delete(k); });
+        u.hash = '';
+        return u.toString();
+      } catch {
+        return window.location.href;
+      }
+    };
+    const shareTitle = () => shareModal.dataset.shareTitle || document.title;
+
+    /* image_url hands back a root- or protocol-relative path; Pinterest needs
+       somewhere it can actually fetch the pin from */
+    const shareImage = () => {
+      const raw = shareModal.dataset.shareImage;
+      if (!raw) return '';
+      try { return new URL(raw, window.location.href).toString(); } catch { return ''; }
+    };
+
+    const NETWORKS = {
+      whatsapp: (u, t) => `https://wa.me/?text=${encodeURIComponent(`${t}\n${u}`)}`,
+      facebook: (u) => `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(u)}`,
+      x: (u, t) => `https://twitter.com/intent/tweet?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`,
+      telegram: (u, t) => `https://t.me/share/url?url=${encodeURIComponent(u)}&text=${encodeURIComponent(t)}`,
+      email: (u, t) => `mailto:?subject=${encodeURIComponent(t)}&body=${encodeURIComponent(`${t}\n\n${u}`)}`,
+      pinterest: (u, t, img) =>
+        `https://pinterest.com/pin/create/button/?url=${encodeURIComponent(u)}&description=${encodeURIComponent(t)}` +
+        (img ? `&media=${encodeURIComponent(img)}` : ''),
+    };
+
+    let copyTimer;
+    const resetCopy = () => {
+      clearTimeout(copyTimer);
+      copyBtn?.classList.remove('is-done');
+      if (copyLabel) copyLabel.textContent = 'Copy';
+    };
+
+    /* rebuilt on every open, so a cached page can never hand out a stale link */
+    const sync = () => {
+      const url = shareUrl();
+      const title = shareTitle();
+      const image = shareImage();
+      if (urlField) urlField.value = url;
+      $$('[data-share-net]', shareModal).forEach((a) => {
+        const build = NETWORKS[a.dataset.shareNet];
+        if (build) a.href = build(url, title, image);
+      });
+      if (nativeBtn) nativeBtn.hidden = !navigator.share;
+      resetCopy();
+    };
+
+    /* aura.js owns opening, so watch the class rather than the trigger — that
+       way the dialog is correct however it was opened */
+    new MutationObserver(() => { if (shareModal.classList.contains('is-open')) sync(); })
+      .observe(shareModal, { attributes: true, attributeFilter: ['class'] });
+    sync();
+
+    /* navigator.clipboard needs a secure context and a recent browser; the
+       textarea path is what still works on plain http and older Safari */
+    const copyText = async (text) => {
+      if (navigator.clipboard?.writeText) {
+        try { await navigator.clipboard.writeText(text); return true; } catch {}
+      }
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch {}
+      ta.remove();
+      return ok;
+    };
+
+    copyBtn?.addEventListener('click', async () => {
+      const ok = await copyText(urlField?.value || shareUrl());
+      if (!ok) {
+        /* nothing left but to leave it selected for a manual ⌘/Ctrl + C */
+        urlField?.focus();
+        urlField?.select();
+        toast('Press Ctrl / ⌘ + C to copy the link.');
+        return;
+      }
+      copyBtn.classList.add('is-done');
+      if (copyLabel) copyLabel.textContent = 'Copied';
+      clearTimeout(copyTimer);
+      copyTimer = setTimeout(resetCopy, 2200);
+    });
+
+    urlField?.addEventListener('focus', () => urlField.select());
+
+    nativeBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.share({ title: shareTitle(), url: shareUrl() });
+      } catch (err) {
+        /* dismissing the OS sheet is a choice, not a failure */
+        if (err.name !== 'AbortError') toast('Sharing was not available.');
+      }
     });
   }
 

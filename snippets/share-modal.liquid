@@ -1,0 +1,104 @@
+{%- comment -%}
+  Share dialog for the product page.
+
+  Built on the .modal primitive so it inherits the scrim, Escape handling,
+  scroll lock and focus restore that aura.js already manages for every layer.
+
+  Deliberately no hrefs here: aura-plus.js builds every share link from the
+  address bar when the dialog opens. A link baked into Liquid would be wrong
+  the moment the page is served from cache under a different domain, and it
+  would drop the ?variant= the shopper is actually looking at.
+
+  Accepts:
+  - product: {Product}
+{%- endcomment -%}
+{%- liquid
+  assign share_variant = product.selected_or_first_available_variant
+  assign share_image = product.featured_media | image_url: width: 1200
+-%}
+<div
+  id="share-modal"
+  class="modal"
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="share-modal-title"
+  data-share-title="{{ product.title | escape }}"
+  data-share-image="{{ share_image }}"
+>
+  <div class="modal__scrim"></div>
+  <div class="modal__card share-card">
+    <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close">
+      {%- render 'icon', name: 'close', size: 16 -%}
+    </button>
+
+    <div class="share">
+      <p class="share__eyebrow">Share</p>
+      <h2 class="share__title" id="share-modal-title">Send this to someone</h2>
+
+      <div class="share__preview">
+        {%- if product.featured_media -%}
+          {{
+            product.featured_media
+            | image_url: width: 128
+            | image_tag: loading: 'lazy', widths: '64,128', sizes: '56px', alt: ''
+          }}
+        {%- endif -%}
+        <span class="share__preview-body">
+          <span class="share__preview-title">{{ product.title | escape }}</span>
+          <span class="share__preview-price num">{{ share_variant.price | money }}</span>
+        </span>
+      </div>
+
+      <div class="share__grid">
+        <a class="share__net" data-share-net="whatsapp" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="share__net-icon share__net-icon--wa">{%- render 'icon', name: 'whatsapp', size: 17 -%}</span>
+          WhatsApp
+        </a>
+        <a class="share__net" data-share-net="facebook" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="share__net-icon share__net-icon--fb">{%- render 'icon', name: 'facebook', size: 16 -%}</span>
+          Facebook
+        </a>
+        <a class="share__net" data-share-net="x" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="share__net-icon share__net-icon--x">{%- render 'icon', name: 'x-social', size: 15 -%}</span>
+          X
+        </a>
+        <a class="share__net" data-share-net="pinterest" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="share__net-icon share__net-icon--pin">{%- render 'icon', name: 'pinterest', size: 17 -%}</span>
+          Pinterest
+        </a>
+        <a class="share__net" data-share-net="telegram" href="#" target="_blank" rel="noopener noreferrer">
+          <span class="share__net-icon share__net-icon--tg">{%- render 'icon', name: 'telegram', size: 17 -%}</span>
+          Telegram
+        </a>
+        <a class="share__net" data-share-net="email" href="#">
+          <span class="share__net-icon share__net-icon--mail">{%- render 'icon', name: 'mail', size: 16 -%}</span>
+          Email
+        </a>
+      </div>
+
+      <p class="share__label">Or copy the link</p>
+      <div class="share__link">
+        <span class="share__link-icon" aria-hidden="true">{%- render 'icon', name: 'link', size: 15 -%}</span>
+        <input
+          class="share__link-input num"
+          type="text"
+          readonly
+          value="{{ shop.url }}{{ product.url }}"
+          data-share-url
+          aria-label="Link to this product"
+        >
+        <button class="share__copy" type="button" data-share-copy>
+          <span class="share__copy-check" aria-hidden="true">{%- render 'icon', name: 'check', size: 14 -%}</span>
+          <span data-copy-label>Copy</span>
+        </button>
+      </div>
+
+      {%- comment -%} revealed by aura-plus.js only where the OS sheet exists {%- endcomment -%}
+      <button class="share__native" type="button" data-share-native hidden>
+        {%- render 'icon', name: 'share', size: 15 -%}
+        More sharing options
+      </button>
+    </div>
+  </div>
+</div>

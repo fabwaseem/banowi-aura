@@ -48,6 +48,23 @@
               <span class="badge badge--sale">-{{ pct }}%</span>
             {%- endif -%}
           </div>
+
+          <button class="pdp__share" type="button" data-drawer-open="share-modal" aria-label="Share this product">
+            {%- render 'icon', name: 'share', size: 16 -%}
+          </button>
+
+          {%- comment -%}
+            Paging arrows sit over the image. aura.js stops their clicks from
+            reaching the wrapper, which opens the lightbox.
+          {%- endcomment -%}
+          {%- if product.media.size > 1 -%}
+            <button class="pdp__nav pdp__nav--prev" type="button" data-gallery-nav="-1" aria-label="Previous image">
+              {%- render 'icon', name: 'chev-left', size: 18 -%}
+            </button>
+            <button class="pdp__nav pdp__nav--next" type="button" data-gallery-nav="1" aria-label="Next image">
+              {%- render 'icon', name: 'chev-right', size: 18 -%}
+            </button>
+          {%- endif -%}
         </div>
         {%- if product.media.size > 1 -%}
           <div class="pdp__thumbs" role="list">
@@ -195,6 +212,8 @@
     </div>
   </div>
 </div>
+
+{%- render 'share-modal', product: product -%}
 
 {%- comment -%} sticky add-to-cart bar — appears when the buy box scrolls away {%- endcomment -%}
 {%- if section.settings.show_sticky_atc -%}

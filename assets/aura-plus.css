@@ -450,6 +450,148 @@ body:has(.wa-float) .to-top {
 .deliv__sub { color: var(--ink-2); font-size: 11px; }
 
 /* --------------------------------------------------------------------------
+   7b. Share dialog
+   -------------------------------------------------------------------------- */
+.share-card { width: min(430px, 100%); }
+.share { padding: clamp(22px, 4vw, 30px); display: flex; flex-direction: column; gap: 14px; }
+.share__eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.share__title { font-size: 21px; line-height: 1.25; padding-right: 42px; margin-top: -8px; }
+
+.share__preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border-radius: var(--radius-inner);
+  background: var(--tile);
+}
+.share__preview img {
+  width: 52px; height: 52px;
+  flex: none;
+  border-radius: calc(var(--radius-inner) - 4px);
+  object-fit: cover;
+  background: var(--surface);
+}
+.share__preview-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.share__preview-title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.share__preview-price { font-size: 13px; font-weight: 700; }
+
+/* two columns keeps every label on one line — six networks in a single row
+   would shrink the tap targets below what a thumb can reliably hit */
+.share__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.share__net {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), transform var(--dur) var(--spring);
+}
+.share__net-icon {
+  display: grid;
+  place-items: center;
+  width: 30px; height: 30px;
+  flex: none;
+  border-radius: 50%;
+  color: #fff;
+}
+.share__net-icon--wa { background: #25d366; }
+.share__net-icon--fb { background: #1877f2; }
+.share__net-icon--x { background: #14171a; }
+.share__net-icon--pin { background: #e60023; }
+.share__net-icon--tg { background: #2aabee; }
+.share__net-icon--mail { background: var(--ink); }
+@media (hover: hover) {
+  .share__net:hover { border-color: var(--ink); background: var(--tile); transform: translateY(-2px); }
+}
+.share__net:active { transform: scale(0.98); }
+
+.share__label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-top: 2px;
+}
+.share__link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 5px 5px 13px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+}
+.share__link:focus-within { border-color: var(--ink); }
+.share__link-icon { display: grid; place-items: center; color: var(--ink-2); flex: none; }
+.share__link-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+}
+.share__link-input:focus { outline: none; color: var(--ink); }
+.share__copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background-color var(--dur) var(--ease);
+}
+.share__copy:hover { background: color-mix(in srgb, var(--ink) 84%, #fff); }
+/* the tick is laid out from the start so confirming a copy cannot reflow the row */
+.share__copy-check { display: grid; place-items: center; width: 0; overflow: hidden; transition: width 0.18s var(--ease); }
+.share__copy.is-done { background: #2fa462; }
+.share__copy.is-done .share__copy-check { width: 14px; }
+
+.share__native {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.share__native:hover { border-color: var(--ink); color: var(--ink); }
+
+/* --------------------------------------------------------------------------
    8. Size chart
    -------------------------------------------------------------------------- */
 .size-chart__trigger {

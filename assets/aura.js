@@ -323,16 +323,81 @@
   if (gallery) {
     const mainImg = gallery.querySelector('[data-gallery-main] img');
     const thumbs = $$('[data-gallery-thumb]', gallery);
+
+    /* Assigning .src straight away leaves the previous frame on screen until
+       the new file has downloaded AND decoded, which is the lag between
+       clicking a thumb and seeing it. Decode off-screen first, then swap, so
+       the change lands in a single paint. */
+    const warmed = new Set();
+    const warm = (url) => {
+      if (!url || warmed.has(url)) return Promise.resolve();
+      warmed.add(url);
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = url;
+      return im.decode ? im.decode().catch(() => {}) : Promise.resolve();
+    };
+
     const select = (t) => {
       thumbs.forEach((x) => x.classList.toggle('is-active', x === t));
-      if (mainImg && t.dataset.full) {
-        mainImg.src = t.dataset.full;
+      const url = t.dataset.full;
+      if (!mainImg || !url) return;
+      const alt = t.querySelector('img')?.alt || '';
+      const pre = new Image();
+      pre.decoding = 'async';
+      pre.src = url;
+      const apply = () => {
+        /* a faster click may have won while this was decoding */
+        if (!t.classList.contains('is-active')) return;
         mainImg.removeAttribute('srcset');
-        mainImg.alt = t.querySelector('img')?.alt || '';
-      }
+        mainImg.removeAttribute('sizes');
+        mainImg.src = url;
+        mainImg.alt = alt;
+      };
+      warmed.add(url);
+      (pre.decode ? pre.decode() : Promise.reject()).then(apply, apply);
     };
-    thumbs.forEach((t) => t.addEventListener('click', () => select(t)));
-    window.AuraGallery = { show: (id) => { const t = thumbs.find((x) => x.dataset.mediaId === String(id)); if (t) select(t); } };
+
+    const step = (delta) => {
+      if (thumbs.length < 2) return;
+      const at = thumbs.findIndex((x) => x.classList.contains('is-active'));
+      select(thumbs[(Math.max(at, 0) + delta + thumbs.length) % thumbs.length]);
+    };
+
+    thumbs.forEach((t) => {
+      t.addEventListener('click', () => select(t));
+      /* whatever the pointer is resting on is the likeliest next pick */
+      t.addEventListener('pointerenter', () => warm(t.dataset.full));
+      t.addEventListener('focus', () => warm(t.dataset.full));
+    });
+
+    $$('[data-gallery-nav]', gallery).forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation(); // the wrapper below opens the lightbox
+        step(Number(btn.dataset.galleryNav) || 1);
+      });
+    });
+
+    gallery.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      step(e.key === 'ArrowRight' ? 1 : -1);
+    });
+
+    /* Warm the rest one at a time once the page is idle. Sequential rather
+       than all at once so a five-image product never competes with the render
+       it is sitting on top of. */
+    const warmRest = (i = 0) => {
+      if (i >= thumbs.length) return;
+      warm(thumbs[i].dataset.full).then(() => warmRest(i + 1));
+    };
+    if ('requestIdleCallback' in window) requestIdleCallback(() => warmRest(), { timeout: 3000 });
+    else setTimeout(warmRest, 1200);
+
+    window.AuraGallery = {
+      show: (id) => { const t = thumbs.find((x) => x.dataset.mediaId === String(id)); if (t) select(t); },
+      warm,
+    };
   }
 
   /* ---------------- quick view ---------------- */
