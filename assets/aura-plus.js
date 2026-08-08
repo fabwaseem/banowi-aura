@@ -276,7 +276,10 @@
       const url = new URL(window.location.href);
       url.searchParams.set('sort_by', value);
       url.searchParams.delete('page');
-      window.location.href = url.toString();
+      /* the collection page swaps results in place; anywhere else (and if that
+         engine failed to start) a plain navigation is still correct */
+      if (window.Aura?.applyCollectionUrl) window.Aura.applyCollectionUrl(url.toString());
+      else window.location.href = url.toString();
     };
 
     sortField.addEventListener('change', () => {
@@ -299,7 +302,12 @@
      the facet form still submits exactly the fields Shopify expects.
      ====================================================================== */
 
-  $$('[data-price-range]').forEach((range) => {
+  const initPriceRange = (range) => {
+    /* the facet panel is re-rendered on every filter change, so this runs
+       again on the replacement markup — guard against binding twice */
+    if (range.dataset.priceBound) return;
+    range.dataset.priceBound = '1';
+
     const ceiling = parseFloat(range.dataset.ceiling || '0');
     if (!(ceiling > 0)) return;
 
@@ -378,6 +386,12 @@
     });
 
     paint();
+  };
+
+  $$('[data-price-range]').forEach(initPriceRange);
+  /* aura.js fires this after swapping in a freshly filtered facet panel */
+  document.addEventListener('aura:collection-updated', (e) => {
+    $$('[data-price-range]', e.detail?.root || document).forEach(initPriceRange);
   });
 
   /* ======================================================================

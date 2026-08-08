@@ -2207,6 +2207,21 @@ p { text-wrap: pretty; }
 /* Filters live in a slide-in panel at every width, so this is a single column
    and the product grid gets the whole row. */
 .coll-layout { display: grid; gap: var(--gap); align-items: start; }
+/* Filtering swaps the grid in place. The results dim and stop taking clicks
+   while that is in flight, so a shopper cannot tap a card that is about to be
+   replaced by a different one. The delay means a fast swap never flashes.
+
+   The filter panel is excluded: it is a fixed overlay sitting above the page,
+   so dimming it as a sibling of the grid greys out the very controls being
+   used. */
+.coll-layout.is-filtering > *:not(.facet-wrap) {
+  opacity: 0.45;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease) 0.12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .coll-layout.is-filtering > *:not(.facet-wrap) { transition: none; }
+}
 .facet-card { padding: 18px; display: flex; flex-direction: column; }
 .facet-card__head {
   display: flex;
@@ -2231,6 +2246,17 @@ p { text-wrap: pretty; }
 .facet-group summary svg { width: 13px; height: 13px; transition: transform var(--dur) var(--ease); }
 .facet-group[open] summary svg { transform: rotate(180deg); }
 .facet-group__body { padding: 0 0 12px; max-height: 260px; overflow-y: auto; }
+/* sticks to the bottom of the scrolling panel so it is reachable without
+   scrolling back down a long facet list */
+.facet-card__foot {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  padding: 12px 0 2px;
+  background: linear-gradient(to top, var(--surface) 62%, transparent);
+}
+/* the button only needs to shout once there is something unapplied */
+.facet-card.has-pending .facet-card__foot .btn { background: var(--ink); color: #fff; }
 .facet-group .badge-dot {
   min-width: 18px; height: 18px;
   border-radius: var(--radius-pill);

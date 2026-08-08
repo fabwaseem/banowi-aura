@@ -517,16 +517,182 @@
     render();
   });
 
-  /* ---------------- collection: sort / facets / filters panel ---------------- */
+  /* ---------------- collection: AJAX filters + sorting ----------------
+     Filters and sorting are only ever URL state, so applying one is: fetch
+     this same page rendered as a bare section, swap the results in, and push
+     the new URL. What makes it worth doing carefully is everything that has to
+     survive the swap — scroll position, the open filter drawer, and which
+     facet groups the shopper had collapsed.
+
+     Every path still falls back to a normal navigation, so a failed fetch or a
+     browser without the section API costs nothing but the reload it replaced.
+     -------------------------------------------------------------------- */
   const facetForm = $('#facets-form');
   if (facetForm) {
-    let t;
-    facetForm.addEventListener('change', (e) => {
-      if (e.target.matches('[data-facet-input]')) {
-        clearTimeout(t);
-        t = setTimeout(() => facetForm.submit(), e.target.type === 'number' ? 900 : 120);
+    const sectionEl = facetForm.closest('[id^="shopify-section-"]');
+    const sectionId = sectionEl ? sectionEl.id.replace('shopify-section-', '') : null;
+
+    let controller = null;
+    let seq = 0;
+
+    const setBusy = (on) => {
+      const layout = $('.coll-layout', facetForm);
+      if (!layout) return;
+      layout.classList.toggle('is-filtering', on);
+      layout.setAttribute('aria-busy', on ? 'true' : 'false');
+    };
+
+    const swapResults = (doc) => {
+      const fresh = doc.querySelector('[data-collection-results]');
+      const current = $('[data-collection-results]', facetForm);
+      if (!fresh || !current) throw new Error('collection results missing');
+
+      /* capture what the shopper had going before the markup is replaced */
+      const wasOpen = $('.facet-wrap', facetForm)?.classList.contains('is-open');
+      const cardScroll = $('.facet-card', facetForm)?.scrollTop || 0;
+      const collapsed = $$('.facet-group', facetForm).map((d) => !d.open);
+
+      current.replaceWith(fresh);
+
+      /* ...and put it back */
+      if (wasOpen) $('.facet-wrap', facetForm)?.classList.add('is-open');
+      $$('.facet-group', facetForm).forEach((d, i) => { if (collapsed[i]) d.open = false; });
+      const card = $('.facet-card', facetForm);
+      if (card) card.scrollTop = cardScroll;
+
+      /* the toolbar is left alone so the sort control keeps its instance and
+         its open state — only its counters actually changed */
+      const freshCount = doc.querySelector('[data-results-count]');
+      const liveCount = $('[data-results-count]', facetForm);
+      if (freshCount && liveCount) liveCount.textContent = freshCount.textContent;
+
+      const freshBtn = doc.querySelector('.filters-btn');
+      const liveBtn = $('.filters-btn', facetForm);
+      if (freshBtn && liveBtn) {
+        const freshDot = freshBtn.querySelector('.badge-dot');
+        const liveDot = liveBtn.querySelector('.badge-dot');
+        if (freshDot && liveDot) liveDot.textContent = freshDot.textContent;
+        else if (freshDot) liveBtn.appendChild(freshDot);
+        else if (liveDot) liveDot.remove();
       }
+
+      /* aura-plus owns the price sliders inside the panel; tell it to re-bind
+         the ones that just arrived */
+      document.dispatchEvent(new CustomEvent('aura:collection-updated', { detail: { root: facetForm } }));
+    };
+
+    const applyUrl = async (rawUrl, { push = true } = {}) => {
+      const target = new URL(rawUrl, window.location.origin);
+      target.searchParams.delete('page'); // a new result set starts at page one
+      if (!sectionId) { window.location.href = target.toString(); return; }
+
+      /* a stale response must never overwrite a newer one */
+      controller?.abort();
+      controller = new AbortController();
+      const mine = ++seq;
+      setBusy(true);
+
+      const fetchUrl = new URL(target);
+      fetchUrl.searchParams.set('section_id', sectionId);
+
+      try {
+        const res = await fetch(fetchUrl.toString(), { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const doc = new DOMParser().parseFromString(await res.text(), 'text/html');
+        if (mine !== seq) return;
+        swapResults(doc);
+        if (push) history.pushState({ auraCollection: true }, '', target.toString());
+      } catch (err) {
+        if (err.name === 'AbortError') return;
+        console.error('[aura] filter update failed', err);
+        window.location.href = target.toString(); // never strand a stale grid
+        return;
+      } finally {
+        if (mine === seq) setBusy(false);
+      }
+    };
+
+    /* the form's own query string is the source of truth for facet state */
+    const applyForm = () => {
+      const params = new URLSearchParams(new FormData(facetForm));
+      /* empty price bounds would read as "0 to 0" rather than "unset" */
+      [...params.entries()].forEach(([k, v]) => { if (v === '') params.delete(k); });
+      /* The form carries a server-rendered hidden sort_by, which goes stale the
+         moment sorting is applied without a reload — picking a facet after
+         sorting would then silently throw the sort away. The address bar is
+         the one thing that is always current. */
+      const liveSort = new URL(window.location.href).searchParams.get('sort_by');
+      if (liveSort) params.set('sort_by', liveSort);
+      else params.delete('sort_by');
+      const url = new URL(window.location.pathname, window.location.origin);
+      url.search = params.toString();
+      applyUrl(url.toString());
+    };
+
+    /* Selections are collected while the panel is open and applied when it
+       closes. Re-fetching on every tick meant the grid churned behind a panel
+       nobody could see through, and each round trip re-rendered the facet list
+       under the shopper's finger. Batching also means picking four filters
+       costs one request instead of four. */
+    const panelOpen = () => !!$('.facet-wrap.is-open', facetForm);
+    let pending = false;
+    let debounceId;
+
+    const markPending = (on) => {
+      pending = on;
+      $('.facet-card', facetForm)?.classList.toggle('has-pending', on);
+    };
+
+    facetForm.addEventListener('change', (e) => {
+      if (!e.target.matches('[data-facet-input]')) return;
+      if (panelOpen()) { markPending(true); return; }
+      clearTimeout(debounceId);
+      /* number fields are typed into, so they get room to finish */
+      debounceId = setTimeout(applyForm, e.target.type === 'number' ? 900 : 120);
     });
+
+    /* submit still fires on Enter in a price field, and without JS entirely */
+    facetForm.addEventListener('submit', (e) => {
+      if (!sectionId) return;
+      e.preventDefault();
+      clearTimeout(debounceId);
+      markPending(false);
+      applyForm();
+    });
+
+    /* Watching the class rather than hooking each close path: the panel is
+       dismissed by its own button, by Escape and by the scrim, and two of
+       those go through closeLayers() which knows nothing about filters.
+       Bound to the form because the panel itself is replaced on every swap. */
+    let wasOpen = panelOpen();
+    new MutationObserver((records) => {
+      if (!records.some((r) => r.target.classList?.contains('facet-wrap'))) return;
+      const isOpen = panelOpen();
+      if (wasOpen && !isOpen && pending) {
+        markPending(false);
+        clearTimeout(debounceId);
+        applyForm();
+      }
+      wasOpen = isOpen;
+    }).observe(facetForm, { attributes: true, attributeFilter: ['class'], subtree: true });
+
+    /* the active-filter chips and "clear all" are plain links to a filtered
+       URL — exactly what applyUrl takes */
+    facetForm.addEventListener('click', (e) => {
+      const link = e.target.closest('.active-filters a, .facet-card__clear');
+      if (!link || !sectionId) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+      e.preventDefault();
+      applyUrl(link.href);
+    });
+
+    window.addEventListener('popstate', () => {
+      /* back/forward should restore the grid, not re-push the entry */
+      applyUrl(window.location.href, { push: false });
+    });
+
+    /* the sort bar in aura-plus.js hands its composed URL to this */
+    window.Aura = Object.assign(window.Aura || {}, { applyCollectionUrl: applyUrl });
   }
   /* sorting is split across a field select + a direction toggle — see the
      sortbar block in aura-plus.js */
@@ -548,11 +714,16 @@
     }
   });
 
-  /* ---------------- view switcher ---------------- */
-  const grid = $('[data-collection-grid]');
+  /* ---------------- view switcher ----------------
+     The grid is looked up per call rather than captured: filtering replaces it
+     with a freshly rendered one, and a held reference would style a node that
+     is no longer on the page. */
   const viewSwitch = $('[data-view-switch]');
-  if (grid && viewSwitch) {
+  if (viewSwitch) {
+    const savedView = () => { try { return localStorage.getItem('aura:view'); } catch { return null; } };
     const applyView = (v) => {
+      const grid = $('[data-collection-grid]');
+      if (!grid) return;
       grid.classList.toggle('product-grid--list', v === 'list');
       if (v !== 'list') grid.style.setProperty('--cols', v);
       $$('button', viewSwitch).forEach((b) => b.classList.toggle('is-active', b.dataset.view === v));
@@ -562,14 +733,28 @@
       const b = e.target.closest('[data-view]');
       if (b) applyView(b.dataset.view);
     });
-    let saved = null;
-    try { saved = localStorage.getItem('aura:view'); } catch {}
-    if (saved && $(`[data-view="${saved}"]`, viewSwitch)) applyView(saved);
+    const restoreView = () => {
+      const v = savedView();
+      if (v && $(`[data-view="${v}"]`, viewSwitch)) applyView(v);
+    };
+    restoreView();
+    /* a swapped-in grid comes back at the section's default column count */
+    document.addEventListener('aura:collection-updated', restoreView);
   }
 
-  /* ---------------- infinite load / load more ---------------- */
-  const foot = $('[data-infinite]');
-  if (foot && grid) {
+  /* ---------------- infinite load / load more ----------------
+     Filtering re-renders the footer along with the grid, so this binds again
+     on the replacement. The previous observer is disconnected first, otherwise
+     each filter change would leave one behind watching a detached node. */
+  let infiniteObserver = null;
+  const initInfinite = () => {
+    infiniteObserver?.disconnect();
+    infiniteObserver = null;
+
+    const foot = $('[data-infinite]');
+    const grid = $('[data-collection-grid]');
+    if (!foot || !grid) return;
+
     const mode = foot.dataset.infinite; // 'infinite' | 'loadmore'
     const btn = foot.querySelector('[data-load-more]');
     let busy = false;
@@ -604,12 +789,14 @@
     if (btn) btn.addEventListener('click', loadNext);
     if (mode === 'infinite' && 'IntersectionObserver' in window) {
       if (btn) btn.hidden = true;
-      const io = new IntersectionObserver((entries) => {
+      infiniteObserver = new IntersectionObserver((entries) => {
         entries.forEach((en) => { if (en.isIntersecting) loadNext(); });
       }, { rootMargin: '600px 0px' });
-      io.observe(foot);
+      infiniteObserver.observe(foot);
     }
-  }
+  };
+  initInfinite();
+  document.addEventListener('aura:collection-updated', initInfinite);
 
   /* ---------------- predictive search ---------------- */
   $$('[data-predictive]').forEach((box) => {

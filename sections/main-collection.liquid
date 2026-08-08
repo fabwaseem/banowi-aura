@@ -55,7 +55,7 @@
                 {%- if active_count > 0 -%}<span class="badge-dot">{{ active_count }}</span>{%- endif -%}
               </button>
             {%- endif -%}
-            <span class="infinite-foot__count">Showing {{ collection.products.size }} of {{ collection.products_count }}</span>
+            <span class="infinite-foot__count" data-results-count>Showing {{ collection.products.size }} of {{ collection.products_count }}</span>
           </div>
 
           <div class="toolbar__tools">
@@ -127,6 +127,14 @@
           </div>
         </div>
 
+        {%- comment -%}
+          Everything below re-renders together when a filter or sort changes.
+          aura.js fetches this section with the new query string and swaps this
+          one element, so the wrapper has to enclose every part that depends on
+          the filtered result: the active-filter chips, the facet counts and
+          the grid itself.
+        {%- endcomment -%}
+        <div data-collection-results>
         {%- comment -%} ---------- active filters ---------- {%- endcomment -%}
         {%- if active_count > 0 -%}
           <div class="active-filters">
@@ -269,6 +277,19 @@
                       </details>
                   {%- endcase -%}
                 {%- endfor -%}
+
+                {%- comment -%}
+                  Selections apply when the panel closes, so there has to be
+                  something obvious to close it with — a bare X leaves people
+                  wondering whether their choices took. This is the same
+                  data-filters-close the header button uses; aura.js applies on
+                  the close, so no extra wiring.
+                {%- endcomment -%}
+                <div class="facet-card__foot">
+                  <button class="btn btn--full" type="button" data-filters-close>
+                    Show results
+                  </button>
+                </div>
               </div>
             </div>
           {%- endif -%}
@@ -308,6 +329,7 @@
               </div>
             {%- endif -%}
           </div>
+        </div>
         </div>
       </form>
     {%- endpaginate -%}
