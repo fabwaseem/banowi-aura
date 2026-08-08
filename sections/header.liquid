@@ -279,6 +279,19 @@
           "default": "columns"
         },
         { "type": "range", "id": "columns_count", "min": 2, "max": 5, "step": 1, "label": "Columns", "default": 4 },
+        {
+          "type": "select",
+          "id": "flat_style",
+          "label": "When the menu is only one level deep",
+          "options": [
+            { "value": "auto", "label": "Auto — tiles if the links have images" },
+            { "value": "tiles", "label": "Always image tiles" },
+            { "value": "list", "label": "Always a link list" }
+          ],
+          "default": "auto",
+          "info": "Images are pulled automatically from whatever each link points at — nothing to pick or keep in sync."
+        },
+        { "type": "checkbox", "id": "show_counts", "label": "Show product counts on tiles", "default": true },
         { "type": "header", "content": "Collection tiles" },
         { "type": "collection_list", "id": "collections", "label": "Collections", "limit": 6 },
         { "type": "header", "content": "Featured products" },

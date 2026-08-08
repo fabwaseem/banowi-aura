@@ -1,0 +1,61 @@
+{%- comment -%}
+  One auto-illustrated tile in a mega panel.
+
+  A menu link already knows what it points at — `link.object` hands back the
+  collection, product, article or page behind it. So a menu of categories can
+  illustrate itself with no picking, no metafields and nothing for the merchant
+  to keep in sync as the catalogue changes.
+
+  Where there is no image to find (an external URL, an empty collection) the
+  tile keeps its shape and shows a monogram instead. A grid where some cells
+  have pictures and others collapse to text is worse than one with none.
+
+  Accepts:
+  - child:      {Object} the linklist link
+  - show_count: {Boolean} print the product count under collection tiles
+{%- endcomment -%}
+{%- liquid
+  assign obj = child.object
+  assign img = nil
+  assign count = nil
+
+  case child.type
+    when 'collection_link'
+      if obj != blank
+        assign img = obj.featured_image | default: obj.products.first.featured_image
+        assign count = obj.all_products_count
+      endif
+    when 'catalog_link'
+      assign img = collections.all.products.first.featured_image
+      assign count = collections.all.all_products_count
+    when 'product_link'
+      if obj != blank
+        assign img = obj.featured_image
+      endif
+    when 'article_link'
+      if obj != blank
+        assign img = obj.image
+      endif
+    when 'blog_link'
+      if obj != blank
+        assign img = obj.articles.first.image
+      endif
+  endcase
+
+  assign monogram = child.title | strip | slice: 0, 1 | upcase
+-%}
+<a class="mega-cat" href="{{ child.url }}">
+  <span class="mega-cat__media">
+    {%- if img != blank -%}
+      {{ img | image_url: width: 360 | image_tag: loading: 'lazy', widths: '180,360', sizes: '170px', alt: '' }}
+    {%- else -%}
+      <span class="mega-cat__mono" aria-hidden="true">{{ monogram }}</span>
+    {%- endif -%}
+  </span>
+  <span class="mega-cat__foot">
+    <span class="mega-cat__name">{{ child.title | escape }}</span>
+    {%- if show_count and count != nil and count > 0 -%}
+      <span class="mega-cat__count num">{{ count }}</span>
+    {%- endif -%}
+  </span>
+</a>

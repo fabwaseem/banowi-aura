@@ -677,14 +677,110 @@ p { text-wrap: pretty; }
 /* the promo is a card in its own right, so it claims the last column outright */
 .nav-panel__grid--spotlight { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
 .nav-panel__grid--collections { gap: 18px; }
-/* One link group cannot fill a multi-column grid, so it spans the panel and
-   flows its own links instead — the alternative is three empty tracks. */
-.is-sparse > .mega-group { grid-column: 1 / -1; }
-.is-sparse:has(.mega-promo) > .mega-group { grid-column: 1 / -2; }
-.is-sparse .mega-group__list {
+/* A single flat group has no columns to make, so it takes the whole panel and
+   illustrates itself instead of spreading bare text across six tracks. */
+.nav-panel__grid.is-flat { grid-template-columns: minmax(0, 1fr); }
+.nav-panel__grid.is-flat:has(.mega-promo) { grid-template-columns: minmax(0, 1fr) minmax(0, 260px); }
+.mega-flat { min-width: 0; }
+.mega-flat__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+.mega-flat__head .mega-eyebrow { margin-bottom: 0; }
+.mega-flat__all {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-2);
+  transition: color var(--dur) var(--ease);
+}
+.mega-flat__all svg { transition: transform var(--dur) var(--ease); }
+@media (hover: hover) {
+  .mega-flat__all:hover { color: var(--ink); }
+  .mega-flat__all:hover svg { transform: translateX(3px); }
+}
+
+/* auto-illustrated category tiles */
+.mega-cats {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 1px 24px;
+  grid-template-columns: repeat(auto-fit, minmax(136px, 1fr));
+  gap: 14px 12px;
+}
+.mega-cat { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.mega-cat__media {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+  background: var(--tile);
+  transition: box-shadow var(--dur) var(--ease);
+}
+.mega-cat__media img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease);
+}
+/* no picture behind this link — keep the tile's shape and show a monogram, so
+   the grid never collapses into a mix of cards and loose text */
+.mega-cat__mono {
+  font-family: var(--font-heading);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+@media (hover: hover) {
+  .mega-cat:hover .mega-cat__media { box-shadow: var(--shadow-sm); }
+  .mega-cat:hover .mega-cat__media img { transform: scale(1.07); }
+  .mega-cat:hover .mega-cat__name { color: var(--ink); }
+}
+.mega-cat__foot { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.mega-cat__name {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink-2);
+  transition: color var(--dur) var(--ease);
+}
+.mega-cat__count {
+  flex: none;
+  font-size: 11.5px;
+  color: color-mix(in srgb, var(--ink-2) 70%, transparent);
+}
+
+/* fallback when there is nothing to illustrate with */
+.mega-rich {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 2px 10px;
+}
+.mega-rich a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.mega-rich svg { opacity: 0; transform: translateX(-4px); transition: all var(--dur) var(--ease); }
+@media (hover: hover) {
+  .mega-rich a:hover { background: var(--tile); color: var(--ink); }
+  .mega-rich a:hover svg { opacity: 0.55; transform: none; }
+}
+
+@media (max-width: 1100px) {
+  .nav-panel__grid.is-flat:has(.mega-promo) { grid-template-columns: minmax(0, 1fr); }
 }
 
 .mega-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; }

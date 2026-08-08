@@ -60,12 +60,71 @@
   assign cols = want_cols | at_most: fill | at_least: 1
 
   comment
-    One group (or none) cannot make columns of its own, so its links flow
-    across the panel instead of stacking in a single narrow track.
+    One group (or none) has no columns to make. Spreading its links across the
+    panel as bare text reads as a sitemap dump, so instead the links become
+    illustrated tiles — every one of them already points somewhere with a
+    picture behind it. `flat_source` is whichever list those tiles come from.
   endcomment
-  assign sparse = ''
+  assign is_flat = false
+  assign flat_source = null
   if layout == 'columns' and group_count < 2
-    assign sparse = ' is-sparse'
+    assign is_flat = true
+    if group_count == 1
+      for child in link.links
+        if child.links.size > 0
+          assign flat_source = child.links
+          assign flat_head = child.title
+          assign flat_head_url = child.url
+          break
+        endif
+      endfor
+    else
+      assign flat_source = link.links
+    endif
+  endif
+
+  comment
+    Tiles need something to show. If almost nothing behind these links resolves
+    to an image the grid would be a wall of monograms, so it falls back to the
+    rich text list, which is honest about having no pictures.
+  endcomment
+  assign illustrated = 0
+  if is_flat
+    for child in flat_source
+      case child.type
+        when 'collection_link'
+          if child.object.featured_image != blank or child.object.products.first != blank
+            assign illustrated = illustrated | plus: 1
+          endif
+        when 'catalog_link', 'product_link', 'article_link', 'blog_link'
+          assign illustrated = illustrated | plus: 1
+      endcase
+    endfor
+  endif
+
+  comment
+    Most panels here have no block behind them at all — they are generated from
+    menu depth alone. A missing block must therefore read as "use the good
+    default", not as "off".
+  endcomment
+  assign show_counts = true
+  if block != blank and block.settings.show_counts == false
+    assign show_counts = false
+  endif
+
+  assign flat_mode = 'list'
+  if is_flat
+    assign want = block.settings.flat_style | default: 'auto'
+    if want == 'tiles'
+      assign flat_mode = 'tiles'
+    elsif want == 'list'
+      assign flat_mode = 'list'
+    else
+      assign half = flat_source.size | divided_by: 2
+      if illustrated > half
+        assign flat_mode = 'tiles'
+      endif
+    endif
   endif
 -%}
 
@@ -73,7 +132,7 @@
   <div class="nav-panel__card">
     {%- if is_mega -%}
       <div
-        class="nav-panel__grid nav-panel__grid--{{ layout }}{{ sparse }}"
+        class="nav-panel__grid nav-panel__grid--{{ layout }}{% if is_flat %} is-flat{% endif %}"
         style="--mega-cols: {{ cols }}"
       >
         {%- case layout -%}
@@ -142,22 +201,65 @@
 
           {%- else -%}
             {%- comment -%} columns {%- endcomment -%}
-            {%- for child in link.links -%}
-              {%- if child.links.size > 0 -%}
-                <div class="mega-group">
-                  <a class="mega-group__head" href="{{ child.url }}">{{ child.title | escape }}</a>
-                  <ul class="mega-group__list">
-                    {%- for gc in child.links -%}
-                      <li><a href="{{ gc.url }}">{{ gc.title | escape }}</a></li>
+            {%- if is_flat -%}
+              {%- comment -%}
+                A single flat group. The heading becomes a quiet eyebrow with a
+                "see everything" link, and the children carry the panel.
+              {%- endcomment -%}
+              <div class="mega-flat">
+                {%- if flat_head != blank -%}
+                  <div class="mega-flat__head">
+                    <span class="mega-eyebrow">{{ flat_head | escape }}</span>
+                    {%- if flat_head_url != blank -%}
+                      <a class="mega-flat__all" href="{{ flat_head_url }}">
+                        View all {%- render 'icon', name: 'arrow-right', size: 12 -%}
+                      </a>
+                    {%- endif -%}
+                  </div>
+                {%- endif -%}
+
+                {%- if flat_mode == 'tiles' -%}
+                  <div class="mega-cats">
+                    {%- for child in flat_source -%}
+                      {%- render 'mega-tile', child: child, show_count: show_counts -%}
+                    {%- endfor -%}
+                  </div>
+                {%- else -%}
+                  {%- comment -%}
+                    Nothing to illustrate these with, so the list gets structure
+                    of its own — a chevron per row and a hover surface — rather
+                    than sitting as loose text across the panel.
+                  {%- endcomment -%}
+                  <ul class="mega-rich">
+                    {%- for child in flat_source -%}
+                      <li>
+                        <a href="{{ child.url }}">
+                          <span>{{ child.title | escape }}</span>
+                          {%- render 'icon', name: 'chev-right', size: 12 -%}
+                        </a>
+                      </li>
                     {%- endfor -%}
                   </ul>
-                </div>
-              {%- else -%}
-                <div class="mega-group">
-                  <a class="mega-group__head mega-group__head--solo" href="{{ child.url }}">{{ child.title | escape }}</a>
-                </div>
-              {%- endif -%}
-            {%- endfor -%}
+                {%- endif -%}
+              </div>
+            {%- else -%}
+              {%- for child in link.links -%}
+                {%- if child.links.size > 0 -%}
+                  <div class="mega-group">
+                    <a class="mega-group__head" href="{{ child.url }}">{{ child.title | escape }}</a>
+                    <ul class="mega-group__list">
+                      {%- for gc in child.links -%}
+                        <li><a href="{{ gc.url }}">{{ gc.title | escape }}</a></li>
+                      {%- endfor -%}
+                    </ul>
+                  </div>
+                {%- else -%}
+                  <div class="mega-group">
+                    <a class="mega-group__head mega-group__head--solo" href="{{ child.url }}">{{ child.title | escape }}</a>
+                  </div>
+                {%- endif -%}
+              {%- endfor -%}
+            {%- endif -%}
 
         {%- endcase -%}
 
