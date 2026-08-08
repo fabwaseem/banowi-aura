@@ -344,7 +344,6 @@
     const scope = c.closest('.container') || c;
     const prev = c.querySelector('[data-carousel-prev]') || scope.querySelector('[data-carousel-prev]');
     const next = c.querySelector('[data-carousel-next]') || scope.querySelector('[data-carousel-next]');
-    const bar = c.querySelector('.carousel__progress i');
     if (!track) return;
     const step = () => {
       const first = track.firstElementChild;
@@ -354,12 +353,6 @@
       const max = track.scrollWidth - track.clientWidth - 4;
       if (prev) prev.disabled = track.scrollLeft <= 4;
       if (next) next.disabled = track.scrollLeft >= max;
-      if (bar) {
-        const total = track.scrollWidth - track.clientWidth;
-        const frac = track.clientWidth / track.scrollWidth;
-        bar.style.width = `${Math.max(frac * 100, 10)}%`;
-        bar.style.marginLeft = `${(total ? track.scrollLeft / total : 0) * (100 - Math.max(frac * 100, 10))}%`;
-      }
     };
     prev?.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
     next?.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));

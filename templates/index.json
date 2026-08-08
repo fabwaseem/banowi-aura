@@ -73,7 +73,13 @@
           }
         }
       },
-      "block_order": ["slide_1", "slide_2", "slide_3", "side_a", "side_b"],
+      "block_order": [
+        "slide_1",
+        "slide_2",
+        "slide_3",
+        "side_a",
+        "side_b"
+      ],
       "settings": {
         "show_side_cards": false,
         "default_image_url": "https://cdn.shopify.com/s/files/1/0751/6087/9182/files/banowi_slide1.png",
@@ -91,16 +97,65 @@
     "cats": {
       "type": "category-pills",
       "blocks": {
-        "c1": { "type": "category", "settings": { "collection": "home-kitchen" } },
-        "c2": { "type": "category", "settings": { "collection": "tech-electronics" } },
-        "c3": { "type": "category", "settings": { "collection": "health-beauty" } },
-        "c4": { "type": "category", "settings": { "collection": "storage-organizers" } },
-        "c5": { "type": "category", "settings": { "collection": "travel-bags" } },
-        "c6": { "type": "category", "settings": { "collection": "desk-mounts" } },
-        "c7": { "type": "category", "settings": { "collection": "trending" } },
-        "c8": { "type": "category", "settings": { "collection": "featured-items" } }
+        "c1": {
+          "type": "category",
+          "settings": {
+            "collection": "home-kitchen"
+          }
+        },
+        "c2": {
+          "type": "category",
+          "settings": {
+            "collection": "tech-electronics"
+          }
+        },
+        "c3": {
+          "type": "category",
+          "settings": {
+            "collection": "health-beauty"
+          }
+        },
+        "c4": {
+          "type": "category",
+          "settings": {
+            "collection": "storage-organizers"
+          }
+        },
+        "c5": {
+          "type": "category",
+          "settings": {
+            "collection": "travel-bags"
+          }
+        },
+        "c6": {
+          "type": "category",
+          "settings": {
+            "collection": "desk-mounts"
+          }
+        },
+        "c7": {
+          "type": "category",
+          "settings": {
+            "collection": "trending"
+          }
+        },
+        "c8": {
+          "type": "category",
+          "settings": {
+            "collection": "featured-items"
+          }
+        }
       },
-      "block_order": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8"],
+      "block_order": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8"
+      ],
       "settings": {}
     },
     "trending": {
@@ -110,8 +165,12 @@
         "eyebrow": "Handpicked",
         "title": "Trending this week",
         "link_label": "View all",
-        "products_count": 8,
-        "columns": 4
+        "products_count": 10,
+        "columns": 4,
+        "layout": "carousel",
+        "show_arrows": true,
+        "autoplay": 0,
+        "show_dots": true
       }
     },
     "duo": {
@@ -136,8 +195,13 @@
           }
         }
       },
-      "block_order": ["b1", "b2"],
-      "settings": { "asymmetric": true }
+      "block_order": [
+        "b1",
+        "b2"
+      ],
+      "settings": {
+        "asymmetric": true
+      }
     },
     "home_kitchen": {
       "type": "featured-collection",
@@ -147,13 +211,17 @@
         "title": "More for your home",
         "link_label": "View all",
         "products_count": 8,
-        "columns": 4
+        "columns": 4,
+        "layout": "grid"
       }
     },
     "quotes": {
       "type": "testimonials",
       "blocks": {
-        "q1": { "type": "quote", "settings": {} },
+        "q1": {
+          "type": "quote",
+          "settings": {}
+        },
         "q2": {
           "type": "quote",
           "settings": {
@@ -173,24 +241,64 @@
           }
         }
       },
-      "block_order": ["q1", "q2", "q3"],
+      "block_order": [
+        "q1",
+        "q2",
+        "q3"
+      ],
       "settings": {}
     },
     "trust": {
       "type": "trust-bar",
       "blocks": {
-        "t1": { "type": "promise", "settings": { "icon": "truck", "title": "Free delivery over Rs 3,000", "text": "Nationwide, 2–5 working days" } },
-        "t2": { "type": "promise", "settings": { "icon": "refresh", "title": "7-day returns", "text": "No questions, no restocking fee" } },
-        "t3": { "type": "promise", "settings": { "icon": "shield", "title": "Checked before dispatch", "text": "Every order opened and inspected" } },
-        "t4": { "type": "promise", "settings": { "icon": "whatsapp", "title": "Order on WhatsApp", "text": "We reply within minutes" } }
+        "t1": {
+          "type": "promise",
+          "settings": {
+            "icon": "truck",
+            "title": "Free delivery over Rs 3,000",
+            "text": "Nationwide, 2–5 working days"
+          }
+        },
+        "t2": {
+          "type": "promise",
+          "settings": {
+            "icon": "refresh",
+            "title": "7-day returns",
+            "text": "No questions, no restocking fee"
+          }
+        },
+        "t3": {
+          "type": "promise",
+          "settings": {
+            "icon": "shield",
+            "title": "Checked before dispatch",
+            "text": "Every order opened and inspected"
+          }
+        },
+        "t4": {
+          "type": "promise",
+          "settings": {
+            "icon": "whatsapp",
+            "title": "Order on WhatsApp",
+            "text": "We reply within minutes"
+          }
+        }
       },
-      "block_order": ["t1", "t2", "t3", "t4"],
+      "block_order": [
+        "t1",
+        "t2",
+        "t3",
+        "t4"
+      ],
       "settings": {}
     },
     "faq": {
       "type": "faq",
       "blocks": {
-        "f1": { "type": "question", "settings": {} },
+        "f1": {
+          "type": "question",
+          "settings": {}
+        },
         "f2": {
           "type": "question",
           "settings": {
@@ -206,7 +314,11 @@
           }
         }
       },
-      "block_order": ["f1", "f2", "f3"],
+      "block_order": [
+        "f1",
+        "f2",
+        "f3"
+      ],
       "settings": {}
     },
     "news": {

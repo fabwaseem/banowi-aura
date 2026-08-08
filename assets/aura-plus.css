@@ -1017,7 +1017,77 @@ body:has(.wa-float) .to-top {
 }
 
 /* --------------------------------------------------------------------------
-   20. Drawer / PDP odds and ends
+   20. Featured collection layouts
+   -------------------------------------------------------------------------- */
+
+/* the section head can now carry arrows as well as the view-all link */
+.sec-head__aside { display: flex; align-items: center; gap: 16px; flex: none; }
+/* touch scrolls the rail directly — arrows would just eat header room */
+@media (max-width: 749px) {
+  .sec-head__aside .carousel__nav { display: none; }
+}
+
+/* --- spotlight: first card takes a 2×2 block, the rest fill around it ----- */
+.fc-spotlight {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 750px) {
+  .fc-spotlight { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1150px) {
+  .fc-spotlight { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+}
+.fc-spotlight__cell { display: flex; min-width: 0; }
+.fc-spotlight__cell > .pcard { flex: 1; }
+/* two-up is too cramped to give one card a quarter of the row, so the hero
+   only takes over from the tablet breakpoint */
+@media (min-width: 750px) {
+  .fc-spotlight__cell--hero { grid-column: span 2; grid-row: span 2; }
+  .fc-spotlight__cell--hero .pcard__media { aspect-ratio: auto; height: 100%; }
+  .fc-spotlight__cell--hero .pcard { height: 100%; }
+  .fc-spotlight__cell--hero .pcard__title { font-size: 18px; -webkit-line-clamp: 3; }
+  .fc-spotlight__cell--hero .price__now { font-size: 18px; }
+}
+@media (max-width: 749px) {
+  .fc-spotlight__cell--hero { grid-column: span 2; }
+}
+
+/* --- scroller: free horizontal scroll that bleeds past the gutter --------- */
+.fc-scroller {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--per-view, 4) - 1) * var(--gap)) / var(--per-view, 4));
+  gap: var(--gap);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-block: 4px;
+  -webkit-overflow-scrolling: touch;
+  /* run to the screen edge so the peeking card reads as intentional */
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+}
+.fc-scroller::-webkit-scrollbar { display: none; }
+@media (max-width: 989px) { .fc-scroller { --per-view: 2.2; } }
+@media (max-width: 649px) { .fc-scroller { --per-view: 1.3; } }
+
+/* --- carousel page dots (visuals live with .hero__dot in aura.css) -------- */
+.carousel__dots {
+  display: flex;
+  justify-content: center;
+  gap: 7px;
+  margin-top: 18px;
+}
+.carousel__dots:empty { display: none; }
+
+/* --- list: keep the card readable at full width --------------------------- */
+.product-grid--list .pcard__bottom { justify-content: flex-start; gap: 16px; }
+.product-grid--list .swatches { margin-top: 6px; }
+
+/* --------------------------------------------------------------------------
+   21. Drawer / PDP odds and ends
    -------------------------------------------------------------------------- */
 .pdp__actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .drawer-upsell { border-top: 1px solid var(--hairline); padding-top: 14px; margin-top: 6px; }

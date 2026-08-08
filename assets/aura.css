@@ -913,15 +913,19 @@ p { text-wrap: pretty; }
   display: flex;
   gap: 7px;
 }
-.hero__dot { border: 0; background: none; padding: 5px 0; }
-.hero__dot i {
+/* the featured-collection carousel reuses these — one source of truth */
+.hero__dot,
+.carousel__dot { border: 0; background: none; padding: 5px 0; }
+.hero__dot i,
+.carousel__dot i {
   display: block;
   width: 22px; height: 4px;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 22%, transparent);
   transition: width 0.3s var(--spring), background-color 0.3s var(--ease);
 }
-.hero__dot.is-active i { width: 40px; background: var(--ink); }
+.hero__dot.is-active i,
+.carousel__dot.is-active i { width: 40px; background: var(--ink); }
 .hero__slide--light ~ .hero__dots .hero__dot i { background: color-mix(in srgb, #fff 40%, transparent); }
 @media (max-width: 749px) {
   .hero__nav { display: none; }
@@ -1914,21 +1918,8 @@ p { text-wrap: pretty; }
 @media (max-width: 989px) { .carousel__track { --per-view: 2 !important; } }
 @media (max-width: 649px) { .carousel__track { --per-view: 1.15 !important; } }
 .carousel__nav { display: flex; gap: 8px; }
-.carousel__progress {
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ink) 8%, transparent);
-  margin-top: 18px;
-  overflow: hidden;
-}
-.carousel__progress i {
-  display: block;
-  height: 100%;
-  width: 20%;
-  border-radius: inherit;
-  background: var(--ink);
-  transition: width 0.25s var(--ease), margin-left 0.25s var(--ease);
-}
+/* the full-width progress bar was replaced by .carousel__dots — see the shared
+   dot styles alongside .hero__dot above */
 .arrow-btn[disabled] { opacity: 0.35; pointer-events: none; }
 
 /* ---------- custom select ---------- */

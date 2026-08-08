@@ -603,6 +603,89 @@
   });
 
   /* ======================================================================
+     5b2. Carousel page dots
+     Pages are measured off the scroll extent rather than the product count,
+     so the dot count follows the breakpoint's per-view without being told.
+     ====================================================================== */
+
+  $$('[data-carousel-dots]').forEach((dots) => {
+    const carousel = dots.closest('[data-carousel]');
+    const track = carousel?.querySelector('.carousel__track');
+    if (!track) return;
+
+    const pageCount = () => Math.max(1, Math.ceil(track.scrollWidth / track.clientWidth - 0.05));
+    const activePage = () =>
+      Math.min(pageCount() - 1, Math.round(track.scrollLeft / track.clientWidth));
+
+    let built = 0;
+    /* A click paints the target dot straight away, then pins it until the
+       smooth scroll actually arrives — otherwise the scroll handler would drag
+       the highlight back to the old page until the halfway point. */
+    let pinned = null;
+    let pinTimer = null;
+
+    const build = () => {
+      const n = pageCount();
+      if (n === built) return;
+      built = n;
+      dots.innerHTML = '';
+      if (n < 2) return; // a single page needs no dots
+      for (let i = 0; i < n; i += 1) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'carousel__dot';
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-label', `Go to page ${i + 1}`);
+        b.innerHTML = '<i></i>';
+        b.addEventListener('click', () => {
+          pinned = i;
+          paint();
+          clearTimeout(pinTimer);
+          pinTimer = setTimeout(() => { pinned = null; paint(); }, 900);
+          track.scrollTo({
+            left: i * track.clientWidth,
+            behavior: reduced() ? 'auto' : 'smooth',
+          });
+        });
+        dots.appendChild(b);
+      }
+      paint();
+    };
+
+    const paint = () => {
+      const active = pinned == null ? activePage() : pinned;
+      [...dots.children].forEach((d, i) => {
+        d.classList.toggle('is-active', i === active);
+        d.setAttribute('aria-selected', String(i === active));
+      });
+    };
+
+    /* rAF rather than a debounce, so the highlight tracks a drag or an arrow
+       press continuously instead of snapping once the scroll settles */
+    let ticking = false;
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          if (pinned != null && activePage() === pinned) {
+            pinned = null;
+            clearTimeout(pinTimer);
+          }
+          paint();
+        });
+      },
+      { passive: true }
+    );
+
+    window.addEventListener('resize', debounce(build, 150));
+    if (window.ResizeObserver) new ResizeObserver(debounce(build, 120)).observe(track);
+    build();
+  });
+
+  /* ======================================================================
      5c. Category pill rail — drag to scroll + chevrons + edge fades
      ====================================================================== */
 

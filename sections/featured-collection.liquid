@@ -1,4 +1,4 @@
-<!-- sections/featured-collection.liquid — Aura product grid with section head -->
+<!-- sections/featured-collection.liquid — Aura product showcase, multiple layouts -->
 {%- style -%}
   #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
 {%- endstyle -%}
@@ -7,35 +7,136 @@
   assign coll = collections[section.settings.collection]
   assign limit = section.settings.products_count
   assign cols = section.settings.columns
+  assign layout = section.settings.layout | default: 'grid'
+  assign has_products = false
+  if coll != blank and coll.products.size > 0
+    assign has_products = true
+  endif
+
+  comment
+    Arrows belong in the section head so they line up with the heading, but the
+    carousel JS looks for them inside the nearest .container — which is why the
+    nav sits outside the carousel element itself.
+  endcomment
+  assign is_carousel = false
+  if layout == 'carousel' or layout == 'spotlight-carousel'
+    assign is_carousel = true
+  endif
 -%}
 
 <div class="section">
   <div class="container">
-    {%- render 'section-head',
-      eyebrow: section.settings.eyebrow,
-      title: section.settings.title,
-      subtitle: section.settings.subtitle,
-      link_label: section.settings.link_label,
-      link_url: coll.url
-    -%}
+    <div class="sec-head reveal">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="chip">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        {%- if section.settings.title != blank -%}
+          <h2 class="sec-head__title">{{ section.settings.title | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.subtitle != blank -%}
+          <p class="sec-head__sub">{{ section.settings.subtitle | escape }}</p>
+        {%- endif -%}
+      </div>
 
-    <div class="product-grid" style="--cols: {{ cols }}">
-      {%- if coll != blank and coll.products.size > 0 -%}
-        {%- for product in coll.products limit: limit -%}
-          {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor -%}
-        {%- endfor -%}
-      {%- else -%}
-        {%- for i in (1..limit) -%}
-          <article class="pcard">
-            <div class="pcard__media">{{ 'product-' | append: forloop.rindex | placeholder_svg_tag: 'placeholder-svg' }}</div>
-            <div class="pcard__info">
-              <h3 class="pcard__title">Example product</h3>
-              <div class="pcard__bottom"><div class="price"><span class="price__now">Rs 1,999</span></div></div>
-            </div>
-          </article>
-        {%- endfor -%}
-      {%- endif -%}
+      <div class="sec-head__aside">
+        {%- if is_carousel and section.settings.show_arrows -%}
+          <div class="carousel__nav">
+            <button class="arrow-btn" type="button" data-carousel-prev aria-label="Previous products">
+              {%- render 'icon', name: 'chev-left', size: 15 -%}
+            </button>
+            <button class="arrow-btn" type="button" data-carousel-next aria-label="Next products">
+              {%- render 'icon', name: 'chev-right', size: 15 -%}
+            </button>
+          </div>
+        {%- endif -%}
+        {%- if section.settings.link_label != blank -%}
+          <a class="sec-head__link arrow-hover" href="{{ coll.url | default: routes.all_products_collection_url }}">
+            {{ section.settings.link_label | escape }}
+            <span class="arrow-btn arrow-btn--ink">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+          </a>
+        {%- endif -%}
+      </div>
     </div>
+
+    {%- case layout -%}
+      {%- comment -%} ---------- carousel: scroll-snap rail ---------- {%- endcomment -%}
+      {%- when 'carousel' -%}
+        <div
+          class="carousel"
+          data-carousel
+          {% if section.settings.autoplay > 0 %}data-autoplay="{{ section.settings.autoplay }}"{% endif %}
+        >
+          <div class="carousel__track" style="--per-view: {{ cols }}">
+            {%- if has_products -%}
+              {%- for product in coll.products limit: limit -%}
+                {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: '(min-width: 1150px) 25vw, 60vw' -%}
+              {%- endfor -%}
+            {%- else -%}
+              {%- render 'fc-placeholders', count: limit -%}
+            {%- endif -%}
+          </div>
+          {%- if section.settings.show_dots -%}
+            {%- comment -%} one dot per page — built by aura-plus.js, since how
+            many fit depends on the breakpoint {%- endcomment -%}
+            <div class="carousel__dots" data-carousel-dots role="tablist" aria-label="Product pages"></div>
+          {%- endif -%}
+        </div>
+
+      {%- comment -%} ---------- spotlight: first product large ---------- {%- endcomment -%}
+      {%- when 'spotlight' -%}
+        <div class="fc-spotlight" style="--cols: {{ cols }}">
+          {%- if has_products -%}
+            {%- for product in coll.products limit: limit -%}
+              <div class="fc-spotlight__cell{% if forloop.first %} fc-spotlight__cell--hero{% endif %}">
+                {%- if forloop.first -%}
+                  {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: '(min-width: 1150px) 50vw, 92vw' -%}
+                {%- else -%}
+                  {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor -%}
+                {%- endif -%}
+              </div>
+            {%- endfor -%}
+          {%- else -%}
+            {%- render 'fc-placeholders', count: limit, wrap: true -%}
+          {%- endif -%}
+        </div>
+
+      {%- comment -%} ---------- list: one per row ---------- {%- endcomment -%}
+      {%- when 'list' -%}
+        <div class="product-grid product-grid--list">
+          {%- if has_products -%}
+            {%- for product in coll.products limit: limit -%}
+              {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: '190px' -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- render 'fc-placeholders', count: limit -%}
+          {%- endif -%}
+        </div>
+
+      {%- comment -%} ---------- scroller: edge-to-edge peek, no arrows ---------- {%- endcomment -%}
+      {%- when 'scroller' -%}
+        <div class="fc-scroller" style="--per-view: {{ cols }}">
+          {%- if has_products -%}
+            {%- for product in coll.products limit: limit -%}
+              {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: '(min-width: 1150px) 25vw, 60vw' -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- render 'fc-placeholders', count: limit -%}
+          {%- endif -%}
+        </div>
+
+      {%- comment -%} ---------- grid (default) ---------- {%- endcomment -%}
+      {%- else -%}
+        <div class="product-grid" style="--cols: {{ cols }}">
+          {%- if has_products -%}
+            {%- for product in coll.products limit: limit -%}
+              {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor -%}
+            {%- endfor -%}
+          {%- else -%}
+            {%- render 'fc-placeholders', count: limit -%}
+          {%- endif -%}
+        </div>
+    {%- endcase -%}
   </div>
 </div>
 
@@ -44,13 +145,31 @@
   "name": "Featured collection",
   "settings": [
     { "type": "collection", "id": "collection", "label": "Collection" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "grid", "label": "Grid" },
+        { "value": "carousel", "label": "Carousel — arrows + snap" },
+        { "value": "scroller", "label": "Scroller — free scroll, no arrows" },
+        { "value": "spotlight", "label": "Spotlight — first product large" },
+        { "value": "list", "label": "List — one per row" }
+      ],
+      "default": "grid"
+    },
     { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Handpicked" },
     { "type": "text", "id": "title", "label": "Heading", "default": "Trending this week" },
     { "type": "textarea", "id": "subtitle", "label": "Subtitle" },
     { "type": "text", "id": "link_label", "label": "Link label", "default": "View all" },
-    { "type": "range", "id": "products_count", "min": 2, "max": 12, "step": 1, "label": "Products", "default": 8 },
-    { "type": "range", "id": "columns", "min": 2, "max": 5, "step": 1, "label": "Columns on desktop", "default": 4 },
+    { "type": "range", "id": "products_count", "min": 2, "max": 16, "step": 1, "label": "Products", "default": 8 },
+    { "type": "range", "id": "columns", "min": 2, "max": 5, "step": 1, "label": "Columns / per view on desktop", "default": 4 },
     { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false },
+    { "type": "header", "content": "Carousel", "info": "Applies to the carousel layout." },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show arrows", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show page dots", "default": true },
+    { "type": "range", "id": "autoplay", "min": 0, "max": 12, "step": 1, "unit": "sec", "label": "Autoplay every", "info": "0 turns autoplay off.", "default": 0 },
+    { "type": "header", "content": "Padding" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 36 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 36 }
   ],

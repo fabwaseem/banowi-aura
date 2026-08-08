@@ -1,0 +1,23 @@
+{%- comment -%}
+  Placeholder cards for the featured-collection section, shown when no
+  collection is picked yet so the theme editor has something to lay out.
+
+  Accepts:
+  - count: {Number} how many to draw
+  - wrap:  {Boolean} wrap each in a spotlight cell
+{%- endcomment -%}
+{%- for i in (1..count) -%}
+  {%- if wrap -%}<div class="fc-spotlight__cell{% if forloop.first %} fc-spotlight__cell--hero{% endif %}">{%- endif -%}
+  <article class="pcard">
+    <div class="pcard__media">
+      {{ 'product-' | append: forloop.rindex | placeholder_svg_tag: 'placeholder-svg' }}
+    </div>
+    <div class="pcard__info">
+      <h3 class="pcard__title">Example product</h3>
+      <div class="pcard__bottom">
+        <div class="price"><span class="price__now num">Rs 1,999</span></div>
+      </div>
+    </div>
+  </article>
+  {%- if wrap -%}</div>{%- endif -%}
+{%- endfor -%}

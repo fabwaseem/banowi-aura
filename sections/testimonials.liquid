@@ -43,8 +43,10 @@
           </blockquote>
         {%- endfor -%}
       </div>
-      {%- if section.settings.show_progress -%}
-        <div class="carousel__progress" aria-hidden="true"><i></i></div>
+      {%- if section.settings.show_dots -%}
+        {%- comment -%} one dot per page — built by aura-plus.js, since how many
+        fit depends on the breakpoint {%- endcomment -%}
+        <div class="carousel__dots" data-carousel-dots role="tablist" aria-label="Testimonial pages"></div>
       {%- endif -%}
     </div>
   </div>
@@ -60,7 +62,7 @@
     { "type": "header", "content": "Carousel" },
     { "type": "range", "id": "per_view", "min": 2, "max": 4, "step": 1, "label": "Cards per view (desktop)", "default": 3 },
     { "type": "checkbox", "id": "show_arrows", "label": "Show arrows", "default": true },
-    { "type": "checkbox", "id": "show_progress", "label": "Show progress bar", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show page dots", "default": true },
     { "type": "checkbox", "id": "autoplay", "label": "Autoplay", "default": false },
     { "type": "range", "id": "autoplay_interval", "min": 3, "max": 10, "step": 1, "unit": "s", "label": "Autoplay interval", "default": 5 },
     { "type": "header", "content": "Padding" },
