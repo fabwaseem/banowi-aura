@@ -603,6 +603,110 @@
   });
 
   /* ======================================================================
+     5c. Category pill rail — drag to scroll + chevrons + edge fades
+     ====================================================================== */
+
+  $$('[data-pill-rail]').forEach((rail) => {
+    const track = $('[data-pill-track]', rail);
+    if (!track) return;
+    const prev = $('[data-pill-prev]', rail);
+    const next = $('[data-pill-next]', rail);
+
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const overflowing = max > 2;
+      rail.classList.toggle('is-draggable', overflowing);
+      rail.classList.toggle('can-prev', overflowing && track.scrollLeft > 2);
+      rail.classList.toggle('can-next', overflowing && track.scrollLeft < max - 2);
+      /* keep the hidden chevrons out of the tab order */
+      [prev, next].forEach((b) => {
+        if (b) b.tabIndex = overflowing ? 0 : -1;
+      });
+    };
+
+    /* scroll by a bit less than a full width so a pill stays visible as an anchor */
+    const page = () => Math.max(track.clientWidth * 0.8, 200);
+    prev?.addEventListener('click', () => track.scrollBy({ left: -page(), behavior: 'smooth' }));
+    next?.addEventListener('click', () => track.scrollBy({ left: page(), behavior: 'smooth' }));
+
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', debounce(update, 150));
+    if (window.ResizeObserver) new ResizeObserver(debounce(update, 100)).observe(track);
+
+    /* Pointer drag, mouse only — touch already has native momentum scrolling
+       and hijacking it would feel worse than the default. */
+    let startX = 0;
+    let startScroll = 0;
+    let dragging = false;
+    let moved = 0;
+
+    let captured = false;
+
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      if (track.scrollWidth - track.clientWidth <= 2) return;
+      dragging = true;
+      captured = false;
+      moved = 0;
+      startX = e.clientX;
+      startScroll = track.scrollLeft;
+      /* Deliberately NOT capturing the pointer yet. Pointer capture retargets
+         the follow-up click to the capturing element, which would take the
+         <a> out of the event path and kill plain clicks on a pill. Capture is
+         claimed below, only once the press turns into a real drag. */
+    });
+
+    track.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) < 4) return; // let a plain click through
+      moved = Math.max(moved, Math.abs(dx));
+      if (!captured) {
+        captured = true;
+        try { track.setPointerCapture(e.pointerId); } catch {}
+      }
+      rail.classList.add('is-dragging');
+      /* explicit auto beats the smooth scroll-behavior the chevrons rely on,
+         without waiting for the .is-dragging style to recalculate */
+      track.scrollTo({ left: startScroll - dx, behavior: 'auto' });
+    });
+
+    /* Belt and braces on the click that follows a drag: the pointer-events:none
+       rule stops the hit-test, and this swallows anything that still gets
+       through (a synthesised click, or a browser that reorders the two). */
+    track.addEventListener(
+      'click',
+      (e) => {
+        if (moved > 4) {
+          e.preventDefault();
+          e.stopPropagation();
+          moved = 0;
+        }
+      },
+      true
+    );
+
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (captured) {
+        captured = false;
+        try { track.releasePointerCapture(e.pointerId); } catch {}
+      }
+      /* drop the class a tick later so the click that follows a drag is
+         swallowed by the pointer-events:none rule rather than navigating */
+      if (moved > 4) setTimeout(() => rail.classList.remove('is-dragging'), 0);
+      else rail.classList.remove('is-dragging');
+      update();
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    track.addEventListener('dragstart', (e) => { if (moved > 4) e.preventDefault(); });
+
+    update();
+  });
+
+  /* ======================================================================
      6. Announcement bar rotation
      ====================================================================== */
 

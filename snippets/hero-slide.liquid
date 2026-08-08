@@ -5,7 +5,9 @@
 
   Accepts:
   - s:        {Object} block.settings (or section.settings for the fallback)
-  - fallback_collection: {Object} used when no image is picked
+  - fallback_collection: {Object} used when no image and no default URL
+  - default_image_url: {String} CDN address used when no image is picked
+  - sizes:    {String} sizes hint for the banner artwork
   - index:    {Number} 1-based position
   - active:   {Boolean} whether this slide starts visible
   - attrs:    {String} block.shopify_attributes
@@ -17,15 +19,33 @@
     assign is_banner = true
   endif
 
+  comment
+    Image priority: what the merchant picked for this slide, then the theme's
+    default banner URL, then real catalogue photography, then a placeholder.
+    The URL branch renders a plain <img> because the image_url filter only
+    understands Shopify image drops, not an arbitrary CDN address.
+  endcomment
   assign art = s.image
+  assign art_url = ''
+  assign art_url_mobile = ''
   if art == blank
-    assign col = fallback_collection
-    if col == blank
-      assign col = collections.all
+    if default_image_url != blank
+      assign art_url = default_image_url | split: '?' | first
+      assign art_url_mobile = default_image_url_mobile | default: default_image_url | split: '?' | first
+    else
+      assign col = fallback_collection
+      if col == blank
+        assign col = collections.all
+      endif
+      assign art = col.products.first.featured_media
     endif
-    assign art = col.products.first.featured_media
   endif
   assign art_mobile = s.image_mobile | default: art
+  assign has_art = false
+  if art != blank or art_url != blank
+    assign has_art = true
+  endif
+  assign bg_sizes = sizes | default: '(min-width: 990px) 66vw, 100vw'
   assign scheme = s.text_scheme | default: 'dark'
   assign scrim = s.overlay | default: 25 | divided_by: 100.0
 -%}
@@ -40,20 +60,45 @@
   style="--hero-focal: {{ s.focal_x | default: 50 }}% {{ s.focal_y | default: 50 }}%; --hero-scrim: {{ scrim }};"
   {{ attrs }}
 >
-  {%- if is_banner and art != blank -%}
+  {%- if is_banner and has_art -%}
     <div class="hero__bg" aria-hidden="true">
-      <picture>
-        <source
-          media="(max-width: 749px)"
-          srcset="{{ art_mobile | image_url: width: 900 }} 900w, {{ art_mobile | image_url: width: 1200 }} 1200w"
-          sizes="100vw"
-        >
-        {{
-          art
-          | image_url: width: 2200
-          | image_tag: loading: 'eager', fetchpriority: 'high', widths: '900,1300,1700,2200', sizes: '(min-width: 990px) 66vw, 100vw', alt: ''
-        }}
-      </picture>
+      {%- if art != blank -%}
+        <picture>
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ art_mobile | image_url: width: 900 }} 900w, {{ art_mobile | image_url: width: 1200 }} 1200w"
+            sizes="100vw"
+          >
+          {{
+            art
+            | image_url: width: 2200
+            | image_tag: loading: 'eager', fetchpriority: 'high', widths: '900,1300,1700,2200', sizes: bg_sizes, alt: ''
+          }}
+        </picture>
+      {%- else -%}
+        {%- comment -%}
+          The mobile panel is portrait while the banner is wide, so object-fit
+          scales by height there. The mobile sizes value is deliberately much
+          larger than the viewport to compensate — otherwise the crop is soft.
+        {%- endcomment -%}
+        <picture>
+          <source
+            media="(max-width: 749px)"
+            srcset="{{ art_url_mobile }}?width=900 900w, {{ art_url_mobile }}?width=1300 1300w, {{ art_url_mobile }}?width=1700 1700w"
+            sizes="1300px"
+          >
+          <img
+            src="{{ art_url }}?width=2200"
+            srcset="{{ art_url }}?width=900 900w, {{ art_url }}?width=1300 1300w, {{ art_url }}?width=1700 1700w, {{ art_url }}?width=2200 2200w"
+            sizes="{{ bg_sizes }}"
+            width="2062"
+            height="763"
+            loading="eager"
+            fetchpriority="high"
+            alt=""
+          >
+        </picture>
+      {%- endif -%}
     </div>
   {%- endif -%}
 
@@ -130,6 +175,17 @@
           | image_url: width: 1400
           | image_tag: loading: 'eager', fetchpriority: 'high', widths: '500,750,1000,1400', sizes: '(min-width: 990px) 44vw, 92vw', alt: ''
         }}
+      {%- elsif art_url != blank -%}
+        <img
+          src="{{ art_url }}?width=1400"
+          srcset="{{ art_url }}?width=500 500w, {{ art_url }}?width=750 750w, {{ art_url }}?width=1000 1000w, {{ art_url }}?width=1400 1400w"
+          sizes="(min-width: 990px) 44vw, 92vw"
+          width="2062"
+          height="763"
+          loading="eager"
+          fetchpriority="high"
+          alt=""
+        >
       {%- else -%}
         {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
       {%- endif -%}

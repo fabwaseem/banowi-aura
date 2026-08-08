@@ -76,6 +76,7 @@
       "block_order": ["slide_1", "slide_2", "slide_3", "side_a", "side_b"],
       "settings": {
         "show_side_cards": false,
+        "default_image_url": "https://cdn.shopify.com/s/files/1/0751/6087/9182/files/banowi_slide1.png",
         "fallback_collection": "trending",
         "transition": "fade",
         "transition_ms": 550,
@@ -96,9 +97,10 @@
         "c4": { "type": "category", "settings": { "collection": "storage-organizers" } },
         "c5": { "type": "category", "settings": { "collection": "travel-bags" } },
         "c6": { "type": "category", "settings": { "collection": "desk-mounts" } },
-        "c7": { "type": "category", "settings": { "collection": "trending" } }
+        "c7": { "type": "category", "settings": { "collection": "trending" } },
+        "c8": { "type": "category", "settings": { "collection": "featured-items" } }
       },
-      "block_order": ["c1", "c2", "c3", "c4", "c5", "c6", "c7"],
+      "block_order": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8"],
       "settings": {}
     },
     "trending": {

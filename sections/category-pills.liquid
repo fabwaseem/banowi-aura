@@ -1,28 +1,43 @@
 <!-- sections/category-pills.liquid — Aura pill category nav -->
 {%- style -%}
   #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+  #shopify-section-{{ section.id }} .pill-rail { --rail-bg: {{ section.settings.fade_color | default: settings.color_canvas }}; }
 {%- endstyle -%}
 
 <div class="section">
   <div class="container">
-    <nav class="cat-pills" aria-label="Shop by category">
-      {%- for block in section.blocks -%}
-        {%- liquid
-          assign coll = collections[block.settings.collection]
-          assign label = block.settings.label | default: coll.title
-          assign url = block.settings.link | default: coll.url | default: routes.all_products_collection_url
-          assign img = block.settings.image | default: coll.featured_image
-        -%}
-        {%- if label != blank -%}
-          <a class="cat-pill" href="{{ url }}" {{ block.shopify_attributes }}>
-            {%- if section.settings.show_images and img != blank -%}
-              {{ img | image_url: width: 112 | image_tag: loading: 'lazy', widths: '56,112', sizes: '28px', alt: '' }}
-            {%- endif -%}
-            {{ label | escape }}
-          </a>
-        {%- endif -%}
-      {%- endfor -%}
-    </nav>
+    {%- comment -%}
+      The rail only shows its chevrons and edge fades once the pills actually
+      overflow — aura-plus.js measures and toggles can-prev / can-next.
+    {%- endcomment -%}
+    <div class="pill-rail" data-pill-rail>
+      <button class="pill-rail__btn pill-rail__btn--prev" type="button" data-pill-prev aria-label="Scroll categories left" tabindex="-1">
+        {%- render 'icon', name: 'chev-left', size: 15 -%}
+      </button>
+
+      <nav class="cat-pills" data-pill-track aria-label="Shop by category">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            assign coll = collections[block.settings.collection]
+            assign label = block.settings.label | default: coll.title
+            assign url = block.settings.link | default: coll.url | default: routes.all_products_collection_url
+            assign img = block.settings.image | default: coll.featured_image
+          -%}
+          {%- if label != blank -%}
+            <a class="cat-pill" href="{{ url }}" {{ block.shopify_attributes }}>
+              {%- if section.settings.show_images and img != blank -%}
+                {{ img | image_url: width: 112 | image_tag: loading: 'lazy', widths: '56,112', sizes: '28px', alt: '' }}
+              {%- endif -%}
+              {{ label | escape }}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </nav>
+
+      <button class="pill-rail__btn pill-rail__btn--next" type="button" data-pill-next aria-label="Scroll categories right" tabindex="-1">
+        {%- render 'icon', name: 'chev-right', size: 15 -%}
+      </button>
+    </div>
   </div>
 </div>
 
@@ -31,6 +46,7 @@
   "name": "Category pills",
   "settings": [
     { "type": "checkbox", "id": "show_images", "label": "Show images", "default": false },
+    { "type": "color", "id": "fade_color", "label": "Edge fade colour", "info": "Should match the background behind the pills so the fade blends away.", "default": "#eef0e8" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 8 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 8 }
   ],

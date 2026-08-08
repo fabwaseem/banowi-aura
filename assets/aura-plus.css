@@ -932,7 +932,92 @@ body:has(.wa-float) .to-top {
 .wl-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 26px; }
 
 /* --------------------------------------------------------------------------
-   19. Drawer / PDP odds and ends
+   19. Category pill rail — drag to scroll, chevrons, edge fades
+   -------------------------------------------------------------------------- */
+.pill-rail {
+  position: relative;
+  --rail-fade: clamp(40px, 7vw, 84px);
+}
+
+/* The fades sit inside the container, so they need to reach past its gutter to
+   actually meet the page edge — hence the negative inset and matching width. */
+.pill-rail::before,
+.pill-rail::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 2;
+  width: calc(var(--rail-fade) + var(--gutter));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.28s var(--ease);
+}
+.pill-rail::before {
+  left: calc(var(--gutter) * -1);
+  background: linear-gradient(to right, var(--rail-bg, var(--canvas)) 42%, transparent);
+}
+.pill-rail::after {
+  right: calc(var(--gutter) * -1);
+  background: linear-gradient(to left, var(--rail-bg, var(--canvas)) 42%, transparent);
+}
+.pill-rail.can-prev::before,
+.pill-rail.can-next::after { opacity: 1; }
+
+.pill-rail__btn {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-50%) scale(0.86);
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--spring),
+    background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.pill-rail__btn--prev { left: 0; }
+.pill-rail__btn--next { right: 0; }
+.pill-rail.can-prev .pill-rail__btn--prev,
+.pill-rail.can-next .pill-rail__btn--next {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(-50%) scale(1);
+}
+@media (hover: hover) {
+  .pill-rail__btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+}
+.pill-rail__btn:active { transform: translateY(-50%) scale(0.9); }
+/* touch already has momentum scrolling — the chevrons would only be clutter */
+@media (hover: none) {
+  .pill-rail__btn { display: none; }
+}
+
+/* drag to scroll */
+.pill-rail .cat-pills { scroll-behavior: smooth; }
+.pill-rail.is-draggable .cat-pills { cursor: grab; }
+.pill-rail.is-dragging .cat-pills {
+  cursor: grabbing;
+  scroll-behavior: auto;
+  user-select: none;
+}
+/* kills the click that would otherwise fire on the pill you dragged from */
+.pill-rail.is-dragging .cat-pill { pointer-events: none; }
+.pill-rail.is-dragging .cat-pill:hover { transform: none; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pill-rail .cat-pills { scroll-behavior: auto; }
+}
+
+/* --------------------------------------------------------------------------
+   20. Drawer / PDP odds and ends
    -------------------------------------------------------------------------- */
 .pdp__actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .drawer-upsell { border-top: 1px solid var(--hairline); padding-top: 14px; margin-top: 6px; }

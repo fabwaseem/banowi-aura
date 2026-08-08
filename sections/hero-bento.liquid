@@ -16,6 +16,17 @@
   if slides.size > 1
     assign is_slider = true
   endif
+
+  comment
+    The panel is two thirds of the row with the side cards on, and nearly the
+    full row with them off — the sizes hint has to follow, or the browser picks
+    a variant sized for the narrower box and the banner renders soft.
+  endcomment
+  if show_side
+    assign hero_sizes = '(min-width: 990px) 66vw, 100vw'
+  else
+    assign hero_sizes = '(min-width: 990px) 92vw, 100vw'
+  endif
 -%}
 
 <div class="section">
@@ -45,6 +56,9 @@
               {%- render 'hero-slide',
                 s: block.settings,
                 fallback_collection: section.settings.fallback_collection,
+                default_image_url: section.settings.default_image_url,
+                default_image_url_mobile: section.settings.default_image_url_mobile,
+                sizes: hero_sizes,
                 index: forloop.index,
                 active: forloop.first,
                 attrs: block.shopify_attributes
@@ -55,6 +69,9 @@
             {%- render 'hero-slide',
               s: section.settings,
               fallback_collection: section.settings.fallback_collection,
+              default_image_url: section.settings.default_image_url,
+              default_image_url_mobile: section.settings.default_image_url_mobile,
+              sizes: hero_sizes,
               index: 1,
               active: true
             -%}
@@ -137,7 +154,9 @@
   "settings": [
     { "type": "header", "content": "Layout" },
     { "type": "checkbox", "id": "show_side_cards", "label": "Show the two cards on the right", "info": "Turn off and the main panel runs the full width.", "default": true },
-    { "type": "collection", "id": "fallback_collection", "label": "Fallback collection", "info": "Used for a slide with no image picked. Defaults to all products." },
+    { "type": "text", "id": "default_image_url", "label": "Default banner image URL", "info": "Used by any slide with no image picked. Paste a Shopify CDN file URL. Clear it to fall back to catalogue photography instead.", "default": "https://cdn.shopify.com/s/files/1/0751/6087/9182/files/banowi_slide1.png" },
+    { "type": "text", "id": "default_image_url_mobile", "label": "Default banner image URL — mobile", "info": "Optional. A portrait or square crop for phones. The wide desktop banner gets cropped hard on a narrow screen." },
+    { "type": "collection", "id": "fallback_collection", "label": "Fallback collection", "info": "Used only when the default banner URL above is empty — takes the first product's photo." },
     { "type": "header", "content": "Slider", "info": "Applies once there are two or more slides." },
     { "type": "text", "id": "slider_label", "label": "Accessible label", "default": "Featured" },
     {
