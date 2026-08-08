@@ -37,6 +37,558 @@
   };
 
   /* ======================================================================
+     0. Reveal engine
+     Sections used to opt in by hand-writing .reveal, so coverage was patchy.
+     This tags the candidates itself, staggers siblings, and reveals on scroll.
+     ====================================================================== */
+
+  const REVEAL_TARGETS = [
+    '.sec-head',
+    '.section > .container > .card',
+    '.product-grid > *',
+    '.fc-mosaic__cell',
+    '.fc-spotlight__cell',
+    '.fc-ranked .fc-rank',
+    '.carousel__track > *',
+    '.trust-item',
+    '.faq-item',
+    '.look-tile',
+    '.banner-card',
+    '.quote-card',
+    '.coll-card',
+    '.post-card',
+    '.comp-item',
+    '.duo > *',
+    '.footer__brand',
+    '.footer__col',
+  ].join(',');
+
+  /* Layers animate themselves, the hero slider runs its own copy animation, and
+     the header must never start hidden — keep the engine out of all of them. */
+  const REVEAL_SKIP =
+    '.drawer, .modal, .lightbox, .hero, .header-wrap, .cat-pills, .cp-bar, .proof, [data-reveal="none"]';
+
+  const revealRoot = document.documentElement;
+  let revealIO = null;
+
+  const initReveal = (scope = document) => {
+    /* The head arms .reveal-ready before first paint; this flag tells its
+       watchdog the engine actually booted, so it won't un-arm. */
+    revealRoot.dataset.revealBooted = '1';
+    revealRoot.classList.add('reveal-ready');
+
+    /* Sections also hand-write .reveal in their markup. Those must be picked up
+       too — the CSS hides anything with the class, so an unobserved one would
+       stay invisible forever. */
+    const fresh = [...new Set([...$$(REVEAL_TARGETS, scope), ...$$('.reveal', scope)])].filter(
+      (el) => !el.dataset.revealReady && !el.closest(REVEAL_SKIP)
+    );
+    if (!fresh.length) return;
+
+    /* stagger siblings so a grid cascades instead of landing as one slab */
+    const groups = new Map();
+    fresh.forEach((el) => {
+      el.dataset.revealReady = '1';
+      el.classList.add('reveal');
+      const list = groups.get(el.parentElement) || [];
+      list.push(el);
+      groups.set(el.parentElement, list);
+    });
+    groups.forEach((list) => {
+      list.forEach((el, i) => {
+        /* capped, or the tail of a long grid waits absurdly long */
+        if (!el.style.getPropertyValue('--r')) el.style.setProperty('--r', Math.min(i, 6));
+      });
+    });
+
+    if (reduced() || !('IntersectionObserver' in window)) {
+      fresh.forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+
+    if (!revealIO) {
+      revealIO = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((en) => {
+            if (!en.isIntersecting) return;
+            en.target.classList.add('is-in');
+            revealIO.unobserve(en.target);
+          }),
+        { rootMargin: '0px 0px -6% 0px', threshold: 0.01 }
+      );
+    }
+
+    /* Anything already on screen is handled here rather than by the observer.
+       The observer fires on the very next frame, so .reveal and .is-in would
+       land in one style flush — no committed "before" state, no transition,
+       the element just appears. That was the whole first-screen problem. */
+    const vh = window.innerHeight || revealRoot.clientHeight;
+    const onScreen = [];
+    const below = [];
+    fresh.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      (r.top < vh * 0.95 && r.bottom > 0 ? onScreen : below).push(el);
+    });
+
+    below.forEach((el) => revealIO.observe(el));
+
+    if (onScreen.length) {
+      /* one cascade down the first screen reads better than each group
+         starting its own count from zero at the same moment */
+      onScreen
+        .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+        .forEach((el, i) => el.style.setProperty('--r', Math.min(i, 9)));
+
+      /* commit the hidden state, then release on a later frame */
+      void revealRoot.offsetHeight;
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => onScreen.forEach((el) => el.classList.add('is-in')))
+      );
+    }
+  };
+
+  /* A thrown selector here would leave the page armed but untagged — i.e.
+     blank. Un-arm on failure rather than risk that. */
+  const safeInitReveal = (scope) => {
+    try {
+      initReveal(scope);
+    } catch (err) {
+      console.error('[aura] reveal init failed, showing everything', err);
+      revealRoot.classList.remove('reveal-ready');
+    }
+  };
+
+  safeInitReveal();
+  /* theme editor swaps section markup in place */
+  document.addEventListener('shopify:section:load', (e) => safeInitReveal(e.target));
+
+  /* Anything still hidden after load had no chance to intersect (lazy images
+     resizing the page, a section that mounted late) — never leave it stranded. */
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      $$('.reveal:not(.is-in)').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in');
+      });
+    }, 400);
+  });
+
+  /* ======================================================================
+     0b. Accordion smoothing
+     <details> snaps open. Animating the element's own height covers every
+     accordion in the theme regardless of how many children follow <summary>.
+     ====================================================================== */
+
+  /* .filter-pop is a dropdown popover, not an accordion — it animates its panel */
+  const ACCORDION_SKIP = '.filter-pop';
+
+  const initAccordions = (scope = document) => {
+    if (reduced()) return; // native instant toggle is the correct behaviour here
+    $$('details', scope).forEach((d) => {
+      if (d.dataset.accReady || d.closest(ACCORDION_SKIP)) return;
+      const summary = d.querySelector(':scope > summary');
+      if (!summary) return;
+      d.dataset.accReady = '1';
+
+      const body = summary.nextElementSibling;
+      let anim = null;
+      let bodyAnim = null;
+
+      const play = (from, to, opening, after) => {
+        anim?.cancel();
+        bodyAnim?.cancel();
+        d.style.overflow = 'hidden';
+        const easing = 'cubic-bezier(0.33, 1, 0.68, 1)';
+        anim = d.animate([{ height: `${from}px` }, { height: `${to}px` }], { duration: 320, easing });
+        /* fading the body alongside the height stops the text sliding in
+           fully opaque behind a still-moving edge */
+        if (body) {
+          bodyAnim = body.animate(
+            opening ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 1 }, { opacity: 0 }],
+            { duration: opening ? 260 : 200, easing, delay: opening ? 60 : 0, fill: 'both' }
+          );
+        }
+        anim.onfinish = () => {
+          d.style.overflow = '';
+          d.style.height = '';
+          bodyAnim?.cancel();
+          bodyAnim = null;
+          anim = null;
+          after?.();
+        };
+      };
+
+      summary.addEventListener('click', (e) => {
+        e.preventDefault();
+        /* read before cancelling, so a mid-flight toggle starts where it is */
+        const start = d.getBoundingClientRect().height;
+        if (d.open) {
+          play(start, summary.offsetHeight, false, () => { d.open = false; });
+        } else {
+          /* render the content first so its full height can be measured */
+          d.open = true;
+          play(start, d.offsetHeight, true);
+        }
+      });
+    });
+  };
+
+  initAccordions();
+  document.addEventListener('shopify:section:load', (e) => initAccordions(e.target));
+
+  /* ======================================================================
+     0c. Sort bar — field select + direction toggle
+     Shopify exposes sorting as field+direction pairs, which makes a nine-item
+     dropdown. These two controls compose the same sort_by value between them.
+     ====================================================================== */
+
+  const sortField = $('[data-sort-field]');
+  const sortDir = $('[data-sort-dir]');
+  if (sortField) {
+    /* fields Shopify offers in both directions, with labels that actually
+       describe the direction for that field */
+    const DIRECTIONAL = {
+      title: ['A to Z', 'Z to A'],
+      price: ['Price: low to high', 'Price: high to low'],
+      created: ['Oldest first', 'Newest first'],
+    };
+
+    const dirNow = () => sortDir?.dataset.dir || 'ascending';
+
+    const paintDir = () => {
+      if (!sortDir) return;
+      const labels = DIRECTIONAL[sortField.value];
+      const directional = Boolean(labels);
+      /* Featured / Best selling / Most relevant have no direction to flip */
+      sortDir.hidden = !directional;
+      if (!directional) return;
+      const asc = dirNow() === 'ascending';
+      sortDir.classList.toggle('is-desc', !asc);
+      const label = asc ? labels[0] : labels[1];
+      sortDir.setAttribute('aria-label', `Sorted ${label}. Reverse the order.`);
+      sortDir.setAttribute('title', label);
+    };
+
+    const apply = () => {
+      const value = DIRECTIONAL[sortField.value]
+        ? `${sortField.value}-${dirNow()}`
+        : sortField.value;
+      const url = new URL(window.location.href);
+      url.searchParams.set('sort_by', value);
+      url.searchParams.delete('page');
+      window.location.href = url.toString();
+    };
+
+    sortField.addEventListener('change', () => {
+      paintDir();
+      apply();
+    });
+
+    sortDir?.addEventListener('click', () => {
+      sortDir.dataset.dir = dirNow() === 'ascending' ? 'descending' : 'ascending';
+      paintDir();
+      apply();
+    });
+
+    paintDir();
+  }
+
+  /* ======================================================================
+     0d. Dual-handle price slider
+     Drives the existing From/To number inputs rather than replacing them, so
+     the facet form still submits exactly the fields Shopify expects.
+     ====================================================================== */
+
+  $$('[data-price-range]').forEach((range) => {
+    const ceiling = parseFloat(range.dataset.ceiling || '0');
+    if (!(ceiling > 0)) return;
+
+    const minH = $('[data-price-handle="min"]', range);
+    const maxH = $('[data-price-handle="max"]', range);
+    const fill = $('[data-price-fill]', range);
+    const readMin = $('[data-price-readout="min"]', range);
+    const readMax = $('[data-price-readout="max"]', range);
+    const body = range.closest('.facet-group__body') || document;
+    const minField = $('[data-price-field="min"]', body);
+    const maxField = $('[data-price-field="max"]', body);
+    if (!minH || !maxH) return;
+
+    /* the shared formatter already knows the shop's money format; the slider
+       works in currency units, so scale back to the cents it expects */
+    const fmt = (n) => money(Math.round(n) * 100);
+
+    const paint = () => {
+      const lo = parseFloat(minH.value);
+      const hi = parseFloat(maxH.value);
+      if (fill) {
+        fill.style.left = `${(lo / ceiling) * 100}%`;
+        fill.style.width = `${((hi - lo) / ceiling) * 100}%`;
+      }
+      if (readMin) readMin.textContent = fmt(lo);
+      /* a maxed-out handle means "and above", not a hard cap */
+      if (readMax) readMax.textContent = `${fmt(hi)}${hi >= ceiling ? '+' : ''}`;
+    };
+
+    /* handles must not cross over each other */
+    const clamp = (moved) => {
+      let lo = parseFloat(minH.value);
+      let hi = parseFloat(maxH.value);
+      if (lo > hi) {
+        if (moved === 'min') minH.value = hi;
+        else maxH.value = lo;
+      }
+    };
+
+    /* Mirror into the number fields while dragging but stay silent — the
+       facet form auto-submits on change, and firing per pixel would queue a
+       reload for every step of the drag. */
+    const mirror = () => {
+      const lo = parseFloat(minH.value);
+      const hi = parseFloat(maxH.value);
+      if (minField) minField.value = lo > 0 ? lo : '';
+      if (maxField) maxField.value = hi < ceiling ? hi : '';
+    };
+
+    const commit = () => {
+      mirror();
+      /* one submit per gesture, on release */
+      (minField || maxField)?.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    [minH, maxH].forEach((handle) => {
+      const which = handle.dataset.priceHandle;
+      handle.addEventListener('input', () => {
+        clamp(which);
+        paint();
+        mirror();
+      });
+      handle.addEventListener('change', commit);
+    });
+
+    /* typing in the fields drives the handles back */
+    [minField, maxField].forEach((field) => {
+      field?.addEventListener('input', () => {
+        const lo = parseFloat(minField?.value || '0') || 0;
+        const hi = parseFloat(maxField?.value || String(ceiling)) || ceiling;
+        minH.value = Math.min(Math.max(lo, 0), ceiling);
+        maxH.value = Math.min(Math.max(hi, 0), ceiling);
+        clamp('min');
+        paint();
+      });
+    });
+
+    paint();
+  });
+
+  /* ======================================================================
+     0e. Full-screen search overlay
+     ====================================================================== */
+
+  const searchOverlay = $('#search-overlay');
+  if (searchOverlay) {
+    const input = $('[data-search-input]', searchOverlay);
+    const results = $('[data-search-results]', searchOverlay);
+    const clearBtn = $('[data-search-clear]', searchOverlay);
+    const form = $('[data-search-form]', searchOverlay);
+    const linksTpl = $('[data-search-links]', searchOverlay);
+    const root = window.Aura?.rootUrl || '/';
+    const RECENT_KEY = 'aura:recent-search';
+
+    const esc = (s) =>
+      String(s ?? '').replace(/[&<>"']/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])
+      );
+
+    /* Suggested queries come back as `text` plus a `styled_text` that wraps the
+       matched part in <mark>. Keep the highlight, but escape first and only
+       re-admit the two tags Shopify uses, so nothing else can ride in. */
+    const styledTerm = (s) => {
+      const plain = esc(s.text ?? '');
+      if (!s.styled_text) return plain;
+      return esc(s.styled_text)
+        .replace(/&lt;(\/?)(mark|span)&gt;/g, '<$1$2>');
+    };
+
+    const recentRead = () => store.get(RECENT_KEY, []).filter(Boolean);
+    const recentAdd = (term) => {
+      const t = term.trim();
+      if (t.length < 2) return;
+      const list = [t, ...recentRead().filter((x) => x.toLowerCase() !== t.toLowerCase())];
+      store.set(RECENT_KEY, list.slice(0, 6));
+    };
+
+    /* ---- open / close ---- */
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('[data-search-open]');
+      if (!trigger) return;
+      /* let modified clicks (new tab) fall through to the real href */
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button > 0) return;
+      e.preventDefault();
+      window.Aura?.openLayer('search-overlay');
+    });
+
+    /* ---- states ---- */
+    const idleHtml = () => {
+      const recent = recentRead();
+      let html = '';
+      if (recent.length) {
+        html += `<div class="search-panel__row">
+            <p class="search-panel__label">Recent</p>
+            <button type="button" class="search-panel__recent-clear" data-recent-clear>Clear</button>
+          </div>`;
+        html += recent
+          .map(
+            (t) => `<a class="search-term" data-search-hit href="${root}search?q=${encodeURIComponent(t)}">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span>${esc(t)}</span>
+            </a>`
+          )
+          .join('');
+      }
+      html += linksTpl?.innerHTML || '';
+      return html;
+    };
+
+    const showIdle = () => { results.innerHTML = idleHtml(); };
+    const showState = (msg, spinner) =>
+      (results.innerHTML = `<div class="search-panel__state">${spinner ? '<div class="spinner"></div>' : ''}${esc(msg)}</div>`);
+
+    const showResults = (products, queries, q) => {
+      if (!products.length && !queries.length) {
+        results.innerHTML = `<div class="search-panel__state">Nothing found for “${esc(q)}”.<br>Try a different word.</div>`;
+        return;
+      }
+      let html = '';
+      if (queries.length) {
+        html += '<p class="search-panel__label">Suggestions</p>';
+        html += queries
+          .slice(0, 4)
+          .map(
+            (s) => `<a class="search-term" data-search-hit href="${s.url}">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+              <span>${styledTerm(s)}</span>
+            </a>`
+          )
+          .join('');
+      }
+      if (products.length) {
+        html += '<p class="search-panel__label">Products</p>';
+        html += products
+          .map((p) => {
+            const img = p.featured_image?.url
+              ? `${p.featured_image.url}${p.featured_image.url.includes('?') ? '&' : '?'}width=120`
+              : '';
+            const now = p.price != null ? money(Math.round(parseFloat(p.price) * 100)) : '';
+            const was =
+              p.compare_at_price && parseFloat(p.compare_at_price) > parseFloat(p.price)
+                ? `<s>${money(Math.round(parseFloat(p.compare_at_price) * 100))}</s>`
+                : '';
+            return `<a class="search-hit" data-search-hit href="${p.url}">
+                ${img ? `<img src="${img}" alt="" loading="lazy" width="52" height="52">` : '<img alt="" width="52" height="52">'}
+                <span class="search-hit__body">
+                  <span class="search-hit__title">${esc(p.title)}</span>
+                  <span class="search-hit__meta num">${now}${was}</span>
+                </span>
+              </a>`;
+          })
+          .join('');
+      }
+      html += `<a class="search-panel__all" data-search-hit href="${root}search?q=${encodeURIComponent(q)}">See all results for “${esc(q)}”</a>`;
+      results.innerHTML = html;
+    };
+
+    /* ---- fetch ---- */
+    let controller = null;
+    let seq = 0;
+
+    const run = debounce(async () => {
+      const q = input.value.trim();
+      if (clearBtn) clearBtn.hidden = !q;
+      if (q.length < 2) {
+        controller?.abort();
+        showIdle();
+        return;
+      }
+      /* drop the in-flight request — a stale response must never overwrite a
+         newer one, which is the classic type-ahead race */
+      controller?.abort();
+      controller = new AbortController();
+      const mine = ++seq;
+      showState('Searching…', true);
+      try {
+        const url =
+          `${root}search/suggest.json?q=${encodeURIComponent(q)}` +
+          '&resources[type]=product,query&resources[limit]=6' +
+          '&resources[options][unavailable_products]=last';
+        const res = await fetch(url, { signal: controller.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        if (mine !== seq) return; // superseded while parsing
+        const r = data?.resources?.results || {};
+        showResults(r.products || [], r.queries || [], q);
+      } catch (err) {
+        if (err.name === 'AbortError') return; // superseded, not a failure
+        console.error('[aura] search failed', err);
+        showState('Search is unavailable right now. Press Enter to search the full store.');
+      }
+    }, 220);
+
+    input?.addEventListener('input', run);
+
+    clearBtn?.addEventListener('click', () => {
+      input.value = '';
+      clearBtn.hidden = true;
+      showIdle();
+      input.focus();
+    });
+
+    results.addEventListener('click', (e) => {
+      if (e.target.closest('[data-recent-clear]')) {
+        store.set(RECENT_KEY, []);
+        showIdle();
+        return;
+      }
+      const hit = e.target.closest('[data-search-hit]');
+      if (hit) recentAdd(input.value);
+    });
+
+    form?.addEventListener('submit', () => recentAdd(input.value));
+
+    /* ---- keyboard ---- */
+    let activeIndex = -1;
+    const hits = () => $$('[data-search-hit]', results);
+    const highlight = (list, i) => {
+      list.forEach((el, n) => el.classList.toggle('is-active', n === i));
+      if (i >= 0) list[i].scrollIntoView({ block: 'nearest' });
+    };
+
+    searchOverlay.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Enter') return;
+      const list = hits();
+      if (!list.length) return;
+      if (e.key === 'Enter') {
+        /* Enter with nothing highlighted submits the form as normal */
+        if (activeIndex < 0) return;
+        e.preventDefault();
+        recentAdd(input.value);
+        list[activeIndex].click();
+        return;
+      }
+      e.preventDefault();
+      activeIndex =
+        e.key === 'ArrowDown'
+          ? (activeIndex + 1) % list.length
+          : (activeIndex - 1 + list.length) % list.length;
+      highlight(list, activeIndex);
+    });
+
+    /* a fresh render invalidates the highlight */
+    new MutationObserver(() => { activeIndex = -1; }).observe(results, { childList: true });
+
+    showIdle();
+  }
+
+  /* ======================================================================
      1. WhatsApp
      ====================================================================== */
 
@@ -1044,7 +1596,7 @@
         <button type="button" class="lightbox__nav lightbox__nav--next" aria-label="Next image">›</button>
         <div class="lightbox__count num">${index + 1} / ${imgs.length}</div>`;
       document.body.appendChild(box);
-      document.documentElement.style.overflow = 'hidden';
+      window.Aura?.lockScroll?.();
       requestAnimationFrame(() => box.classList.add('is-open'));
 
       const paint = () => {
@@ -1054,7 +1606,7 @@
       const go = (step) => { index = (index + step + imgs.length) % imgs.length; paint(); };
       const close = () => {
         box.classList.remove('is-open');
-        document.documentElement.style.overflow = '';
+        window.Aura?.unlockScroll?.();
         document.removeEventListener('keydown', onKey);
         setTimeout(() => box.remove(), 240);
       };
@@ -1161,6 +1713,8 @@
     paintWishlist();
     paintCompare();
     $$('[data-wa-order]').forEach(initWaOrder);
+    /* re-rendered markup (cart drawer, quick view) brings untagged accordions */
+    initAccordions();
   }, 200);
 
   new MutationObserver((records) => {

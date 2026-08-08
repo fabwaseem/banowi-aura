@@ -78,6 +78,26 @@
     ]
   },
   {
+    "name": "Search",
+    "settings": [
+      { "type": "text", "id": "search_placeholder", "label": "Overlay placeholder", "default": "What are you looking for?" },
+      {
+        "type": "select",
+        "id": "search_animation",
+        "label": "Overlay entrance",
+        "options": [
+          { "value": "drop", "label": "Drop in from above" },
+          { "value": "rise", "label": "Rise from below" },
+          { "value": "fade", "label": "Fade" },
+          { "value": "zoom", "label": "Zoom in" },
+          { "value": "curtain", "label": "Curtain — slides down full height" },
+          { "value": "blur", "label": "Blur focus" }
+        ],
+        "default": "drop"
+      }
+    ]
+  },
+  {
     "name": "Wishlist & compare",
     "settings": [
       { "type": "checkbox", "id": "wishlist_enable", "label": "Enable wishlist", "default": true, "info": "Saves to the shopper's browser — no account needed. Create a page with the handle 'wishlist' using the Wishlist template." },

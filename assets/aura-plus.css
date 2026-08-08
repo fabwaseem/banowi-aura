@@ -1125,7 +1125,419 @@ body:has(.wa-float) .to-top {
 .product-grid--list .swatches { margin-top: 6px; }
 
 /* --------------------------------------------------------------------------
-   21. Drawer / PDP odds and ends
+   21. Motion polish — gaps the component styles missed
+   -------------------------------------------------------------------------- */
+
+/* every summary in the theme behaves like a control, not selectable text */
+summary { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+summary::-webkit-details-marker { display: none; }
+summary:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; border-radius: 8px; }
+/* the body's fade is driven by the JS animator alongside the height, so there
+   is no CSS transition here to fight it */
+
+/* chevrons and plus marks — several had no transition at all */
+.faq-item > summary svg,
+.facet-group summary svg,
+.mobile-nav summary svg,
+.pdp__accordions summary svg { transition: transform 0.28s var(--spring); }
+
+/* pressable feedback on the controls that lacked it */
+.btn:active,
+.cta:active { transform: scale(0.985); }
+.qty button:active,
+.pill-rail__btn:active,
+.carousel__nav .arrow-btn:active { transform: scale(0.92); }
+.hero__dot:active i,
+.carousel__dot:active i { opacity: 0.65; }
+
+/* links in prose get a smooth underline rather than an instant one */
+.rte a { transition: color var(--dur) var(--ease), text-decoration-color var(--dur) var(--ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .cta:active, .qty button:active,
+  .pill-rail__btn:active, .carousel__nav .arrow-btn:active { transform: none; }
+}
+
+/* --------------------------------------------------------------------------
+   22. Collection toolbar — view switch + split sort
+   -------------------------------------------------------------------------- */
+
+/* the bar glyphs carry more ink than the old dot grids, so ease them back a
+   touch and let the active state do the shouting */
+.view-switch button svg { width: 17px; height: 17px; opacity: 0.72; transition: opacity 0.15s var(--ease); }
+.view-switch button.is-active svg,
+.view-switch button:hover svg { opacity: 1; }
+
+/* --------------------------------------------------------------------------
+   Full-screen search overlay
+   Rides on the .drawer primitive, so only the panel and its entrance differ.
+   -------------------------------------------------------------------------- */
+.drawer--search .drawer__scrim {
+  background: color-mix(in srgb, var(--ink) 46%, transparent);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.drawer--search .drawer__panel {
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  border-radius: 0;
+  background: var(--canvas);
+  align-items: center;
+  padding: clamp(56px, 12vh, 120px) var(--gutter) 0;
+}
+@media (min-width: 750px) {
+  /* a sheet rather than a full takeover once there is room for one */
+  .drawer--search .drawer__panel {
+    inset: 14px;
+    border-radius: var(--radius-card);
+    padding-top: clamp(48px, 9vh, 96px);
+  }
+}
+
+/* everything sits in one centred column */
+.search-panel__inner {
+  width: min(620px, 100%);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+
+.search-panel__close {
+  position: absolute;
+  top: clamp(12px, 2.4vw, 22px);
+  right: clamp(12px, 2.4vw, 22px);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  box-shadow: var(--shadow-xs);
+  z-index: 2;
+}
+@media (hover: hover) {
+  .search-panel__close:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+}
+
+/* the search field reads as one of the theme's pills */
+.search-panel__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  padding: 6px 8px 6px 20px;
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+}
+.search-panel__bar:focus-within { border-color: var(--ink); box-shadow: var(--shadow-md); }
+.search-panel__icon { display: grid; place-items: center; color: var(--ink-2); flex: none; }
+.search-panel__bar:focus-within .search-panel__icon { color: var(--ink); }
+.search-panel__input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  padding: 15px 0;
+  /* under 16px iOS zooms the page on focus */
+  font-size: 16px;
+  font-weight: 600;
+  text-align: center;
+}
+.search-panel__input:focus { outline: none; }
+.search-panel__input::-webkit-search-cancel-button { display: none; }
+.search-panel__clear {
+  display: grid;
+  place-items: center;
+  width: 34px; height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tile);
+  color: var(--ink-2);
+  flex: none;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.search-panel__clear:hover { background: var(--ink); color: #fff; }
+/* keeps the field optically centred when the clear button is absent */
+.search-panel__clear[hidden] { display: grid; visibility: hidden; }
+
+.search-panel__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px 0 calc(28px + env(safe-area-inset-bottom));
+  text-align: center;
+}
+.search-panel__label {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  padding: 10px 4px;
+}
+.search-panel__row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.search-panel__chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 2px 0 12px; }
+.search-chip {
+  padding: 9px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--hairline);
+  background: var(--surface);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease), transform var(--dur) var(--spring);
+}
+@media (hover: hover) {
+  .search-chip:hover { border-color: var(--ink); transform: translateY(-2px); }
+}
+
+/* product hits keep the card language: white surface, tile thumb, soft radius */
+.search-hit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px;
+  margin-bottom: 8px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid transparent;
+  border-radius: calc(var(--radius-inner) + 4px);
+  transition: border-color 0.16s var(--ease), transform 0.16s var(--spring), box-shadow 0.16s var(--ease);
+}
+.search-hit img {
+  width: 56px; height: 56px;
+  flex: none;
+  border-radius: var(--radius-inner);
+  object-fit: cover;
+  background: var(--tile);
+}
+.search-hit__body { min-width: 0; flex: 1; }
+.search-hit__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.search-hit__meta { display: block; font-size: 13.5px; font-weight: 700; margin-top: 3px; }
+.search-hit__meta s { color: var(--ink-2); font-weight: 500; font-size: 12px; margin-left: 6px; }
+@media (hover: hover) {
+  .search-hit:hover { border-color: var(--hairline); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+}
+
+.search-term {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 6px;
+  text-align: left;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+}
+.search-term svg { color: var(--ink-2); flex: none; }
+.search-term mark { background: color-mix(in srgb, var(--lime) 70%, transparent); color: inherit; border-radius: 3px; }
+@media (hover: hover) { .search-term:hover { border-color: var(--hairline); } }
+
+/* one highlight for hover and keyboard so they never disagree */
+.search-hit.is-active,
+.search-term.is-active { border-color: var(--ink); background: var(--surface); }
+
+.search-panel__all {
+  display: block;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  transition: transform 0.16s var(--spring);
+}
+.search-panel__all:hover { transform: translateY(-2px); }
+.search-panel__all.is-active { outline: 2px solid var(--pop); outline-offset: 2px; }
+.search-panel__state { padding: 44px 12px; color: var(--ink-2); font-size: 14px; }
+.search-panel__state .spinner { margin: 0 auto 14px; }
+.search-panel__recent-clear {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.search-panel__recent-clear:hover { color: var(--ink); }
+
+/* --- entrance styles, picked in Theme settings ---------------------------
+   Order matters here: each style below sets the panel's *resting* (closed)
+   offset, and they all carry the same specificity. The open state therefore
+   has to come last AND outrank them, or the resting transform keeps winning
+   while the panel is open — which parks it off-position. */
+.drawer--search .drawer__panel { opacity: 0; transition: transform 0.36s var(--ease), opacity 0.28s var(--ease); }
+
+.drawer--search[data-search-anim="fade"] .drawer__panel { transform: none; }
+.drawer--search[data-search-anim="drop"] .drawer__panel { transform: translateY(-24px); }
+.drawer--search[data-search-anim="rise"] .drawer__panel { transform: translateY(28px); }
+.drawer--search[data-search-anim="zoom"] .drawer__panel { transform: scale(0.94); }
+.drawer--search[data-search-anim="curtain"] .drawer__panel { transform: translateY(-100%); }
+.drawer--search[data-search-anim="blur"] .drawer__panel {
+  transform: scale(1.03);
+  filter: blur(14px);
+  transition: transform 0.4s var(--ease), opacity 0.3s var(--ease), filter 0.4s var(--ease);
+}
+
+/* open — the attribute in the selector is what lifts it above the block above */
+.drawer--search[data-search-anim].is-open .drawer__panel,
+.drawer--search.is-open .drawer__panel {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
+/* the contents follow the panel in, so it does not arrive as one flat slab */
+.drawer--search.is-open .search-panel__bar { animation: searchIn 0.44s var(--ease) 0.06s both; }
+.drawer--search.is-open .search-panel__body { animation: searchIn 0.44s var(--ease) 0.14s both; }
+@keyframes searchIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer--search .drawer__panel,
+  .drawer--search[data-search-anim] .drawer__panel {
+    transition: opacity 0.15s linear;
+    transform: none;
+    filter: none;
+  }
+  .drawer--search.is-open .search-panel__bar,
+  .drawer--search.is-open .search-panel__body { animation: none; }
+}
+
+/* --- dual-handle price slider -------------------------------------------
+   Two range inputs stacked on one rail. The inputs themselves ignore pointer
+   events so the lower one can't swallow clicks meant for the upper; only the
+   thumbs opt back in. ------------------------------------------------------ */
+.price-range { padding: 4px 10px 2px; }
+/* the two figures sit over the ends of the rail they describe */
+.price-range__readout {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 10px;
+}
+.price-range__readout output:last-child { text-align: right; }
+.price-range__rail {
+  position: relative;
+  height: 22px;
+  display: flex;
+  align-items: center;
+}
+.price-range__rail::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.price-range__fill {
+  position: absolute;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+}
+.price-range__handle {
+  position: absolute;
+  inset-inline: 0;
+  width: 100%;
+  margin: 0;
+  height: 22px;
+  background: none;
+  pointer-events: none;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.price-range__handle:focus { outline: none; }
+.price-range__handle::-webkit-slider-runnable-track { height: 22px; background: none; border: none; }
+.price-range__handle::-moz-range-track { height: 22px; background: none; border: none; }
+.price-range__handle::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  cursor: grab;
+  transition: transform 0.15s var(--spring);
+}
+.price-range__handle::-moz-range-thumb {
+  pointer-events: auto;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--ink);
+  box-shadow: var(--shadow-sm);
+  cursor: grab;
+  transition: transform 0.15s var(--spring);
+}
+.price-range__handle:active::-webkit-slider-thumb { transform: scale(1.15); cursor: grabbing; }
+.price-range__handle:active::-moz-range-thumb { transform: scale(1.15); cursor: grabbing; }
+.price-range__handle:focus-visible::-webkit-slider-thumb { border-color: var(--pop); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pop) 24%, transparent); }
+.price-range__handle:focus-visible::-moz-range-thumb { border-color: var(--pop); box-shadow: 0 0 0 4px color-mix(in srgb, var(--pop) 24%, transparent); }
+.price-inputs { padding-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .price-range__handle::-webkit-slider-thumb { transition: none; }
+  .price-range__handle::-moz-range-thumb { transition: none; }
+}
+
+.sortbar { display: flex; align-items: center; gap: 8px; }
+/* .cselect is a bare positioning wrapper — the visible pill is the button
+   inside it. Sizing the wrapper leaves dead space to the right of the pill, so
+   the width lives on the button and the gap stays exactly the flex gap. */
+.sortbar .cselect { min-width: 0; }
+.sortbar .cselect__btn {
+  /* holds its width across "Featured" and "Alphabetically" so the toggle
+     beside it doesn't jump when the field changes */
+  min-width: 156px;
+  justify-content: space-between;
+}
+
+.sortbar__dir { flex: none; }
+/* .icon-btn is display:inline-flex, which would defeat the hidden attribute */
+.sortbar__dir[hidden] { display: none; }
+/* both arrows ship in the markup; the class picks which one shows */
+.sortbar__dir svg { transition: transform 0.25s var(--spring); }
+.sortbar__dir svg:last-child { display: none; }
+.sortbar__dir.is-desc svg:first-child { display: none; }
+.sortbar__dir.is-desc svg:last-child { display: block; }
+@media (hover: hover) {
+  .sortbar__dir:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+}
+
+@media (max-width: 749px) {
+  /* narrow screens: let the pill fill the row instead of holding a fixed width */
+  .sortbar { flex: 1; }
+  .sortbar .cselect { flex: 1; }
+  .sortbar .cselect__btn { width: 100%; min-width: 0; }
+}
+
+/* --------------------------------------------------------------------------
+   23. Drawer / PDP odds and ends
    -------------------------------------------------------------------------- */
 .pdp__actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .drawer-upsell { border-top: 1px solid var(--hairline); padding-top: 14px; margin-top: 6px; }

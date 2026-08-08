@@ -51,6 +51,29 @@
     toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 3200);
   };
 
+  /* ---------------- scroll lock (shift-free, nestable) ----------------
+     Hiding overflow removes the scrollbar, which widens the viewport and
+     jolts the page sideways. scrollbar-gutter keeps the gutter reserved;
+     the --sbw fallback pads it manually where that isn't supported.
+     The counter stops one closing layer unlocking while another is open. */
+  const rootEl = document.documentElement;
+  let lockCount = 0;
+  const gutterStable = window.CSS?.supports?.('scrollbar-gutter', 'stable');
+  const lockScroll = () => {
+    lockCount += 1;
+    if (lockCount > 1) return;
+    if (!gutterStable) {
+      rootEl.style.setProperty('--sbw', `${window.innerWidth - rootEl.clientWidth}px`);
+    }
+    rootEl.classList.add('is-locked');
+  };
+  const unlockScroll = (force) => {
+    lockCount = force ? 0 : Math.max(0, lockCount - 1);
+    if (lockCount > 0) return;
+    rootEl.classList.remove('is-locked');
+    rootEl.style.removeProperty('--sbw');
+  };
+
   /* ---------------- drawers + modals (animated both ways) ---------------- */
   let lastFocus = null;
   const openLayer = (id) => {
@@ -59,7 +82,7 @@
     lastFocus = document.activeElement;
     d.classList.add('is-open');
     d.removeAttribute('aria-hidden');
-    document.documentElement.style.overflow = 'hidden';
+    lockScroll();
     const target = d.querySelector('[data-autofocus]') || d.querySelector('button, a, input');
     if (target) setTimeout(() => target.focus({ preventScroll: true }), 80);
   };
@@ -74,7 +97,8 @@
       any = true;
     });
     if (any) {
-      document.documentElement.style.overflow = '';
+      /* closeLayers shuts everything at once, so drop the count outright */
+      unlockScroll(true);
       if (lastFocus) lastFocus.focus({ preventScroll: true });
     }
   };
@@ -292,7 +316,7 @@
     apply();
   };
   $$('[data-product-form]').forEach(initProductForm);
-  window.Aura = Object.assign(window.Aura || {}, { initProductForm, addToCart, toast, openLayer, closeLayers, money });
+  window.Aura = Object.assign(window.Aura || {}, { initProductForm, addToCart, toast, openLayer, closeLayers, money, lockScroll, unlockScroll });
 
   /* ---------------- PDP gallery ---------------- */
   const gallery = $('[data-gallery]');
@@ -439,20 +463,13 @@
       }
     });
   }
-  const sortSelect = $('[data-sort-select]');
-  if (sortSelect) {
-    sortSelect.addEventListener('change', () => {
-      const url = new URL(window.location.href);
-      url.searchParams.set('sort_by', sortSelect.value);
-      url.searchParams.delete('page');
-      window.location.href = url.toString();
-    });
-  }
+  /* sorting is split across a field select + a direction toggle — see the
+     sortbar block in aura-plus.js */
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-filters-open]')) {
       e.preventDefault();
       $('.facet-wrap')?.classList.add('is-open');
-      document.documentElement.style.overflow = 'hidden';
+      lockScroll();
     }
     if (e.target.closest('[data-filters-close]')) {
       e.preventDefault();
@@ -462,7 +479,7 @@
         fw.classList.add('is-closing');
         setTimeout(() => fw.classList.remove('is-closing'), 480);
       }
-      document.documentElement.style.overflow = '';
+      unlockScroll();
     }
   });
 
@@ -678,16 +695,5 @@
     }
   });
 
-  /* ---------------- scroll reveal ---------------- */
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const io = new IntersectionObserver(
-      (entries) => entries.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
-      }),
-      { rootMargin: '0px 0px -8% 0px' }
-    );
-    $$('.reveal').forEach((el) => io.observe(el));
-  } else {
-    $$('.reveal').forEach((el) => el.classList.add('is-in'));
-  }
+  /* scroll reveal now lives in aura-plus.js, which owns the whole engine */
 })();

@@ -44,7 +44,17 @@
       </div>
 
       <div class="header__icons">
-        <a class="icon-btn icon-btn--line" href="{{ routes.search_url }}" aria-label="Search" style="display: var(--search-icon-display, none)">
+        {%- comment -%}
+          Stays an anchor so it still works without JS; aura-plus.js upgrades it
+          to open the overlay instead of navigating.
+        {%- endcomment -%}
+        <a
+          class="icon-btn icon-btn--line"
+          href="{{ routes.search_url }}"
+          aria-label="Search"
+          data-search-open
+          style="display: var(--search-icon-display, none)"
+        >
           {%- render 'icon', name: 'search', size: 16 -%}
         </a>
         {%- if settings.wishlist_enable and section.settings.show_wishlist -%}

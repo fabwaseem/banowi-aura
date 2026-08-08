@@ -54,6 +54,16 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* reserve the scrollbar gutter permanently, so hiding overflow for a drawer
+     cannot widen the viewport and jolt the page sideways */
+  scrollbar-gutter: stable;
+  /* anchor jumps shouldn't land under the sticky header */
+  scroll-padding-top: 96px;
+}
+html.is-locked { overflow: hidden; }
+@supports not (scrollbar-gutter: stable) {
+  /* --sbw is measured in aura.js for browsers without gutter support */
+  html.is-locked { padding-right: var(--sbw, 0px); }
 }
 body {
   font-family: var(--font-body);
@@ -1836,10 +1846,28 @@ p { text-wrap: pretty; }
 }
 .toast.is-visible { transform: translate(-50%, 0); }
 
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
-.reveal.is-in { opacity: 1; transform: none; }
+/* Reveal — content is visible by default and aura-plus.js adds .reveal-ready to
+   arm the hidden state, so a script failure can never leave the page blank.
+   --r is the sibling stagger index, set by the engine. */
+.reveal { opacity: 1; transform: none; }
+.reveal-ready .reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.62s var(--ease) calc(var(--r, 0) * 70ms),
+    transform 0.62s var(--ease) calc(var(--r, 0) * 70ms);
+}
+.reveal-ready .reveal.is-in { opacity: 1; transform: none; }
+
+/* per-element variants: <div class="card" data-reveal="scale"> */
+.reveal-ready .reveal[data-reveal="fade"] { transform: none; }
+.reveal-ready .reveal[data-reveal="scale"] { transform: scale(0.94); }
+.reveal-ready .reveal[data-reveal="left"] { transform: translateX(-26px); }
+.reveal-ready .reveal[data-reveal="right"] { transform: translateX(26px); }
+
 @media (prefers-reduced-motion: reduce) {
-  .reveal { opacity: 1; transform: none; transition: none; }
+  html { scroll-behavior: auto; }
+  .reveal, .reveal-ready .reveal { opacity: 1; transform: none; transition: none; }
   * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
@@ -2022,11 +2050,9 @@ p { text-wrap: pretty; }
 @media (max-width: 989px) { .chero__img { display: none; } }
 
 /* ---------- collection v2: layout + sidebar filters ---------- */
+/* Filters live in a slide-in panel at every width, so this is a single column
+   and the product grid gets the whole row. */
 .coll-layout { display: grid; gap: var(--gap); align-items: start; }
-@media (min-width: 990px) {
-  .coll-layout--sidebar { grid-template-columns: 272px minmax(0, 1fr); }
-  .coll-layout--sidebar .facet-wrap { position: sticky; top: 86px; }
-}
 .facet-card { padding: 18px; display: flex; flex-direction: column; }
 .facet-card__head {
   display: flex;
@@ -2064,41 +2090,37 @@ p { text-wrap: pretty; }
   padding: 0 5px;
   margin-left: 8px;
 }
-/* mobile: the facet card becomes a slide-in panel */
-@media (max-width: 989px) {
-  .facet-wrap {
-    position: fixed;
-    inset: 0;
-    z-index: var(--z-drawer);
-    visibility: hidden;
-    pointer-events: none;
-  }
-  .facet-wrap.is-open, .facet-wrap.is-closing { visibility: visible; }
-  .facet-wrap.is-open { pointer-events: auto; }
-  .facet-wrap::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: color-mix(in srgb, var(--ink) 40%, transparent);
-    opacity: 0;
-    transition: opacity 0.32s var(--ease);
-  }
-  .facet-wrap.is-open::before { opacity: 1; }
-  .facet-wrap .facet-card {
-    position: absolute;
-    top: 8px; bottom: 8px; left: 8px;
-    width: min(360px, calc(100% - 16px));
-    overflow-y: auto;
-    transform: translateX(calc(-100% - 16px));
-    transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .facet-wrap.is-open .facet-card { transform: none; transition: transform 0.42s var(--spring); }
+/* the facet card is a slide-in panel at every width */
+.facet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-drawer);
+  visibility: hidden;
+  pointer-events: none;
 }
-.facet-card__close { display: none; }
-@media (max-width: 989px) { .facet-card__close { display: inline-flex; } }
+.facet-wrap.is-open, .facet-wrap.is-closing { visibility: visible; }
+.facet-wrap.is-open { pointer-events: auto; }
+.facet-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  opacity: 0;
+  transition: opacity 0.32s var(--ease);
+}
+.facet-wrap.is-open::before { opacity: 1; }
+.facet-wrap .facet-card {
+  position: absolute;
+  top: 8px; bottom: 8px; left: 8px;
+  width: min(380px, calc(100% - 16px));
+  overflow-y: auto;
+  transform: translateX(calc(-100% - 16px));
+  transition: transform 0.34s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.facet-wrap.is-open .facet-card { transform: none; transition: transform 0.42s var(--spring); }
+.facet-card__close { display: inline-flex; }
+/* the toggle is the only way into the filters now, at every width */
 .filters-btn { display: inline-flex; }
-/* desktop shows the persistent sidebar, so the toggle is mobile-only */
-@media (min-width: 990px) { .filters-btn { display: none; } }
 
 /* ---------- view switcher ---------- */
 .view-switch {

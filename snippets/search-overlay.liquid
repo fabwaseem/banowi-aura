@@ -1,0 +1,75 @@
+{%- comment -%}
+  Full-screen search overlay, opened from the mobile header icon and the dock.
+
+  Built on the .drawer primitive so it inherits the scrim, Escape handling,
+  scroll lock and focus restore that aura.js already manages for every layer —
+  rather than growing a second, subtly different modal implementation.
+
+  The entrance style comes from Theme settings → Search.
+{%- endcomment -%}
+<div
+  id="search-overlay"
+  class="drawer drawer--search"
+  data-search-anim="{{ settings.search_animation | default: 'drop' }}"
+  aria-hidden="true"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search"
+>
+  <div class="drawer__scrim"></div>
+  <div class="drawer__panel search-panel">
+    <button class="icon-btn search-panel__close" type="button" data-drawer-close aria-label="Close search">
+      {%- render 'icon', name: 'close', size: 17 -%}
+    </button>
+
+    <div class="search-panel__inner">
+      <form
+        class="search-panel__bar"
+        action="{{ routes.search_url }}"
+        method="get"
+        role="search"
+        autocomplete="off"
+        data-search-form
+      >
+        <span class="search-panel__icon" aria-hidden="true">{%- render 'icon', name: 'search', size: 18 -%}</span>
+        <input
+          class="search-panel__input"
+          type="search"
+          name="q"
+          value="{{ search.terms | escape }}"
+          placeholder="{{ settings.search_placeholder | default: 'What are you looking for?' | escape }}"
+          aria-label="Search products"
+          aria-controls="search-overlay-results"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          enterkeyhint="search"
+          data-search-input
+          data-autofocus
+        >
+        <input type="hidden" name="options[prefix]" value="last">
+        <button class="search-panel__clear" type="button" data-search-clear aria-label="Clear search" hidden>
+          {%- render 'icon', name: 'close', size: 13 -%}
+        </button>
+      </form>
+
+      <div class="search-panel__body" id="search-overlay-results" data-search-results role="region" aria-live="polite">
+        {%- comment -%} idle state is filled in by aura-plus.js from recent searches {%- endcomment -%}
+      </div>
+    </div>
+
+    {%- comment -%} quick links stay in the markup so they survive a JS failure {%- endcomment -%}
+    <template data-search-links>
+      {%- assign quick = linklists['main-menu'].links -%}
+      {%- if quick.size > 0 -%}
+        <p class="search-panel__label">Browse</p>
+        <div class="search-panel__chips">
+          {%- for link in quick limit: 6 -%}
+            <a class="search-chip" href="{{ link.url }}">{{ link.title | escape }}</a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </template>
+  </div>
+</div>

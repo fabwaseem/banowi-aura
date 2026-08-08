@@ -60,20 +60,70 @@
 
           <div style="display: flex; gap: 10px; align-items: center">
             <div class="view-switch" data-view-switch role="group" aria-label="View options">
-              <button type="button" data-view="2" aria-label="2 columns"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg></button>
-              <button type="button" data-view="3" aria-label="3 columns"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="4" width="5.4" height="5.4" rx="1.5"/><rect x="9.3" y="4" width="5.4" height="5.4" rx="1.5"/><rect x="16.6" y="4" width="5.4" height="5.4" rx="1.5"/><rect x="2" y="14.6" width="5.4" height="5.4" rx="1.5"/><rect x="9.3" y="14.6" width="5.4" height="5.4" rx="1.5"/><rect x="16.6" y="14.6" width="5.4" height="5.4" rx="1.5"/></svg></button>
-              <button type="button" data-view="4" class="is-active" aria-label="4 columns"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="2" y="5" width="4" height="4" rx="1.2"/><rect x="7.3" y="5" width="4" height="4" rx="1.2"/><rect x="12.6" y="5" width="4" height="4" rx="1.2"/><rect x="18" y="5" width="4" height="4" rx="1.2"/><rect x="2" y="15" width="4" height="4" rx="1.2"/><rect x="7.3" y="15" width="4" height="4" rx="1.2"/><rect x="12.6" y="15" width="4" height="4" rx="1.2"/><rect x="18" y="15" width="4" height="4" rx="1.2"/></svg></button>
-              <button type="button" data-view="list" aria-label="List view"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="4" width="5" height="5" rx="1.5"/><rect x="10" y="5.2" width="11" height="2.6" rx="1.3"/><rect x="3" y="15" width="5" height="5" rx="1.5"/><rect x="10" y="16.2" width="11" height="2.6" rx="1.3"/></svg></button>
+              <button type="button" data-view="2" aria-label="2 columns">{%- render 'icon', name: 'view-2', size: 17 -%}</button>
+              <button type="button" data-view="3" aria-label="3 columns">{%- render 'icon', name: 'view-3', size: 17 -%}</button>
+              <button type="button" data-view="4" class="is-active" aria-label="4 columns">{%- render 'icon', name: 'view-4', size: 17 -%}</button>
+              <button type="button" data-view="list" aria-label="List view">{%- render 'icon', name: 'view-list', size: 17 -%}</button>
             </div>
 
-            <label class="sr-only" for="sort-select">Sort by</label>
-            <select id="sort-select" class="select" data-sort-select data-custom-select>
-              {%- for option in collection.sort_options -%}
-                <option value="{{ option.value }}" {% if option.value == collection.sort_by %}selected{% endif %}>
-                  {{ option.name | escape }}
-                </option>
-              {%- endfor -%}
-            </select>
+            {%- comment -%}
+              Shopify ships each sort as a field+direction pair, which makes for
+              a nine-item dropdown. Split them: the list picks the field, the
+              button beside it flips the direction.
+            {%- endcomment -%}
+            {%- liquid
+              assign current = collection.sort_by | default: collection.default_sort_by
+              assign cur_dir = 'ascending'
+              assign cur_field = current
+              if current contains '-ascending'
+                assign cur_field = current | remove: '-ascending'
+              elsif current contains '-descending'
+                assign cur_field = current | remove: '-descending'
+                assign cur_dir = 'descending'
+              endif
+
+              capture sort_values
+                for option in collection.sort_options
+                  echo option.value
+                  echo ','
+                endfor
+              endcapture
+            -%}
+
+            <div class="sortbar">
+              <label class="sr-only" for="sort-field">Sort by</label>
+              <select id="sort-field" class="select" data-sort-field data-custom-select>
+                {%- if sort_values contains 'manual' -%}
+                  <option value="manual" {% if cur_field == 'manual' %}selected{% endif %}>Featured</option>
+                {%- endif -%}
+                {%- if sort_values contains 'relevance' -%}
+                  <option value="relevance" {% if cur_field == 'relevance' %}selected{% endif %}>Most relevant</option>
+                {%- endif -%}
+                {%- if sort_values contains 'best-selling' -%}
+                  <option value="best-selling" {% if cur_field == 'best-selling' %}selected{% endif %}>Best selling</option>
+                {%- endif -%}
+                {%- if sort_values contains 'title-ascending' -%}
+                  <option value="title" {% if cur_field == 'title' %}selected{% endif %}>Alphabetically</option>
+                {%- endif -%}
+                {%- if sort_values contains 'price-ascending' -%}
+                  <option value="price" {% if cur_field == 'price' %}selected{% endif %}>Price</option>
+                {%- endif -%}
+                {%- if sort_values contains 'created-ascending' -%}
+                  <option value="created" {% if cur_field == 'created' %}selected{% endif %}>Date</option>
+                {%- endif -%}
+              </select>
+
+              <button
+                class="icon-btn icon-btn--line sortbar__dir"
+                type="button"
+                data-sort-dir
+                data-dir="{{ cur_dir }}"
+                aria-label="Change sort direction"
+              >
+                {%- render 'icon', name: 'sort-asc', size: 16 -%}
+                {%- render 'icon', name: 'sort-desc', size: 16 -%}
+              </button>
+            </div>
           </div>
         </div>
 
@@ -97,8 +147,8 @@
           </div>
         {%- endif -%}
 
-        {%- comment -%} ---------- layout: sidebar + grid ---------- {%- endcomment -%}
-        <div class="coll-layout{% if section.settings.enable_filters %} coll-layout--sidebar{% endif %}">
+        {%- comment -%} ---------- layout: full-width grid, filters in a panel ---------- {%- endcomment -%}
+        <div class="coll-layout">
           {%- if section.settings.enable_filters -%}
             <div class="facet-wrap" aria-label="Filters">
               <div class="card facet-card">
@@ -116,7 +166,7 @@
                 {%- for filter in collection.filters -%}
                   {%- case filter.type -%}
                     {%- when 'boolean', 'list' -%}
-                      <details class="facet-group" {% if filter.active_values.size > 0 or forloop.first %}open{% endif %}>
+                      <details class="facet-group" open>
                         <summary>
                           <span>{{ filter.label | escape }}{% if filter.active_values.size > 0 %}<span class="badge-dot">{{ filter.active_values.size }}</span>{% endif %}</span>
                           {% render 'icon', name: 'chev-down', size: 13 %}
@@ -139,17 +189,66 @@
                         </div>
                       </details>
                     {%- when 'price_range' -%}
-                      <details class="facet-group" {% if filter.min_value.value != nil or filter.max_value.value != nil %}open{% endif %}>
+                      <details class="facet-group" open>
                         <summary><span>Price</span> {% render 'icon', name: 'chev-down', size: 13 %}</summary>
                         <div class="facet-group__body">
+                          {%- comment -%}
+                            Bounds are derived the same way the number inputs
+                            below get their values — via money_without_currency
+                            — so the slider and the fields always agree on units.
+                          {%- endcomment -%}
+                          {%- liquid
+                            assign price_ceiling = filter.range_max | money_without_currency | remove: ',' | plus: 0 | ceil
+                            assign price_from = 0
+                            if filter.min_value.value
+                              assign price_from = filter.min_value.value | money_without_currency | remove: ',' | plus: 0 | floor
+                            endif
+                            assign price_to = price_ceiling
+                            if filter.max_value.value
+                              assign price_to = filter.max_value.value | money_without_currency | remove: ',' | plus: 0 | ceil
+                            endif
+                          -%}
+
+                          {%- if price_ceiling > 0 -%}
+                            <div class="price-range" data-price-range data-ceiling="{{ price_ceiling }}">
+                              <div class="price-range__readout">
+                                <output data-price-readout="min" aria-live="polite"></output>
+                                <output data-price-readout="max" aria-live="polite"></output>
+                              </div>
+                              <div class="price-range__rail">
+                                <span class="price-range__fill" data-price-fill></span>
+                                <input
+                                  class="price-range__handle"
+                                  type="range"
+                                  data-price-handle="min"
+                                  min="0"
+                                  max="{{ price_ceiling }}"
+                                  value="{{ price_from }}"
+                                  aria-label="Minimum price"
+                                >
+                                <input
+                                  class="price-range__handle"
+                                  type="range"
+                                  data-price-handle="max"
+                                  min="0"
+                                  max="{{ price_ceiling }}"
+                                  value="{{ price_to }}"
+                                  aria-label="Maximum price"
+                                >
+                              </div>
+                            </div>
+                          {%- endif -%}
+
                           <div class="price-inputs">
                             <input
                               class="input num"
                               type="number"
                               name="{{ filter.min_value.param_name }}"
                               data-facet-input
+                              data-price-field="min"
                               placeholder="From"
                               min="0"
+                              max="{{ price_ceiling }}"
                               {% if filter.min_value.value %}value="{{ filter.min_value.value | money_without_currency | remove: ',' }}"{% endif %}
                               aria-label="Minimum price"
                             >
@@ -158,8 +257,10 @@
                               type="number"
                               name="{{ filter.max_value.param_name }}"
                               data-facet-input
+                              data-price-field="max"
                               placeholder="To"
                               min="0"
+                              max="{{ price_ceiling }}"
                               {% if filter.max_value.value %}value="{{ filter.max_value.value | money_without_currency | remove: ',' }}"{% endif %}
                               aria-label="Maximum price"
                             >

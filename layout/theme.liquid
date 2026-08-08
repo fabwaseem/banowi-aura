@@ -59,6 +59,19 @@
         moneyFormat: {{ shop.money_format | json }},
         rootUrl: {{ routes.root_url | json }}
       };
+
+      /* Arm the reveal animations before first paint — deferred scripts run
+         after parse, which would let content flash in and then hide. The
+         watchdog un-arms if aura-plus.js never boots, so a script failure can
+         never leave the page blank. */
+      (function () {
+        var d = document.documentElement;
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        d.classList.add('reveal-ready');
+        setTimeout(function () {
+          if (!d.dataset.revealBooted) d.classList.remove('reveal-ready');
+        }, 2500);
+      })();
     </script>
 
     {{ content_for_header }}
@@ -91,6 +104,7 @@
       </div>
     </div>
 
+    {%- render 'search-overlay' -%}
     {%- render 'whatsapp-float' -%}
 
     <button class="arrow-btn arrow-btn--ink to-top" type="button" aria-label="Back to top">

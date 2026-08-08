@@ -11,7 +11,7 @@
     {%- render 'icon', name: 'menu', size: 19 -%}
     Menu
   </button>
-  <a class="dock__item{% if tpl == 'search' %} is-active{% endif %}" href="{{ routes.search_url }}">
+  <a class="dock__item{% if tpl == 'search' %} is-active{% endif %}" href="{{ routes.search_url }}" data-search-open>
     {%- render 'icon', name: 'search', size: 19 -%}
     Search
   </a>
