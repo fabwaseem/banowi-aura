@@ -1,0 +1,151 @@
+{%- comment -%}
+  One hero slide — banner artwork behind, copy on the left.
+
+  Extracted so the slider and the single-slide fallback render identical markup.
+
+  Accepts:
+  - s:        {Object} block.settings (or section.settings for the fallback)
+  - fallback_collection: {Object} used when no image is picked
+  - index:    {Number} 1-based position
+  - active:   {Boolean} whether this slide starts visible
+  - attrs:    {String} block.shopify_attributes
+{%- endcomment -%}
+{%- liquid
+  assign style = s.image_style | default: 'banner'
+  assign is_banner = false
+  if style == 'banner'
+    assign is_banner = true
+  endif
+
+  assign art = s.image
+  if art == blank
+    assign col = fallback_collection
+    if col == blank
+      assign col = collections.all
+    endif
+    assign art = col.products.first.featured_media
+  endif
+  assign art_mobile = s.image_mobile | default: art
+  assign scheme = s.text_scheme | default: 'dark'
+  assign scrim = s.overlay | default: 25 | divided_by: 100.0
+-%}
+
+<article
+  class="hero__slide{% if active %} is-active{% endif %}{% if is_banner %} hero__slide--banner hero__slide--{{ scheme }}{% endif %}"
+  data-hero-slide
+  {% unless active %}aria-hidden="true"{% endunless %}
+  role="group"
+  aria-roledescription="slide"
+  aria-label="Slide {{ index }}"
+  style="--hero-focal: {{ s.focal_x | default: 50 }}% {{ s.focal_y | default: 50 }}%; --hero-scrim: {{ scrim }};"
+  {{ attrs }}
+>
+  {%- if is_banner and art != blank -%}
+    <div class="hero__bg" aria-hidden="true">
+      <picture>
+        <source
+          media="(max-width: 749px)"
+          srcset="{{ art_mobile | image_url: width: 900 }} 900w, {{ art_mobile | image_url: width: 1200 }} 1200w"
+          sizes="100vw"
+        >
+        {{
+          art
+          | image_url: width: 2200
+          | image_tag: loading: 'eager', fetchpriority: 'high', widths: '900,1300,1700,2200', sizes: '(min-width: 990px) 66vw, 100vw', alt: ''
+        }}
+      </picture>
+    </div>
+  {%- endif -%}
+
+  <div class="hero__content">
+    {%- if s.eyebrow != blank -%}
+      <span class="chip chip--lime">{{ s.eyebrow | escape }}</span>
+    {%- endif -%}
+
+    {%- if s.heading != blank -%}
+      {%- if index == 1 -%}<h1 class="hero__title">{%- else -%}<h2 class="hero__title">{%- endif -%}
+        {%- assign parts = s.heading | escape | split: '[' -%}
+        {%- for part in parts -%}
+          {%- if part contains ']' -%}
+            {%- assign inner = part | split: ']' -%}
+            <span class="hl">{{ inner[0] }}</span>{{ inner[1] }}
+          {%- else -%}
+            {{ part }}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- if index == 1 -%}</h1>{%- else -%}</h2>{%- endif -%}
+    {%- endif -%}
+
+    {%- if s.lede_title != blank or s.lede_text != blank -%}
+      <div class="hero__lede">
+        {%- if s.lede_index != blank -%}
+          <span class="hero__index" aria-hidden="true">{{ s.lede_index | escape }}</span>
+        {%- endif -%}
+        <div>
+          {%- if s.lede_title != blank -%}<h3>{{ s.lede_title | escape }}</h3>{%- endif -%}
+          {%- if s.lede_text != blank -%}<p>{{ s.lede_text | escape }}</p>{%- endif -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <div class="hero__actions">
+      {%- if s.cta_label != blank -%}
+        <a class="cta" href="{{ s.cta_link | default: routes.all_products_collection_url }}">
+          {{ s.cta_label | escape }}
+          <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
+        </a>
+      {%- endif -%}
+      {%- if s.secondary_label != blank -%}
+        <a class="btn--ghost" href="{{ s.secondary_link }}">{{ s.secondary_label | escape }}</a>
+      {%- endif -%}
+    </div>
+
+    {%- if s.show_social -%}
+      <div class="hero__social">
+        <span>Follow us on</span>
+        {%- assign socials = 'facebook,instagram,tiktok,x-social,pinterest' | split: ',' -%}
+        {%- for social in socials -%}
+          {%- liquid
+            assign key = social | replace: 'x-social', 'x' | prepend: 'social_' | append: '_link'
+            assign link = settings[key]
+          -%}
+          {%- if link != blank -%}
+            <a href="{{ link }}" target="_blank" rel="noopener" aria-label="{{ social | remove: '-social' | capitalize }}">
+              {%- render 'icon', name: social, size: 13 -%}
+            </a>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- unless is_banner -%}
+    <div class="hero__media hero__media--{{ style }}">
+      {%- if style == 'cutout' -%}
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+      {%- endif -%}
+      {%- if art != blank -%}
+        {{
+          art
+          | image_url: width: 1400
+          | image_tag: loading: 'eager', fetchpriority: 'high', widths: '500,750,1000,1400', sizes: '(min-width: 990px) 44vw, 92vw', alt: ''
+        }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+      {%- if s.float_value != blank -%}
+        <div class="float-chip">
+          <strong>{{ s.float_value | escape }}</strong>
+          {%- if s.float_caption != blank -%}<span>{{ s.float_caption | escape }}</span>{%- endif -%}
+        </div>
+      {%- endif -%}
+    </div>
+  {%- else -%}
+    {%- if s.float_value != blank -%}
+      <div class="float-chip float-chip--banner">
+        <strong>{{ s.float_value | escape }}</strong>
+        {%- if s.float_caption != blank -%}<span>{{ s.float_caption | escape }}</span>{%- endif -%}
+      </div>
+    {%- endif -%}
+  {%- endunless -%}
+</article>

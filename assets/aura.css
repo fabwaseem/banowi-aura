@@ -699,6 +699,8 @@ p { text-wrap: pretty; }
 .hero { display: grid; gap: var(--gap); }
 @media (min-width: 990px) {
   .hero { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: stretch; }
+  /* side cards off — the main panel takes the whole row */
+  .hero--full { grid-template-columns: minmax(0, 1fr); }
   /* equal rows so the pair squares up against the main panel instead of one
      card running tall and the other filling the remainder */
   .hero__side { display: grid; gap: var(--gap); grid-template-rows: repeat(2, minmax(0, 1fr)); }
@@ -706,14 +708,247 @@ p { text-wrap: pretty; }
 }
 .hero__main {
   --hero-pad: clamp(24px, 3.6vw, 52px);
-  display: grid;
-  gap: 24px;
-  padding: var(--hero-pad);
+  position: relative;
   min-height: min(60vh, 620px);
   overflow: hidden;
 }
+/* the slide owns the padding and the two-column split, so the panel itself can
+   stay a bare stacking context for the slider */
+.hero__slides { display: grid; height: 100%; }
+.hero__slide {
+  grid-area: 1 / 1;
+  position: relative;
+  display: grid;
+  gap: 24px;
+  padding: var(--hero-pad);
+  min-height: inherit;
+  align-content: center;
+}
 @media (min-width: 750px) {
-  .hero__main { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); align-items: center; }
+  .hero__slide { grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); align-items: center; align-content: stretch; }
+  .hero__slide--banner { grid-template-columns: minmax(0, 1fr); align-content: center; }
+}
+
+/* --- banner layout: one artwork behind the whole slide ------------------- */
+.hero__bg { position: absolute; inset: 0; z-index: 0; }
+.hero__bg picture { display: block; height: 100%; }
+.hero__bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-focal, 50% 50%);
+}
+/* Readability net only — a well-made banner has its own clear space, so this
+   fades out well before the product side of the artwork. */
+.hero__slide--banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgb(255 255 255 / var(--hero-scrim, 0.25)),
+    rgb(255 255 255 / calc(var(--hero-scrim, 0.25) * 0.6)) 38%,
+    transparent 62%
+  );
+}
+.hero__slide--light::before {
+  background: linear-gradient(
+    to right,
+    rgb(0 0 0 / var(--hero-scrim, 0.25)),
+    rgb(0 0 0 / calc(var(--hero-scrim, 0.25) * 0.6)) 38%,
+    transparent 62%
+  );
+}
+.hero__slide--banner .hero__content { z-index: 2; }
+@media (min-width: 750px) {
+  /* copy stays clear of the right half, where the product sits in the artwork */
+  .hero__slide--banner .hero__content { max-width: min(54%, 620px); }
+}
+.hero__slide--light .hero__title,
+.hero__slide--light .hero__lede h3 { color: #fff; }
+.hero__slide--light .hero__lede p,
+.hero__slide--light .hero__social { color: color-mix(in srgb, #fff 78%, transparent); }
+.hero__slide--light .hero__index { -webkit-text-stroke-color: color-mix(in srgb, #fff 55%, transparent); }
+.hero__slide--light .hero__social a {
+  background: color-mix(in srgb, #fff 14%, transparent);
+  border-color: color-mix(in srgb, #fff 30%, transparent);
+  color: #fff;
+}
+.float-chip--banner { right: clamp(18px, 3vw, 40px); bottom: clamp(18px, 3vw, 40px); z-index: 2; }
+
+/* --- slider ------------------------------------------------------------- */
+/* Slides are stacked in one grid cell. Only the active one takes pointer and
+   assistive-tech focus, so the inactive copy never gets tabbed into. */
+.hero__main--slider .hero__slide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--slide-dur, 550ms) var(--ease),
+    transform var(--slide-dur, 550ms) var(--ease),
+    visibility 0s linear var(--slide-dur, 550ms);
+}
+.hero__main--slider .hero__slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+  transition:
+    opacity var(--slide-dur, 550ms) var(--ease),
+    transform var(--slide-dur, 550ms) var(--ease),
+    visibility 0s;
+}
+/* --- transition styles --------------------------------------------------
+   Each effect only has to describe the resting offset of a slide that is not
+   on screen. .is-active always resets transform to none, and .is-leaving is
+   the mirror of that offset so the outgoing slide exits the opposite way.
+   .is-reversing swaps the two when travelling backwards. ------------------ */
+
+/* slide — horizontal push */
+.hero__main--slider[data-effect="slide"] .hero__slide { transform: translateX(6%); }
+.hero__main--slider[data-effect="slide"] .hero__slide.is-leaving { transform: translateX(-6%); }
+.hero__main--slider[data-effect="slide"].is-reversing .hero__slide { transform: translateX(-6%); }
+.hero__main--slider[data-effect="slide"].is-reversing .hero__slide.is-leaving { transform: translateX(6%); }
+
+/* slide-far — a longer, more assertive push */
+.hero__main--slider[data-effect="slide-far"] .hero__slide { transform: translateX(28%); }
+.hero__main--slider[data-effect="slide-far"] .hero__slide.is-leaving { transform: translateX(-28%); }
+.hero__main--slider[data-effect="slide-far"].is-reversing .hero__slide { transform: translateX(-28%); }
+.hero__main--slider[data-effect="slide-far"].is-reversing .hero__slide.is-leaving { transform: translateX(28%); }
+
+/* vertical — push up the panel */
+.hero__main--slider[data-effect="vertical"] .hero__slide { transform: translateY(14%); }
+.hero__main--slider[data-effect="vertical"] .hero__slide.is-leaving { transform: translateY(-14%); }
+.hero__main--slider[data-effect="vertical"].is-reversing .hero__slide { transform: translateY(-14%); }
+.hero__main--slider[data-effect="vertical"].is-reversing .hero__slide.is-leaving { transform: translateY(14%); }
+
+/* zoom — incoming grows in, outgoing recedes */
+.hero__main--slider[data-effect="zoom"] .hero__slide { transform: scale(1.08); }
+.hero__main--slider[data-effect="zoom"] .hero__slide.is-leaving { transform: scale(0.94); }
+
+/* zoom-out — the reverse read: incoming settles down from close up */
+.hero__main--slider[data-effect="zoom-out"] .hero__slide { transform: scale(0.92); }
+.hero__main--slider[data-effect="zoom-out"] .hero__slide.is-leaving { transform: scale(1.06); }
+
+/* fade — no movement at all */
+.hero__main--slider[data-effect="fade"] .hero__slide { transform: none; }
+
+/* flip — a restrained 3D turn */
+.hero__main--slider[data-effect="flip"] .hero__slides { perspective: 1600px; }
+.hero__main--slider[data-effect="flip"] .hero__slide { transform: rotateY(9deg) scale(0.97); transform-origin: left center; }
+.hero__main--slider[data-effect="flip"] .hero__slide.is-leaving { transform: rotateY(-9deg) scale(0.97); transform-origin: right center; }
+.hero__main--slider[data-effect="flip"].is-reversing .hero__slide { transform: rotateY(-9deg) scale(0.97); transform-origin: right center; }
+.hero__main--slider[data-effect="flip"].is-reversing .hero__slide.is-leaving { transform: rotateY(9deg) scale(0.97); transform-origin: left center; }
+
+/* cover — incoming rides fully over the top, outgoing holds still underneath */
+.hero__main--slider[data-effect="cover"] .hero__slide { transform: translateX(100%); }
+.hero__main--slider[data-effect="cover"] .hero__slide.is-active { z-index: 2; }
+.hero__main--slider[data-effect="cover"] .hero__slide.is-leaving { transform: none; opacity: 1; z-index: 1; }
+.hero__main--slider[data-effect="cover"].is-reversing .hero__slide { transform: translateX(-100%); }
+
+.hero__main--slider .hero__slide.is-leaving { opacity: 0; visibility: visible; pointer-events: none; }
+/* cover is the exception — the outgoing slide stays opaque while it is buried */
+.hero__main--slider[data-effect="cover"] .hero__slide.is-leaving { opacity: 1; }
+
+/* --- content animation ---------------------------------------------------
+   Runs as a keyframe (not a transition) so it replays every time a slide
+   becomes active. --i is the stagger index, set per child below. ---------- */
+.hero__slide .hero__content > * { --i: 0; }
+.hero__slide .hero__content > *:nth-child(1) { --i: 0; }
+.hero__slide .hero__content > *:nth-child(2) { --i: 1; }
+.hero__slide .hero__content > *:nth-child(3) { --i: 2; }
+.hero__slide .hero__content > *:nth-child(4) { --i: 3; }
+.hero__slide .hero__content > *:nth-child(5) { --i: 4; }
+.hero__slide .hero__content > *:nth-child(6) { --i: 5; }
+
+.hero[data-anim]:not([data-anim="none"]) .hero__slide.is-active .hero__content > * {
+  animation-duration: 0.7s;
+  animation-timing-function: var(--ease);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--stagger, 90ms) * var(--i) + 100ms);
+}
+.hero[data-anim="fade-up"] .hero__slide.is-active .hero__content > * { animation-name: heroFadeUp; }
+.hero[data-anim="fade-in"] .hero__slide.is-active .hero__content > * { animation-name: heroFadeIn; }
+.hero[data-anim="fade-down"] .hero__slide.is-active .hero__content > * { animation-name: heroFadeDown; }
+.hero[data-anim="slide-right"] .hero__slide.is-active .hero__content > * { animation-name: heroSlideRight; }
+.hero[data-anim="zoom-in"] .hero__slide.is-active .hero__content > * { animation-name: heroZoomIn; }
+.hero[data-anim="blur-in"] .hero__slide.is-active .hero__content > * { animation-name: heroBlurIn; }
+.hero[data-anim="mask-up"] .hero__slide.is-active .hero__content > * { animation-name: heroMaskUp; }
+
+@keyframes heroFadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes heroFadeDown { from { opacity: 0; transform: translateY(-22px); } to { opacity: 1; transform: none; } }
+@keyframes heroFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes heroSlideRight { from { opacity: 0; transform: translateX(-34px); } to { opacity: 1; transform: none; } }
+@keyframes heroZoomIn { from { opacity: 0; transform: scale(0.88); } to { opacity: 1; transform: none; } }
+@keyframes heroBlurIn { from { opacity: 0; filter: blur(12px); } to { opacity: 1; filter: blur(0); } }
+@keyframes heroMaskUp {
+  from { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateY(14px); }
+  to { opacity: 1; clip-path: inset(0 0 -10% 0); transform: none; }
+}
+
+.hero__nav {
+  position: absolute;
+  z-index: 4;
+  right: clamp(16px, 2.4vw, 26px);
+  top: clamp(16px, 2.4vw, 26px);
+  display: flex;
+  gap: 8px;
+}
+.hero__nav-btn {
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-color: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+@media (hover: hover) {
+  .hero__nav-btn:hover { background: var(--ink); border-color: var(--ink); color: #fff; }
+}
+.hero__dots {
+  position: absolute;
+  z-index: 4;
+  left: var(--hero-pad);
+  bottom: clamp(16px, 2.4vw, 26px);
+  display: flex;
+  gap: 7px;
+}
+.hero__dot { border: 0; background: none; padding: 5px 0; }
+.hero__dot i {
+  display: block;
+  width: 22px; height: 4px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 22%, transparent);
+  transition: width 0.3s var(--spring), background-color 0.3s var(--ease);
+}
+.hero__dot.is-active i { width: 40px; background: var(--ink); }
+.hero__slide--light ~ .hero__dots .hero__dot i { background: color-mix(in srgb, #fff 40%, transparent); }
+@media (max-width: 749px) {
+  .hero__nav { display: none; }
+  .hero__dots { left: var(--hero-pad); bottom: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* every effect collapses to a plain crossfade, and the copy just appears */
+  .hero__main--slider .hero__slide,
+  .hero__main--slider[data-effect] .hero__slide,
+  .hero__main--slider[data-effect] .hero__slide.is-leaving {
+    transform: none !important;
+    transition: opacity 0.2s linear, visibility 0s;
+  }
+  .hero[data-anim] .hero__slide.is-active .hero__content > * { animation: none !important; }
+}
+@media (max-width: 749px) {
+  /* portrait crop with room for the copy above the product */
+  .hero__slide--banner { min-height: 0; padding-block: clamp(28px, 8vw, 44px) clamp(190px, 52vw, 300px); }
+  .hero__slide--banner .hero__content { max-width: none; }
+  .hero__slide--banner::before {
+    background: linear-gradient(to bottom, rgb(255 255 255 / calc(var(--hero-scrim, 0.25) + 0.45)) 22%, rgb(255 255 255 / var(--hero-scrim, 0.25)) 46%, transparent 72%);
+  }
+  .hero__slide--light.hero__slide--banner::before {
+    background: linear-gradient(to bottom, rgb(0 0 0 / calc(var(--hero-scrim, 0.25) + 0.45)) 22%, rgb(0 0 0 / var(--hero-scrim, 0.25)) 46%, transparent 72%);
+  }
+  .hero__bg img { object-position: var(--hero-focal, 50% 100%); }
+  .float-chip--banner { right: 16px; bottom: 16px; }
 }
 .hero__content {
   display: flex;

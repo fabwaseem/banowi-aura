@@ -1,110 +1,97 @@
-<!-- sections/hero-bento.liquid — Aura bento hero -->
+<!-- sections/hero-bento.liquid — Aura bento hero / slideshow -->
 {%- style -%}
   #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
 {%- endstyle -%}
 
+{%- liquid
+  assign slides = section.blocks | where: 'type', 'slide'
+  assign side_cards = section.blocks | where: 'type', 'side_card'
+
+  assign show_side = section.settings.show_side_cards
+  if side_cards.size == 0
+    assign show_side = false
+  endif
+
+  assign is_slider = false
+  if slides.size > 1
+    assign is_slider = true
+  endif
+-%}
+
 <div class="section">
   <div class="container">
-    <div class="hero">
-      <div class="card card--clip hero__main">
-        <div class="hero__content">
-          {%- if section.settings.eyebrow != blank -%}
-            <span class="chip chip--lime">{{ section.settings.eyebrow | escape }}</span>
-          {%- endif -%}
-
-          <h1 class="hero__title">
-            {%- assign parts = section.settings.heading | escape | split: '[' -%}
-            {%- for part in parts -%}
-              {%- if part contains ']' -%}
-                {%- assign inner = part | split: ']' -%}
-                <span class="hl">{{ inner[0] }}</span>{{ inner[1] }}
-              {%- else -%}
-                {{ part }}
-              {%- endif -%}
+    <div
+      class="hero{% unless show_side %} hero--full{% endunless %}"
+      data-anim="{{ section.settings.content_animation }}"
+      style="--stagger: {{ section.settings.content_stagger }}ms;"
+    >
+      <div
+        class="card card--clip hero__main{% if is_slider %} hero__main--slider{% endif %}"
+        style="--slide-dur: {{ section.settings.transition_ms | default: 550 }}ms;"
+        {% if is_slider %}
+          data-hero-slider
+          data-autoplay="{{ section.settings.autoplay_seconds }}"
+          data-effect="{{ section.settings.transition }}"
+          data-duration="{{ section.settings.transition_ms | default: 550 }}"
+          data-pause-hover="{{ section.settings.pause_on_hover }}"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="{{ section.settings.slider_label | default: 'Featured' | escape }}"
+        {% endif %}
+      >
+        <div class="hero__slides">
+          {%- if slides.size > 0 -%}
+            {%- for block in slides -%}
+              {%- render 'hero-slide',
+                s: block.settings,
+                fallback_collection: section.settings.fallback_collection,
+                index: forloop.index,
+                active: forloop.first,
+                attrs: block.shopify_attributes
+              -%}
             {%- endfor -%}
-          </h1>
+          {%- else -%}
+            {%- comment -%} no slide blocks yet — keep the panel from collapsing {%- endcomment -%}
+            {%- render 'hero-slide',
+              s: section.settings,
+              fallback_collection: section.settings.fallback_collection,
+              index: 1,
+              active: true
+            -%}
+          {%- endif -%}
+        </div>
 
-          {%- if section.settings.lede_title != blank or section.settings.lede_text != blank -%}
-            <div class="hero__lede">
-              <span class="hero__index" aria-hidden="true">{{ section.settings.lede_index | default: '01' | escape }}</span>
-              <div>
-                {%- if section.settings.lede_title != blank -%}<h3>{{ section.settings.lede_title | escape }}</h3>{%- endif -%}
-                {%- if section.settings.lede_text != blank -%}<p>{{ section.settings.lede_text | escape }}</p>{%- endif -%}
-              </div>
+        {%- if is_slider -%}
+          {%- if section.settings.show_arrows -%}
+            <div class="hero__nav">
+              <button class="arrow-btn hero__nav-btn" type="button" data-hero-prev aria-label="Previous slide">
+                {%- render 'icon', name: 'chev-left', size: 16 -%}
+              </button>
+              <button class="arrow-btn hero__nav-btn" type="button" data-hero-next aria-label="Next slide">
+                {%- render 'icon', name: 'chev-right', size: 16 -%}
+              </button>
             </div>
           {%- endif -%}
-
-          <div class="hero__actions">
-            {%- if section.settings.cta_label != blank -%}
-              <a class="cta" href="{{ section.settings.cta_link | default: routes.all_products_collection_url }}">
-                {{ section.settings.cta_label | escape }}
-                <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
-              </a>
-            {%- endif -%}
-            {%- if section.settings.secondary_label != blank -%}
-              <a class="btn--ghost" href="{{ section.settings.secondary_link }}">{{ section.settings.secondary_label | escape }}</a>
-            {%- endif -%}
-          </div>
-
-          {%- if section.settings.show_social -%}
-            <div class="hero__social">
-              <span>Follow us on</span>
-              {%- assign socials = 'facebook,instagram,tiktok,x-social,pinterest' | split: ',' -%}
-              {%- for social in socials -%}
-                {%- liquid
-                  assign key = social | replace: 'x-social', 'x' | prepend: 'social_' | append: '_link'
-                  assign link = settings[key]
-                -%}
-                {%- if link != blank -%}
-                  <a href="{{ link }}" target="_blank" rel="noopener" aria-label="{{ social | remove: '-social' | capitalize }}">
-                    {%- render 'icon', name: social, size: 13 -%}
-                  </a>
-                {%- endif -%}
+          {%- if section.settings.show_dots -%}
+            <div class="hero__dots" role="tablist" aria-label="Slides">
+              {%- for block in slides -%}
+                <button
+                  class="hero__dot{% if forloop.first %} is-active{% endif %}"
+                  type="button"
+                  data-hero-dot="{{ forloop.index0 }}"
+                  role="tab"
+                  aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                  aria-label="Go to slide {{ forloop.index }}"
+                ><i></i></button>
               {%- endfor -%}
             </div>
           {%- endif -%}
-        </div>
-
-        {%- comment -%}
-          With no image picked, borrow real catalogue photography rather than
-          showing Shopify's grey outline placeholder — a live store always has
-          products, so the hero is never empty on a fresh install.
-        {%- endcomment -%}
-        {%- liquid
-          assign hero_media = section.settings.image
-          if hero_media == blank
-            assign fallback_col = section.settings.fallback_collection
-            if fallback_col == blank
-              assign fallback_col = collections.all
-            endif
-            assign hero_media = fallback_col.products.first.featured_media
-          endif
-        -%}
-        <div class="hero__media hero__media--{{ section.settings.image_style }}">
-          {%- if section.settings.image_style == 'cutout' -%}
-            <span class="dot"></span><span class="dot"></span><span class="dot"></span>
-          {%- endif -%}
-          {%- if hero_media != blank -%}
-            {{
-              hero_media
-              | image_url: width: 1400
-              | image_tag: loading: 'eager', fetchpriority: 'high', widths: '500,750,1000,1400', sizes: '(min-width: 990px) 44vw, 92vw', alt: hero_media.alt
-            }}
-          {%- else -%}
-            {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
-          {%- endif -%}
-          {%- if section.settings.float_value != blank -%}
-            <div class="float-chip">
-              <strong>{{ section.settings.float_value | escape }}</strong>
-              {%- if section.settings.float_caption != blank -%}<span>{{ section.settings.float_caption | escape }}</span>{%- endif -%}
-            </div>
-          {%- endif -%}
-        </div>
+        {%- endif -%}
       </div>
 
-      {%- if section.blocks.size > 0 -%}
+      {%- if show_side -%}
         <div class="hero__side">
-          {%- for block in section.blocks -%}
+          {%- for block in side_cards -%}
             {%- liquid
               assign side_col = block.settings.collection
               assign side_media = block.settings.image
@@ -148,36 +135,103 @@
 {
   "name": "Hero bento",
   "settings": [
-    { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Cash on delivery, nationwide" },
-    { "type": "textarea", "id": "heading", "label": "Heading", "info": "Wrap a word in [brackets] to highlight it with a lime sweep.", "default": "Everything your [home] has been waiting for." },
-    { "type": "text", "id": "lede_index", "label": "Index label", "default": "01" },
-    { "type": "text", "id": "lede_title", "label": "Lede title", "default": "Picked for daily life" },
-    { "type": "textarea", "id": "lede_text", "label": "Lede text", "default": "Kitchen, home and lifestyle essentials — quality checked, honestly priced, delivered fast." },
-    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop all products" },
-    { "type": "url", "id": "cta_link", "label": "Button link" },
-    { "type": "text", "id": "secondary_label", "label": "Secondary link label" },
-    { "type": "url", "id": "secondary_link", "label": "Secondary link" },
-    { "type": "checkbox", "id": "show_social", "label": "Show social icons", "default": true },
-    { "type": "header", "content": "Media" },
-    { "type": "image_picker", "id": "image", "label": "Image" },
-    { "type": "collection", "id": "fallback_collection", "label": "Fallback collection", "info": "With no image picked, the first product's photo from this collection is used. Defaults to all products." },
+    { "type": "header", "content": "Layout" },
+    { "type": "checkbox", "id": "show_side_cards", "label": "Show the two cards on the right", "info": "Turn off and the main panel runs the full width.", "default": true },
+    { "type": "collection", "id": "fallback_collection", "label": "Fallback collection", "info": "Used for a slide with no image picked. Defaults to all products." },
+    { "type": "header", "content": "Slider", "info": "Applies once there are two or more slides." },
+    { "type": "text", "id": "slider_label", "label": "Accessible label", "default": "Featured" },
     {
       "type": "select",
-      "id": "image_style",
-      "label": "Image style",
+      "id": "transition",
+      "label": "Slide transition",
       "options": [
-        { "value": "photo", "label": "Photo (fills panel)" },
-        { "value": "cutout", "label": "Cut-out product (floats)" }
+        { "value": "slide", "label": "Slide — gentle push" },
+        { "value": "slide-far", "label": "Slide — long push" },
+        { "value": "vertical", "label": "Slide — vertical" },
+        { "value": "cover", "label": "Cover — rides over the top" },
+        { "value": "fade", "label": "Fade" },
+        { "value": "zoom", "label": "Zoom in" },
+        { "value": "zoom-out", "label": "Zoom out" },
+        { "value": "flip", "label": "Flip (3D)" }
       ],
-      "default": "photo"
+      "default": "slide"
     },
-    { "type": "text", "id": "float_value", "label": "Floating chip value", "default": "Fast delivery" },
-    { "type": "text", "id": "float_caption", "label": "Floating chip caption", "default": "All across Pakistan" },
+    { "type": "range", "id": "transition_ms", "min": 300, "max": 1400, "step": 50, "unit": "ms", "label": "Transition speed", "default": 550 },
+    { "type": "header", "content": "Content animation" },
+    {
+      "type": "select",
+      "id": "content_animation",
+      "label": "Animate the copy",
+      "info": "Replays each time a slide comes in. Also runs on load when there is only one slide.",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "fade-up", "label": "Fade up" },
+        { "value": "fade-down", "label": "Fade down" },
+        { "value": "fade-in", "label": "Fade in" },
+        { "value": "slide-right", "label": "Slide in from left" },
+        { "value": "zoom-in", "label": "Zoom in" },
+        { "value": "blur-in", "label": "Blur in" },
+        { "value": "mask-up", "label": "Mask reveal" }
+      ],
+      "default": "fade-up"
+    },
+    { "type": "range", "id": "content_stagger", "min": 0, "max": 220, "step": 10, "unit": "ms", "label": "Stagger between lines", "default": 90 },
+    { "type": "range", "id": "autoplay_seconds", "min": 0, "max": 15, "step": 1, "unit": "sec", "label": "Autoplay every", "info": "0 turns autoplay off.", "default": 6 },
+    { "type": "checkbox", "id": "pause_on_hover", "label": "Pause on hover", "default": true },
+    { "type": "checkbox", "id": "show_arrows", "label": "Show arrows", "default": true },
+    { "type": "checkbox", "id": "show_dots", "label": "Show dots", "default": true },
     { "type": "header", "content": "Padding" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 16 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 8 }
   ],
   "blocks": [
+    {
+      "type": "slide",
+      "name": "Slide",
+      "limit": 6,
+      "settings": [
+        { "type": "text", "id": "eyebrow", "label": "Eyebrow chip", "default": "Cash on delivery, nationwide" },
+        { "type": "textarea", "id": "heading", "label": "Heading", "info": "Wrap a word in [brackets] to highlight it with a lime sweep.", "default": "Everything your [home] has been waiting for." },
+        { "type": "text", "id": "lede_index", "label": "Index label" },
+        { "type": "text", "id": "lede_title", "label": "Lede title" },
+        { "type": "textarea", "id": "lede_text", "label": "Lede text" },
+        { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop all products" },
+        { "type": "url", "id": "cta_link", "label": "Button link" },
+        { "type": "text", "id": "secondary_label", "label": "Secondary link label" },
+        { "type": "url", "id": "secondary_link", "label": "Secondary link" },
+        { "type": "checkbox", "id": "show_social", "label": "Show social icons", "default": true },
+        { "type": "header", "content": "Media" },
+        {
+          "type": "select",
+          "id": "image_style",
+          "label": "Layout",
+          "options": [
+            { "value": "banner", "label": "Banner (image fills the whole panel)" },
+            { "value": "photo", "label": "Split (text left, photo right)" },
+            { "value": "cutout", "label": "Cut-out product (floats)" }
+          ],
+          "default": "banner"
+        },
+        { "type": "image_picker", "id": "image", "label": "Image" },
+        { "type": "paragraph", "content": "Banner layout: design the artwork with the product on the right and clear space on the left for the heading. Around 2200×1100px works well." },
+        { "type": "image_picker", "id": "image_mobile", "label": "Mobile image", "info": "A taller crop for narrow screens. Falls back to the main image." },
+        {
+          "type": "select",
+          "id": "text_scheme",
+          "label": "Text colour",
+          "options": [
+            { "value": "dark", "label": "Dark text (light banner)" },
+            { "value": "light", "label": "Light text (dark banner)" }
+          ],
+          "default": "dark"
+        },
+        { "type": "range", "id": "overlay", "min": 0, "max": 90, "step": 5, "unit": "%", "label": "Scrim behind the text", "default": 25 },
+        { "type": "range", "id": "focal_x", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Focal point — horizontal", "default": 50 },
+        { "type": "range", "id": "focal_y", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Focal point — vertical", "default": 50 },
+        { "type": "text", "id": "float_value", "label": "Floating chip value", "default": "Fast delivery" },
+        { "type": "text", "id": "float_caption", "label": "Floating chip caption", "default": "All across Pakistan" }
+      ]
+    },
     {
       "type": "side_card",
       "name": "Side card",
@@ -205,6 +259,7 @@
     {
       "name": "Hero bento",
       "blocks": [
+        { "type": "slide" },
         { "type": "side_card", "settings": { "style": "cover", "title": "Trending now", "subtitle": "What everyone is adding to cart" } },
         { "type": "side_card", "settings": { "style": "cover", "title": "The home edit", "subtitle": "Everyday upgrades for every room" } }
       ]

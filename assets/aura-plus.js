@@ -511,6 +511,98 @@
   }
 
   /* ======================================================================
+     5b. Hero slider
+     ====================================================================== */
+
+  $$('[data-hero-slider]').forEach((root) => {
+    const slides = $$('[data-hero-slide]', root);
+    if (slides.length < 2) return;
+    const dots = $$('[data-hero-dot]', root);
+    const delay = parseInt(root.dataset.autoplay || '0', 10) * 1000;
+    const duration = parseInt(root.dataset.duration || '550', 10);
+    const pauseOnHover = root.dataset.pauseHover === 'true';
+    let index = 0;
+    let timer = null;
+    let leaveTimer = null;
+
+    const paint = (next, reverse) => {
+      if (next === index) return;
+      const current = slides[index];
+      root.classList.toggle('is-reversing', !!reverse);
+
+      /* a rapid second click would otherwise let the previous timer strip
+         .is-leaving off the slide that is mid-exit */
+      clearTimeout(leaveTimer);
+      slides.forEach((s) => s.classList.remove('is-leaving'));
+
+      current.classList.remove('is-active');
+      current.classList.add('is-leaving');
+      current.setAttribute('aria-hidden', 'true');
+      /* let the outgoing slide finish fading before it stops painting */
+      leaveTimer = setTimeout(() => current.classList.remove('is-leaving'), duration + 40);
+
+      index = next;
+      slides[index].classList.add('is-active');
+      slides[index].removeAttribute('aria-hidden');
+
+      dots.forEach((d, i) => {
+        d.classList.toggle('is-active', i === index);
+        d.setAttribute('aria-selected', String(i === index));
+      });
+    };
+
+    const go = (step) => {
+      const next = (index + step + slides.length) % slides.length;
+      paint(next, step < 0);
+    };
+
+    const stop = () => { clearInterval(timer); timer = null; };
+    const start = () => {
+      stop();
+      if (delay > 0 && !reduced()) timer = setInterval(() => go(1), delay);
+    };
+
+    $('[data-hero-next]', root)?.addEventListener('click', () => { go(1); start(); });
+    $('[data-hero-prev]', root)?.addEventListener('click', () => { go(-1); start(); });
+    dots.forEach((d, i) =>
+      d.addEventListener('click', () => { paint(i, i < index); start(); })
+    );
+
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { go(1); start(); }
+      if (e.key === 'ArrowLeft') { go(-1); start(); }
+    });
+
+    if (pauseOnHover) {
+      root.addEventListener('pointerenter', stop);
+      root.addEventListener('pointerleave', start);
+    }
+    root.addEventListener('focusin', stop);
+    root.addEventListener('focusout', start);
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+    /* swipe */
+    let x0 = null;
+    root.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', (e) => {
+      if (x0 === null) return;
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 45) { go(dx < 0 ? 1 : -1); start(); }
+      x0 = null;
+    }, { passive: true });
+
+    /* only animate while the hero is actually on screen */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(
+        (entries) => entries.forEach((en) => (en.isIntersecting ? start() : stop())),
+        { threshold: 0.2 }
+      ).observe(root);
+    } else {
+      start();
+    }
+  });
+
+  /* ======================================================================
      6. Announcement bar rotation
      ====================================================================== */
 

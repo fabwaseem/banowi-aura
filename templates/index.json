@@ -3,6 +3,55 @@
     "hero": {
       "type": "hero-bento",
       "blocks": {
+        "slide_1": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Cash on delivery, nationwide",
+            "heading": "Everything your [home] has been waiting for.",
+            "cta_label": "Shop all products",
+            "show_social": true,
+            "image_style": "banner",
+            "text_scheme": "dark",
+            "overlay": 25,
+            "focal_x": 50,
+            "focal_y": 50,
+            "float_value": "Fast delivery",
+            "float_caption": "All across Pakistan"
+          }
+        },
+        "slide_2": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "New this week",
+            "heading": "Fresh [price drops] every week.",
+            "cta_label": "See the deals",
+            "cta_link": "shopify://collections/deals-bundles",
+            "show_social": false,
+            "image_style": "banner",
+            "text_scheme": "dark",
+            "overlay": 30,
+            "focal_x": 50,
+            "focal_y": 50,
+            "float_value": "7-day returns",
+            "float_caption": "No questions asked"
+          }
+        },
+        "slide_3": {
+          "type": "slide",
+          "settings": {
+            "eyebrow": "Order in seconds",
+            "heading": "Message us and we'll [do the rest].",
+            "cta_label": "Browse products",
+            "show_social": false,
+            "image_style": "banner",
+            "text_scheme": "dark",
+            "overlay": 30,
+            "focal_x": 50,
+            "focal_y": 50,
+            "float_value": "We reply fast",
+            "float_caption": "WhatsApp, 10am–10pm"
+          }
+        },
         "side_a": {
           "type": "side_card",
           "settings": {
@@ -24,19 +73,18 @@
           }
         }
       },
-      "block_order": ["side_a", "side_b"],
+      "block_order": ["slide_1", "slide_2", "slide_3", "side_a", "side_b"],
       "settings": {
-        "eyebrow": "Cash on delivery, nationwide",
-        "heading": "Everything your [home] has been waiting for.",
-        "lede_index": "",
-        "lede_title": "",
-        "lede_text": "",
-        "cta_label": "Shop all products",
-        "show_social": true,
-        "image_style": "photo",
+        "show_side_cards": false,
         "fallback_collection": "trending",
-        "float_value": "Fast delivery",
-        "float_caption": "All across Pakistan"
+        "transition": "fade",
+        "transition_ms": 550,
+        "content_animation": "fade-up",
+        "content_stagger": 90,
+        "autoplay_seconds": 6,
+        "pause_on_hover": true,
+        "show_arrows": true,
+        "show_dots": true
       }
     },
     "cats": {
