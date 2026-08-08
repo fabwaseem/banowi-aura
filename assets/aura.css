@@ -1521,19 +1521,30 @@ p { text-wrap: pretty; }
 .pdp__buy { display: flex; gap: 10px; align-items: stretch; flex-wrap: wrap; }
 .pdp__buy .qty { flex: none; }
 .pdp__buy .btn { flex: 1; min-width: 200px; }
-.pdp__trust { display: flex; flex-wrap: wrap; gap: 8px; }
+/* Delivery window + trust marks share one card — see main-product.liquid.
+   The trust marks used to be filled pills, which wrapped onto a second row and
+   competed with the buy button for attention. As quiet inline items under a
+   divider they fit one line and read as fine print, which is what they are. */
+.pdp__assure { border-radius: var(--radius-inner); background: var(--tile); overflow: hidden; }
+.pdp__assure:empty { display: none; }
+.pdp__trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  padding: 9px 14px;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 7%, transparent);
+}
+/* no divider to sit under when the delivery estimate is switched off */
+.pdp__trust:first-child { border-top: 0; }
 .trust-chip {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 9px 15px;
-  border-radius: var(--radius-pill);
-  background: var(--tile);
-  font-size: 12.5px;
+  gap: 6px;
+  font-size: 11.5px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--ink-2);
 }
-.trust-chip svg { width: 14px; height: 14px; }
+.trust-chip svg { width: 13px; height: 13px; color: var(--ink); opacity: 0.5; }
 .pdp__accordions { display: flex; flex-direction: column; }
 .pdp__accordions details { border-top: 1px solid var(--hairline); }
 .pdp__accordions summary {
@@ -2174,13 +2185,6 @@ p { text-wrap: pretty; }
 .infinite-foot .spinner { display: none; }
 .infinite-foot.is-loading .spinner { display: block; }
 .infinite-foot__count { font-size: 12.5px; color: var(--ink-2); }
-
-/* ---------- PDP v2 ---------- */
-.pdp__meta { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 12.5px; color: var(--ink-2); align-items: center; }
-.stock-chip { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; font-weight: 600; color: var(--ink); }
-.stock-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #2fa462; }
-.stock-chip--out::before { background: var(--sale); }
-.share-btn { margin-left: auto; }
 
 /* sticky add-to-cart */
 .satc {

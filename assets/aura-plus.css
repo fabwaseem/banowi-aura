@@ -437,18 +437,17 @@ body:has(.wa-float) .to-top {
   text-underline-offset: 3px;
 }
 
+/* the surrounding .pdp__assure card owns the tile background, radius and the
+   spacing to its neighbours — this is just the row inside it */
 .deliv {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 13px 15px;
-  border-radius: var(--radius-inner);
-  background: var(--tile);
-  margin-block: 12px;
+  gap: 11px;
+  padding: 11px 14px;
 }
 .deliv__icon { display: grid; place-items: center; color: var(--ink); flex: 0 0 auto; }
-.deliv__text { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-.deliv__sub { color: var(--ink-2); font-size: 11.5px; }
+.deliv__text { display: flex; flex-direction: column; gap: 1px; font-size: 12.5px; }
+.deliv__sub { color: var(--ink-2); font-size: 11px; }
 
 /* --------------------------------------------------------------------------
    8. Size chart
@@ -1566,7 +1565,11 @@ summary:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; bord
 /* --------------------------------------------------------------------------
    23. Drawer / PDP odds and ends
    -------------------------------------------------------------------------- */
-.pdp__actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+/* wishlist and compare are optional, and when both are off this row still
+   claimed the info column's flex gap on both sides — 60px of nothing under the
+   buy buttons. The margin is gone too: the column's own gap already spaces it. */
+.pdp__actions-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pdp__actions-row:empty { display: none; }
 .drawer-upsell { border-top: 1px solid var(--hairline); padding-top: 14px; margin-top: 6px; }
 .drawer-upsell__head { font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 10px; }
 .drawer-upsell .comp-rail { grid-template-columns: minmax(0, 1fr); }

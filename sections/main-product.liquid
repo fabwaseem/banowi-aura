@@ -79,20 +79,6 @@
           <span class="pdp__tax">Tax included.</span>
         </div>
 
-        <div class="pdp__meta">
-          {%- if variant.available -%}
-            <span class="stock-chip">In stock, ready to ship</span>
-          {%- else -%}
-            <span class="stock-chip stock-chip--out">Out of stock</span>
-          {%- endif -%}
-          {%- if variant.sku != blank -%}
-            <span class="num">SKU: {{ variant.sku | escape }}</span>
-          {%- endif -%}
-          <button class="icon-btn icon-btn--line share-btn" type="button" data-share aria-label="Share this product">
-            {%- render 'icon', name: 'arrow-up-right', size: 15 -%}
-          </button>
-        </div>
-
         {%- render 'stock-meter', variant: variant, product: product -%}
 
         {%- form 'product', product, data-ajax-cart: '' -%}
@@ -160,17 +146,27 @@
           {%- render 'compare-btn', product: product, style: 'inline' -%}
         </div>
 
-        {%- render 'delivery-estimate' -%}
+        {%- comment -%}
+          Delivery window and trust marks are one statement, so they share one
+          card. As separate tiles they cost most of a screen of column height
+          for two short lines of reassurance.
 
-        <div class="pdp__trust">
-          {%- for block in section.blocks -%}
-            {%- if block.type == 'trust' -%}
-              <span class="trust-chip" {{ block.shopify_attributes }}>
-                {%- render 'icon', name: block.settings.icon, size: 14 -%}
-                {{ block.settings.text | escape }}
-              </span>
-            {%- endif -%}
-          {%- endfor -%}
+          The trust row is only emitted when there is something to put in it —
+          an empty div here would keep the card's divider and padding.
+        {%- endcomment -%}
+        {%- assign trust_blocks = section.blocks | where: 'type', 'trust' -%}
+        <div class="pdp__assure">
+          {%- render 'delivery-estimate' -%}
+          {%- if trust_blocks.size > 0 -%}
+            <div class="pdp__trust">
+              {%- for block in trust_blocks -%}
+                <span class="trust-chip" {{ block.shopify_attributes }}>
+                  {%- render 'icon', name: block.settings.icon, size: 14 -%}
+                  {{ block.settings.text | escape }}
+                </span>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
         </div>
 
         <div class="pdp__accordions">
