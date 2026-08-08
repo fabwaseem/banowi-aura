@@ -453,12 +453,20 @@
     const showState = (msg, spinner) =>
       (results.innerHTML = `<div class="search-panel__state">${spinner ? '<div class="spinner"></div>' : ''}${esc(msg)}</div>`);
 
-    const showResults = (products, queries, q) => {
+    /* `typo` is set when `q` is a spelling fix — the shopper is told what we
+       changed and can always insist on the words they actually typed */
+    const showResults = (products, queries, q, typo) => {
       if (!products.length && !queries.length) {
         results.innerHTML = `<div class="search-panel__state">Nothing found for “${esc(q)}”.<br>Try a different word.</div>`;
         return;
       }
       let html = '';
+      if (typo) {
+        html += `<div class="search-panel__fix">
+            <span>Showing results for <b>${esc(q)}</b></span>
+            <button type="button" data-search-literal="${esc(typo)}">Search instead for “${esc(typo)}”</button>
+          </div>`;
+      }
       if (queries.length) {
         html += '<p class="search-panel__label">Suggestions</p>';
         html += queries
@@ -497,40 +505,230 @@
       results.innerHTML = html;
     };
 
+    /* ---- typo repair -------------------------------------------------
+       search/suggest.json matches prefixes, not fuzzy strings: one wrong
+       character ("doiuble") and it returns nothing at all. So when a query
+       comes back empty we rebuild the near-misses that account for almost
+       every real typing slip and re-probe the endpoint with those.
+
+         wave 1  two letters swapped ("duoble"), one stray letter
+                 ("doiuble"), and a couple of shorter prefixes, which is
+                 what catches a *missing* letter ("perfme" → "perf…")
+         wave 2  a neighbouring key hit instead ("dpuble") — many more
+                 candidates, so it only runs if wave 1 came back empty
+
+       Only the longest word is second-guessed: it carries the most meaning
+       and is the most likely to have been fumbled. Probes ask for one
+       product each, results are cached per query, and none of it runs until
+       a search has already failed — so the cost sits on the error path. */
+
+    const REPAIR_MIN = 4; /* below this a word has too many plausible fixes */
+    const repairCache = new Map();
+
+    const NEIGHBOURS = {
+      q: 'wa', w: 'qes', e: 'wrd', r: 'etf', t: 'ryg', y: 'tuh', u: 'yij',
+      i: 'uok', o: 'ipl', p: 'ol', a: 'qsz', s: 'awdx', d: 'sefc', f: 'drgv',
+      g: 'ftvh', h: 'gybn', j: 'hunm', k: 'jim', l: 'kop', z: 'asx',
+      x: 'zsdc', c: 'xdfv', v: 'cfgb', b: 'vghn', n: 'bhjm', m: 'njk',
+    };
+
+    /* Damerau–Levenshtein: plain edit distance plus transposition, because
+       swapping two letters is one slip of the fingers, not two errors */
+    const distance = (a, b) => {
+      if (a === b) return 0;
+      let prev2 = [];
+      let prev = [...Array(b.length + 1).keys()];
+      let row = [];
+      for (let i = 1; i <= a.length; i++) {
+        row = [i];
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          let d = Math.min(row[j - 1] + 1, prev[j] + 1, prev[j - 1] + cost);
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            d = Math.min(d, prev2[j - 2] + 1);
+          }
+          row[j] = d;
+        }
+        prev2 = prev;
+        prev = row;
+      }
+      return prev[b.length];
+    };
+
+    /* how far a correction may stray before it stops being a typo fix */
+    const tolerance = (len) => (len <= 5 ? 1 : len <= 8 ? 2 : 3);
+
+    const buildWave = (word, kind) => {
+      const out = [];
+      const add = (w) => {
+        if (w.length >= 3 && w !== word && !out.some((c) => c.word === w)) out.push({ word: w, kind });
+      };
+      if (kind === 'edit') {
+        for (let i = 0; i < word.length - 1; i++) {
+          add(word.slice(0, i) + word[i + 1] + word[i] + word.slice(i + 2));
+        }
+        for (let i = 0; i < word.length; i++) add(word.slice(0, i) + word.slice(i + 1));
+      } else {
+        for (let i = 0; i < word.length; i++) {
+          for (const c of NEIGHBOURS[word[i]] || '') add(word.slice(0, i) + c + word.slice(i + 1));
+        }
+      }
+      return out.slice(0, 18);
+    };
+
+    /* progressively shorter stems — `options[prefix]=last` means the endpoint
+       still matches these forward, so they recover words that lost a letter */
+    const buildStems = (word) =>
+      [word.slice(0, -2), word.slice(0, Math.max(3, word.length - 3))]
+        .filter((w, i, a) => w.length >= 3 && a.indexOf(w) === i)
+        .map((w) => ({ word: w, kind: 'stem' }));
+
+    const probe = async (q, signal) => {
+      const url =
+        `${root}search/suggest.json?q=${encodeURIComponent(q)}` +
+        '&resources[type]=product&resources[limit]=3';
+      const res = await fetch(url, { signal });
+      if (!res.ok) return [];
+      const data = await res.json();
+      return data?.resources?.results?.products || [];
+    };
+
+    /* the closest real catalogue word to what was typed — this is both the
+       sanity check on a stem guess and the nicer term to show the shopper */
+    const closestWord = (typed, products) => {
+      let best = null;
+      products.forEach((p) => {
+        String(p.title || '')
+          .toLowerCase()
+          .split(/[^\p{L}\p{N}]+/u)
+          .forEach((w) => {
+            if (w.length < 3) return;
+            const d = distance(typed, w);
+            if (!best || d < best.d) best = { word: w, d };
+          });
+      });
+      return best;
+    };
+
+    const repair = async (query, signal) => {
+      if (repairCache.has(query)) return repairCache.get(query);
+
+      const words = query.split(/\s+/).filter(Boolean);
+      let target = 0;
+      words.forEach((w, i) => { if (w.length > words[target].length) target = i; });
+      const typed = (words[target] || '').toLowerCase();
+
+      let verdict = null;
+      if (typed.length >= REPAIR_MIN && /^[\p{L}]+$/u.test(typed)) {
+        const waves = [
+          [...buildWave(typed, 'edit'), ...buildStems(typed)],
+          buildWave(typed, 'key'),
+        ];
+        const tol = tolerance(typed.length);
+
+        for (const wave of waves) {
+          const rebuilt = wave.map((c) => words.map((w, i) => (i === target ? c.word : w)).join(' '));
+          const tried = await Promise.all(
+            wave.map(async (c, i) => {
+              try { return { ...c, rank: i, products: await probe(rebuilt[i], signal) }; }
+              catch { return { ...c, rank: i, products: [] }; }
+            })
+          );
+          if (signal.aborted) return null;
+
+          const scored = tried
+            .filter((t) => t.products.length)
+            .map((t) => {
+              const near = closestWord(typed, t.products);
+              return { ...t, fit: near ? near.d : 99, term: near && near.d <= tol ? near.word : t.word };
+            })
+            /* a one-edit variant that returns products is evidence enough; a
+               stem is a much looser guess, so it has to land near the word */
+            .filter((t) => t.kind !== 'stem' || t.fit <= tol);
+
+          scored.sort((a, b) => a.fit - b.fit || b.products.length - a.products.length || a.rank - b.rank);
+          const win = scored[0];
+          if (win) {
+            verdict = { term: win.term, query: words.map((w, i) => (i === target ? win.term : w)).join(' ') };
+            break;
+          }
+        }
+      }
+
+      repairCache.set(query, verdict);
+      return verdict;
+    };
+
+    /* the search page reuses this for its own empty state */
+    window.Aura = window.Aura || {};
+    window.Aura.repairQuery = (q) => repair(q.trim(), new AbortController().signal);
+
     /* ---- fetch ---- */
     let controller = null;
     let seq = 0;
+    let literalFor = ''; /* query the shopper insisted on, typo and all */
+    let activeFix = null;
 
-    const run = debounce(async () => {
-      const q = input.value.trim();
-      if (clearBtn) clearBtn.hidden = !q;
-      if (q.length < 2) {
-        controller?.abort();
-        showIdle();
-        return;
-      }
+    const fetchSuggest = async (q, signal) => {
+      const url =
+        `${root}search/suggest.json?q=${encodeURIComponent(q)}` +
+        '&resources[type]=product,query&resources[limit]=6' +
+        '&resources[options][unavailable_products]=last';
+      const res = await fetch(url, { signal });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const r = data?.resources?.results || {};
+      return { products: r.products || [], queries: r.queries || [] };
+    };
+
+    const search = async (q) => {
       /* drop the in-flight request — a stale response must never overwrite a
          newer one, which is the classic type-ahead race */
       controller?.abort();
       controller = new AbortController();
+      const signal = controller.signal;
       const mine = ++seq;
+      activeFix = null;
       showState('Searching…', true);
       try {
-        const url =
-          `${root}search/suggest.json?q=${encodeURIComponent(q)}` +
-          '&resources[type]=product,query&resources[limit]=6' +
-          '&resources[options][unavailable_products]=last';
-        const res = await fetch(url, { signal: controller.signal });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        let { products, queries } = await fetchSuggest(q, signal);
         if (mine !== seq) return; // superseded while parsing
-        const r = data?.resources?.results || {};
-        showResults(r.products || [], r.queries || [], q);
+
+        let typo = null;
+        if (!products.length && !queries.length && literalFor !== q) {
+          showState('Checking the spelling…', true);
+          const fix = await repair(q, signal);
+          if (mine !== seq) return;
+          if (fix) {
+            const retry = await fetchSuggest(fix.query, signal);
+            if (mine !== seq) return;
+            if (retry.products.length || retry.queries.length) {
+              products = retry.products;
+              queries = retry.queries;
+              typo = q;
+              activeFix = fix;
+              q = fix.query;
+            }
+          }
+        }
+        showResults(products, queries, q, typo);
       } catch (err) {
         if (err.name === 'AbortError') return; // superseded, not a failure
         console.error('[aura] search failed', err);
         showState('Search is unavailable right now. Press Enter to search the full store.');
       }
+    };
+
+    const run = debounce(() => {
+      const q = input.value.trim();
+      if (clearBtn) clearBtn.hidden = !q;
+      if (q.length < 2) {
+        controller?.abort();
+        activeFix = null;
+        showIdle();
+        return;
+      }
+      search(q);
     }, 220);
 
     input?.addEventListener('input', run);
@@ -538,6 +736,8 @@
     clearBtn?.addEventListener('click', () => {
       input.value = '';
       clearBtn.hidden = true;
+      literalFor = '';
+      activeFix = null;
       showIdle();
       input.focus();
     });
@@ -548,11 +748,30 @@
         showIdle();
         return;
       }
+      /* "search instead for …" — honour the typed words and stop repairing
+         this exact query, so the shopper is never overruled twice */
+      const literal = e.target.closest('[data-search-literal]');
+      if (literal) {
+        const raw = literal.getAttribute('data-search-literal');
+        literalFor = raw;
+        input.value = raw;
+        search(raw);
+        return;
+      }
       const hit = e.target.closest('[data-search-hit]');
       if (hit) recentAdd(input.value);
     });
 
-    form?.addEventListener('submit', () => recentAdd(input.value));
+    /* Enter on a corrected query would otherwise land on an empty results
+       page, which throws away the fix we just found */
+    form?.addEventListener('submit', (e) => {
+      const q = input.value.trim();
+      recentAdd(q);
+      if (activeFix && q && q !== activeFix.query && literalFor !== q) {
+        e.preventDefault();
+        window.location.href = `${root}search?q=${encodeURIComponent(activeFix.query)}`;
+      }
+    });
 
     /* ---- keyboard ---- */
     let activeIndex = -1;
@@ -586,6 +805,30 @@
     new MutationObserver(() => { activeIndex = -1; }).observe(results, { childList: true });
 
     showIdle();
+  }
+
+  /* ======================================================================
+     0f. "Did you mean" on the search results page
+
+     The overlay repairs a typo before the shopper ever leaves, but a query
+     typed straight into the address bar or submitted from an older page can
+     still land on an empty results page. Same repair, offered as a link.
+     ====================================================================== */
+
+  const didYouMean = $('[data-search-didyoumean]');
+  if (didYouMean && window.Aura?.repairQuery) {
+    const typed = didYouMean.getAttribute('data-query') || '';
+    window.Aura.repairQuery(typed)
+      .then((fix) => {
+        if (!fix) return;
+        const link = document.createElement('a');
+        link.href = `${window.Aura?.rootUrl || '/'}search?q=${encodeURIComponent(fix.query)}`;
+        link.textContent = fix.query; /* built from typed words — set as text, never markup */
+        link.style.cssText = 'font-weight:700;text-decoration:underline;text-underline-offset:3px';
+        didYouMean.textContent = 'Did you mean ';
+        didYouMean.append(link, '?');
+      })
+      .catch(() => {}); /* a failed guess just leaves the static advice in place */
   }
 
   /* ======================================================================

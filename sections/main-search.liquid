@@ -58,7 +58,14 @@
         <div class="card empty-state" style="margin-top: 18px">
           <span class="chip">No results</span>
           <h2>Nothing matched &ldquo;{{ search.terms | escape }}&rdquo;</h2>
-          <p>Check the spelling, try a shorter word, or browse everything.</p>
+          {%- comment -%}
+            aura-plus.js looks for a near-miss spelling here and, when it finds
+            one, swaps this copy for a "did you mean" link. The static text
+            below is what everyone without JS keeps.
+          {%- endcomment -%}
+          <p data-search-didyoumean data-query="{{ search.terms | escape }}">
+            Check the spelling, try a shorter word, or browse everything.
+          </p>
           <a class="btn" href="{{ routes.all_products_collection_url }}">Shop all products</a>
         </div>
       {%- endif -%}

@@ -1364,6 +1364,33 @@ summary:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; bord
 }
 .search-panel__all:hover { transform: translateY(-2px); }
 .search-panel__all.is-active { outline: 2px solid var(--pop); outline-offset: 2px; }
+/* spelling-fix notice — states what was searched instead, and always keeps
+   the way back to the words the shopper actually typed */
+.search-panel__fix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 14px;
+  margin-bottom: 6px;
+  border-radius: calc(var(--radius-inner) + 4px);
+  background: var(--tile);
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.search-panel__fix b { color: var(--ink); font-weight: 700; }
+.search-panel__fix button {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.search-panel__fix button:hover { color: var(--ink); }
+
 .search-panel__state { padding: 44px 12px; color: var(--ink-2); font-size: 14px; }
 .search-panel__state .spinner { margin: 0 auto 14px; }
 .search-panel__recent-clear {
