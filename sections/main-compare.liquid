@@ -1,0 +1,71 @@
+{%- comment -%}
+  sections/main-compare.liquid — the full comparison page.
+
+  The tray is for deciding in the moment; this is for sending the decision to
+  someone else. It reads ?items=handle,handle from the address bar first and
+  falls back to this browser's saved list, so a link works on a device that has
+  never seen the list — which localStorage alone can never do.
+
+  Both surfaces render through the same JS builder, so the table cannot drift
+  between them.
+
+  Give a page the handle `compare` and this template to hang it on a real URL.
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+<div class="section">
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title,
+      subtitle: section.settings.subtitle
+    -%}
+
+    {%- if settings.compare_enable -%}
+      <div class="card cp-page" data-compare-page>
+        <div class="cp-page__body cp-table-wrap" data-compare-page-body>
+          <div class="modal__loading"><div class="spinner"></div></div>
+        </div>
+
+        <div class="cp-page__foot">
+          <div class="cp-share" data-compare-share>
+            <span class="cp-share__label">{%- render 'icon', name: 'link', size: 14 -%} Share this comparison</span>
+            <div class="share__link">
+              <input class="share__link-input" type="text" readonly value="" data-compare-share-url aria-label="Link to this comparison">
+              <button class="share__copy" type="button" data-compare-share-copy>
+                <span class="share__copy-check" aria-hidden="true">{%- render 'icon', name: 'check', size: 14 -%}</span>
+                <span>Copy</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cp-page__actions">
+            <a class="btn btn--outline" href="{{ routes.all_products_collection_url }}">Keep shopping</a>
+            <button class="btn--ghost" type="button" data-compare-page-clear>Clear my list</button>
+          </div>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="card empty-state">
+        <span class="chip">Compare</span>
+        <h2>Compare is switched off</h2>
+        <p>Turn it on in Theme settings → Wishlist &amp; compare.</p>
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Compare page",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "Side by side" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Compare" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle", "default": "Everything you picked, in one table. Send the link to whoever you are deciding with." },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 28 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 48 }
+  ]
+}
+{% endschema %}

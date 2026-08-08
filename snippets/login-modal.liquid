@@ -1,0 +1,177 @@
+{%- comment -%}
+  Sign-in / create-account modal.
+
+  What Shopify actually allows, and why this is shaped the way it is:
+
+  Only the email + password pair can live inside the theme — those are the
+  `customer_login` and `create_customer` form objects. Google, Apple, Facebook
+  and Shop sign-in are never theme-side: on new customer accounts they are the
+  provider buttons on Shopify's own hosted login screen, and on classic accounts
+  they come from an app. Shopify's login page also refuses to be framed, so it
+  cannot be embedded here.
+
+  So the express buttons are links, pointed at the hosted login by default (the
+  screen where those providers really live) and overridable per provider for
+  merchants running an app that hands out a direct OAuth URL. That keeps the
+  modal honest: every button goes somewhere that works.
+
+  The forms post normally rather than over fetch — Shopify's customer endpoints
+  answer with redirects, not JSON, so an error has to be re-rendered by the
+  full login page. `return_to` brings the shopper back where they were.
+{%- endcomment -%}
+{%- if settings.login_popup_enable and shop.customer_accounts_enabled -%}
+  {%- liquid
+    assign hosted = routes.account_login_url
+
+    comment
+      New customer accounts route sign-in through Shopify's hosted screen, where
+      email-code, Shop, Google and the rest actually live. On that setup the
+      classic `customer_login` password form is dead markup — Shopify never
+      accepts it — so the modal drops the password fields entirely rather than
+      showing a form that silently fails. Classic accounts keep the full form.
+    endcomment
+    assign hosted_auth = false
+    if hosted contains 'customer_authentication'
+      assign hosted_auth = true
+    endif
+
+    assign any_express = false
+    if settings.login_show_shop or settings.login_show_google or settings.login_show_apple or settings.login_show_facebook
+      assign any_express = true
+    endif
+  -%}
+  <div id="login-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
+    <div class="modal__scrim"></div>
+    <div class="modal__card modal__card--auth">
+      <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+        {%- render 'icon', name: 'close', size: 16 -%}
+      </button>
+
+      <div class="authbox">
+        {%- if settings.login_kicker != blank -%}
+          <span class="chip chip--lime">{{ settings.login_kicker | escape }}</span>
+        {%- endif -%}
+        <h2 class="authbox__title" id="login-modal-title" data-auth-title>Welcome back</h2>
+        <p class="authbox__sub" data-auth-sub>Sign in to track orders, save your wishlist and check out faster.</p>
+
+        {%- unless hosted_auth -%}
+          <div class="authbox__tabs" role="tablist" aria-label="Account">
+            <button type="button" role="tab" aria-selected="true" data-auth-tab="signin" class="is-active">Sign in</button>
+            <button type="button" role="tab" aria-selected="false" data-auth-tab="register">Create account</button>
+            <span class="authbox__tabs-ink" aria-hidden="true"></span>
+          </div>
+        {%- endunless -%}
+
+        {%- if any_express -%}
+          <div class="authbox__express">
+            {%- if settings.login_show_shop -%}
+              <a class="expressbtn" href="{{ settings.login_url_shop | default: hosted }}">
+                {%- render 'icon', name: 'shop-bag', size: 17 -%}<span>Continue with Shop</span>
+              </a>
+            {%- endif -%}
+            {%- if settings.login_show_google -%}
+              <a class="expressbtn" href="{{ settings.login_url_google | default: hosted }}">
+                {%- render 'icon', name: 'google', size: 17 -%}<span>Continue with Google</span>
+              </a>
+            {%- endif -%}
+            {%- if settings.login_show_apple -%}
+              <a class="expressbtn" href="{{ settings.login_url_apple | default: hosted }}">
+                {%- render 'icon', name: 'apple', size: 17 -%}<span>Continue with Apple</span>
+              </a>
+            {%- endif -%}
+            {%- if settings.login_show_facebook -%}
+              <a class="expressbtn" href="{{ settings.login_url_facebook | default: hosted }}">
+                {%- render 'icon', name: 'facebook', size: 17 -%}<span>Continue with Facebook</span>
+              </a>
+            {%- endif -%}
+          </div>
+          {%- unless hosted_auth and any_express == false -%}
+            <div class="authbox__or"><span>or use your email</span></div>
+          {%- endunless -%}
+        {%- endif -%}
+
+        {%- if hosted_auth -%}
+          {%- comment -%}
+            One button, because Shopify owns the rest of this flow. It sends a
+            one-time code to the address — no password to create or remember.
+          {%- endcomment -%}
+          <a class="btn btn--lime btn--lg btn--full" href="{{ hosted }}">
+            {%- render 'icon', name: 'mail-open', size: 16 -%} Continue with email
+          </a>
+          <p class="authbox__aux">
+            We'll email you a one-time code — no password needed.
+          </p>
+        {%- else -%}
+
+        {%- comment -%} ---------- sign in ---------- {%- endcomment -%}
+        <div data-auth-pane="signin">
+          {%- form 'customer_login', novalidate: 'novalidate', class: 'authbox__form' -%}
+            <input type="hidden" name="return_to" value="" data-auth-return>
+            <div class="field">
+              <label for="lm-email">Email</label>
+              <input class="input" id="lm-email" type="email" name="customer[email]" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="lm-pass">Password</label>
+              <input class="input" id="lm-pass" type="password" name="customer[password]" autocomplete="current-password" required placeholder="••••••••">
+            </div>
+            <button class="btn btn--lime btn--lg btn--full" type="submit">
+              Sign in {%- render 'icon', name: 'arrow-right', size: 15 -%}
+            </button>
+          {%- endform -%}
+          <p class="authbox__aux">
+            <a href="{{ routes.account_recover_url | default: '/account/login#recover' }}">Forgot your password?</a>
+          </p>
+        </div>
+
+        {%- comment -%} ---------- register ---------- {%- endcomment -%}
+        <div data-auth-pane="register" hidden>
+          {%- form 'create_customer', novalidate: 'novalidate', class: 'authbox__form' -%}
+            <div class="authbox__row">
+              <div class="field">
+                <label for="lm-first">First name</label>
+                <input class="input" id="lm-first" type="text" name="customer[first_name]" autocomplete="given-name">
+              </div>
+              <div class="field">
+                <label for="lm-last">Last name</label>
+                <input class="input" id="lm-last" type="text" name="customer[last_name]" autocomplete="family-name">
+              </div>
+            </div>
+            <div class="field">
+              <label for="lm-remail">Email</label>
+              <input class="input" id="lm-remail" type="email" name="customer[email]" autocomplete="email" required placeholder="you@example.com">
+            </div>
+            <div class="field">
+              <label for="lm-rpass">Password</label>
+              <input class="input" id="lm-rpass" type="password" name="customer[password]" autocomplete="new-password" required placeholder="At least 5 characters">
+            </div>
+            {%- if settings.login_marketing_optin -%}
+              <label class="authbox__check">
+                <input type="checkbox" name="customer[accepts_marketing]" value="true">
+                <span>{{ settings.login_marketing_text | default: 'Email me about new arrivals and offers.' | escape }}</span>
+              </label>
+            {%- endif -%}
+            <button class="btn btn--lg btn--full" type="submit">
+              Create account {%- render 'icon', name: 'arrow-right', size: 15 -%}
+            </button>
+          {%- endform -%}
+          <p class="authbox__aux">
+            By creating an account you agree to our
+            <a href="{{ settings.login_terms_url | default: '/policies/terms-of-service' }}">terms</a> and
+            <a href="{{ settings.login_privacy_url | default: '/policies/privacy-policy' }}">privacy policy</a>.
+          </p>
+        </div>
+        {%- endif -%}
+
+        {%- if settings.login_perks != blank -%}
+          <ul class="authbox__perks">
+            {%- assign perks = settings.login_perks | split: ',' -%}
+            {%- for perk in perks limit: 4 -%}
+              <li>{%- render 'icon', name: 'check', size: 13 -%}{{ perk | strip | escape }}</li>
+            {%- endfor -%}
+          </ul>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}

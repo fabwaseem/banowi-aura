@@ -1,0 +1,119 @@
+{%- comment -%}
+  sections/video.liquid — a poster that opens a video lightbox.
+
+  Two shapes: a contained card that sits in the grid like every other section,
+  and a full-bleed band for when the footage is the point.
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+{%- endstyle -%}
+
+{%- liquid
+  assign has_video = false
+  if section.settings.video != blank or section.settings.video_url != blank
+    assign has_video = true
+  endif
+  assign is_full = false
+  if section.settings.width == 'full'
+    assign is_full = true
+  endif
+-%}
+<div class="section">
+  {%- comment -%}
+    The heading always sits in the container; only the media escapes it, so a
+    full-bleed video does not drag its own title out to the viewport edge.
+  {%- endcomment -%}
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title,
+      subtitle: section.settings.subtitle
+    -%}
+  </div>
+
+  {%- if has_video -%}
+    {%- if is_full -%}
+      <div class="video-sec video-sec--full reveal">
+        {%- render 'video-embed',
+          video: section.settings.video,
+          video_url: section.settings.video_url,
+          image: section.settings.poster,
+          uid: section.id,
+          ratio: section.settings.ratio,
+          label: section.settings.title,
+          caption: section.settings.caption,
+          autoplay: section.settings.autoplay,
+          sizes: '100vw'
+        -%}
+      </div>
+    {%- else -%}
+      <div class="container">
+        <div class="video-sec reveal">
+          {%- render 'video-embed',
+            video: section.settings.video,
+            video_url: section.settings.video_url,
+            image: section.settings.poster,
+            uid: section.id,
+            ratio: section.settings.ratio,
+            label: section.settings.title,
+            caption: section.settings.caption,
+            autoplay: section.settings.autoplay,
+            sizes: '(min-width: 1500px) 1440px, 94vw'
+          -%}
+        </div>
+      </div>
+    {%- endif -%}
+  {%- elsif request.design_mode -%}
+    <div class="container">
+      <div class="card empty-state">
+        <span class="chip">Video</span>
+        <h2>Pick a video</h2>
+        <p>Upload one to Shopify, or paste a YouTube or Vimeo link.</p>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Video",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "title", "label": "Title", "default": "See it in action" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle" },
+    { "type": "header", "content": "Video" },
+    { "type": "video", "id": "video", "label": "Shopify-hosted video", "info": "Best quality and no third-party cookies. Takes priority over the link below." },
+    { "type": "video_url", "id": "video_url", "label": "Or a link", "accept": ["youtube", "vimeo"] },
+    { "type": "image_picker", "id": "poster", "label": "Poster image", "info": "Nothing loads until the play button is pressed, so this is what the section weighs." },
+    { "type": "text", "id": "caption", "label": "Caption" },
+    { "type": "checkbox", "id": "autoplay", "label": "Play as soon as the lightbox opens", "default": true, "info": "Starts muted, which is the only way browsers allow it." },
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "width",
+      "label": "Width",
+      "options": [
+        { "value": "contained", "label": "Contained" },
+        { "value": "full", "label": "Full bleed" }
+      ],
+      "default": "contained"
+    },
+    {
+      "type": "select",
+      "id": "ratio",
+      "label": "Shape",
+      "options": [
+        { "value": "wide", "label": "Widescreen 16:9" },
+        { "value": "cinema", "label": "Cinematic 21:9" },
+        { "value": "square", "label": "Square" },
+        { "value": "tall", "label": "Portrait 4:5" }
+      ],
+      "default": "wide"
+    },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 24 }
+  ],
+  "presets": [{ "name": "Video" }]
+}
+{% endschema %}

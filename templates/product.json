@@ -21,9 +21,19 @@
             "title": "Shipping & returns",
             "content": "<p>Nationwide delivery in 2–5 working days. 7-day easy returns on unused items in original packaging.</p>"
           }
-        }
+        },
+        "ask": { "type": "ask", "settings": {} }
       },
-      "block_order": ["trust_cod", "trust_returns", "trust_checked", "shipping"],
+      "block_order": ["trust_cod", "trust_returns", "trust_checked", "shipping", "ask"],
+      "settings": {}
+    },
+    "bundle": {
+      "type": "product-bundle",
+      "blocks": {
+        "b1": { "type": "item", "settings": {} },
+        "b2": { "type": "item", "settings": {} }
+      },
+      "block_order": ["b1", "b2"],
       "settings": {}
     },
     "complementary": {
@@ -41,6 +51,7 @@
   },
   "order": [
     "main",
+    "bundle",
     "complementary",
     "related",
     "recent"

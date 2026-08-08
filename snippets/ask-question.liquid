@@ -1,0 +1,91 @@
+{%- comment -%}
+  "Ask a question" — a trigger in the buy box and the modal behind it.
+
+  Uses Shopify's own `contact` form, so answers land in the shop's email exactly
+  like the contact page. The product title and URL ride along in the body rather
+  than as separate fields: Shopify only emails `body`, `email`, `name` and
+  `phone`, so anything put in a custom field would be silently dropped.
+
+  Shopify answers a contact post with a redirect back to the same path carrying
+  ?contact_posted=true — which is why the success state is read off the URL and
+  the modal re-opens itself after the round trip.
+
+  Accepts: product, block
+{%- endcomment -%}
+{%- if product != blank -%}
+  <button class="askq__trigger" type="button" data-drawer-open="ask-question-modal" {{ block.shopify_attributes }}>
+    {%- render 'icon', name: 'help', size: 15 -%}
+    <span>{{ block.settings.label | default: 'Ask a question' | escape }}</span>
+  </button>
+
+  <div id="ask-question-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="askq-title">
+    <div class="modal__scrim"></div>
+    <div class="modal__card modal__card--auth">
+      <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+        {%- render 'icon', name: 'close', size: 16 -%}
+      </button>
+
+      <div class="authbox askq">
+        <span class="chip">{{ block.settings.kicker | default: 'We reply fast' | escape }}</span>
+        <h2 class="authbox__title" id="askq-title">{{ block.settings.heading | default: 'Ask about this product' | escape }}</h2>
+        <p class="authbox__sub">
+          {{ block.settings.blurb | default: "Sizing, delivery, compatibility — anything. We'll email you back." | escape }}
+        </p>
+
+        <div class="askq__product">
+          {%- if product.featured_media -%}
+            <span class="askq__thumb tile">
+              {{ product.featured_media | image_url: width: 120 | image_tag: loading: 'lazy', widths: '60,120', sizes: '48px', alt: '' }}
+            </span>
+          {%- endif -%}
+          <span class="askq__name">{{ product.title | escape | truncate: 64 }}</span>
+        </div>
+
+        {%- if request.design_mode == false and contact_posted == true -%}
+          <p class="form-status form-status--ok" role="status">Thanks — we've got your question and will reply by email.</p>
+        {%- endif -%}
+
+        {%- form 'contact', class: 'authbox__form', id: 'askq-form' -%}
+          <div class="authbox__row">
+            <div class="field">
+              <label for="askq-name">Name</label>
+              <input class="input" id="askq-name" type="text" name="contact[name]" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="askq-email">Email</label>
+              <input class="input" id="askq-email" type="email" name="contact[email]" autocomplete="email" required>
+            </div>
+          </div>
+          {%- if block.settings.show_phone -%}
+            <div class="field">
+              <label for="askq-phone">Phone <span class="personalize__req personalize__req--soft">optional</span></label>
+              <input class="input" id="askq-phone" type="tel" name="contact[phone]" autocomplete="tel">
+            </div>
+          {%- endif -%}
+          <div class="field">
+            <label for="askq-body">Your question</label>
+            <textarea class="textarea" id="askq-body" name="contact[body]" required style="min-height: 110px" placeholder="e.g. Does this fit a standard desk?"></textarea>
+          </div>
+          {%- comment -%}
+            The product is appended to the body on submit rather than typed into
+            the textarea up front, so the shopper is not editing boilerplate.
+          {%- endcomment -%}
+          <input type="hidden" data-askq-context value="{{ product.title | escape }} — {{ shop.url }}{{ product.url }}">
+          <button class="btn btn--lime btn--lg btn--full" type="submit">
+            Send question {%- render 'icon', name: 'arrow-right', size: 15 -%}
+          </button>
+        {%- endform -%}
+
+        {%- if settings.whatsapp_enable and block.settings.show_whatsapp -%}
+          {%- capture q_msg -%}Hi {{ shop.name }}! I have a question about *{{ product.title }}*.
+Link: {{ shop.url }}{{ product.url }}{%- endcapture -%}
+          {%- capture q_href -%}{%- render 'whatsapp-url', message: q_msg -%}{%- endcapture -%}
+          <div class="authbox__or"><span>or message us</span></div>
+          <a class="btn btn--wa btn--full" href="{{ q_href | strip }}" target="_blank" rel="noopener noreferrer">
+            {%- render 'icon', name: 'whatsapp', size: 16 -%} Ask on WhatsApp
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+{%- endif -%}

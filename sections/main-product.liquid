@@ -23,7 +23,7 @@
       <span aria-current="page">{{ product.title | escape }}</span>
     </nav>
 
-    <div class="pdp" data-product-form>
+    <div class="pdp pdp--{{ section.settings.pdp_layout }}" data-product-form>
       <script type="application/json" data-variants-json>
         {{ product.variants | json }}
       </script>
@@ -41,12 +41,7 @@
             {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
           {%- endif -%}
           <div class="pcard__badges" style="top: 16px; left: 16px">
-            {%- if product.available == false -%}
-              <span class="badge badge--soldout">Sold out</span>
-            {%- elsif on_sale -%}
-              {%- assign pct = variant.compare_at_price | minus: variant.price | times: 100 | divided_by: variant.compare_at_price -%}
-              <span class="badge badge--sale">-{{ pct }}%</span>
-            {%- endif -%}
+            {%- render 'product-badges', product: product, variant: variant, limit: 3 -%}
           </div>
 
           <button class="pdp__share" type="button" data-drawer-open="share-modal" aria-label="Share this product">
@@ -96,6 +91,7 @@
           {%- render 'price', product: product, hide_from: true -%}
         </div>
 
+        {%- render 'sold-count', product: product, variant: variant -%}
         {%- render 'stock-meter', variant: variant, product: product -%}
 
         {%- form 'product', product, data-ajax-cart: '' -%}
@@ -129,7 +125,28 @@
             </div>
           {%- endunless -%}
 
+          {%- comment -%}
+            Countdown before the tiers: the deadline frames the offer, and a
+            timer underneath the price ladder reads as an afterthought.
+          {%- endcomment -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'countdown' -%}
+              {%- render 'product-countdown', product: product, block: block -%}
+            {%- endif -%}
+          {%- endfor -%}
+
+          {%- comment -%}
+            Per-product tiers first; the storewide ladder stands itself down
+            when this product already has blocks of its own.
+          {%- endcomment -%}
           {%- render 'quantity-breaks', product: product, variant: variant, blocks: section.blocks -%}
+          {%- render 'bulk-tiers', product: product, variant: variant, blocks: section.blocks -%}
+
+          {%- render 'personalize-fields',
+            blocks: section.blocks,
+            uid: section.id,
+            heading: section.settings.personalize_heading
+          -%}
 
           <div class="pdp__buy" data-buy-box>
             <div class="qty">
@@ -161,6 +178,11 @@
         <div class="pdp__actions-row">
           {%- render 'wishlist-btn', product: product, style: 'inline' -%}
           {%- render 'compare-btn', product: product, style: 'inline' -%}
+          {%- for block in section.blocks -%}
+            {%- if block.type == 'ask' -%}
+              {%- render 'ask-question', product: product, block: block -%}
+            {%- endif -%}
+          {%- endfor -%}
         </div>
 
         {%- comment -%}
@@ -186,28 +208,18 @@
           {%- endif -%}
         </div>
 
-        <div class="pdp__accordions">
-          {%- if product.description != blank -%}
-            <details open>
-              <summary>Description {% render 'icon', name: 'plus', size: 14 %}</summary>
-              <div class="acc-body rte">{{ product.description }}</div>
-            </details>
-          {%- endif -%}
-          {%- for block in section.blocks -%}
-            {%- if block.type == 'accordion' -%}
-              <details {{ block.shopify_attributes }}>
-                <summary>{{ block.settings.title | escape }} {% render 'icon', name: 'plus', size: 14 %}</summary>
-                <div class="acc-body rte">{{ block.settings.content }}</div>
-              </details>
-            {%- endif -%}
-          {%- endfor -%}
-          {%- if settings.reviews_enable -%}
-            <details id="pdp-reviews">
-              <summary>Reviews {% render 'icon', name: 'plus', size: 14 %}</summary>
-              <div class="acc-body">{%- render 'review-widget', product: product -%}</div>
-            </details>
-          {%- endif -%}
-        </div>
+        {%- comment -%}
+          In the sidebar layout the panels move out of the buy column and run
+          full width under the grid, so the buy box stays short enough to pin.
+        {%- endcomment -%}
+        {%- if section.settings.pdp_layout != 'sidebar' -%}
+          {%- render 'pdp-panels',
+            product: product,
+            blocks: section.blocks,
+            layout: section.settings.info_layout,
+            uid: section.id
+          -%}
+        {%- endif -%}
 
         {%- for block in section.blocks -%}
           {%- if block.type == '@app' -%}
@@ -216,6 +228,17 @@
         {%- endfor -%}
       </div>
     </div>
+
+    {%- if section.settings.pdp_layout == 'sidebar' -%}
+      <div class="card pdp__panels-full">
+        {%- render 'pdp-panels',
+          product: product,
+          blocks: section.blocks,
+          layout: section.settings.info_layout,
+          uid: section.id
+        -%}
+      </div>
+    {%- endif -%}
   </div>
 </div>
 
@@ -241,6 +264,30 @@
 {
   "name": "Product page",
   "settings": [
+    { "type": "header", "content": "Layout" },
+    {
+      "type": "select",
+      "id": "pdp_layout",
+      "label": "Page layout",
+      "options": [
+        { "value": "split", "label": "Split — gallery beside a tall buy column" },
+        { "value": "sidebar", "label": "Sidebar — pinned narrow buy box, details below" }
+      ],
+      "default": "split",
+      "info": "Sidebar gives the gallery more width and moves the description panels to a full-width card underneath."
+    },
+    {
+      "type": "select",
+      "id": "info_layout",
+      "label": "Description, details & reviews",
+      "options": [
+        { "value": "accordions", "label": "Accordions — stacked, all reachable" },
+        { "value": "tabs", "label": "Tabs — one at a time" }
+      ],
+      "default": "accordions",
+      "info": "Tabs fall back to accordions on phones, where a sideways tab strip hides its own options."
+    },
+    { "type": "header", "content": "Buy box" },
     { "type": "checkbox", "id": "show_vendor", "label": "Show vendor", "default": false },
     { "type": "checkbox", "id": "show_dynamic_checkout", "label": "Show dynamic checkout button", "default": false },
     { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp order button", "default": true, "info": "Configure the number and message in Theme settings → WhatsApp." },
@@ -248,6 +295,8 @@
     { "type": "header", "content": "Size guide" },
     { "type": "text", "id": "size_chart_page", "label": "Size guide page handle", "info": "Handle of a page holding the table, e.g. size-guide. Leave blank to hide." },
     { "type": "text", "id": "size_chart_label", "label": "Size guide link label", "default": "Size guide" },
+    { "type": "header", "content": "Personalisation" },
+    { "type": "text", "id": "personalize_heading", "label": "Heading", "default": "Make it yours", "info": "Shown above the personalisation fields. Add them as blocks below." },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 16 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 36 }
   ],
@@ -289,8 +338,61 @@
       "type": "accordion",
       "name": "Accordion",
       "settings": [
+        { "type": "paragraph", "content": "Becomes a tab when the section's layout is set to Tabs." },
         { "type": "text", "id": "title", "label": "Title", "default": "Shipping & returns" },
         { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Nationwide delivery in 2–5 working days. 7-day easy returns.</p>" }
+      ]
+    },
+    {
+      "type": "personalize",
+      "name": "Personalisation field",
+      "limit": 5,
+      "settings": [
+        { "type": "paragraph", "content": "Adds a field to the buy box. Whatever the shopper types arrives on the cart line, the order and the packing slip." },
+        { "type": "text", "id": "label", "label": "Label", "default": "Engraving", "info": "This is also the property name shown on the order, so keep it short and clear." },
+        {
+          "type": "select",
+          "id": "field_type",
+          "label": "Type",
+          "options": [
+            { "value": "text", "label": "Single line" },
+            { "value": "textarea", "label": "Paragraph" },
+            { "value": "select", "label": "Dropdown" },
+            { "value": "checkbox", "label": "Tick box" }
+          ],
+          "default": "text"
+        },
+        { "type": "text", "id": "placeholder", "label": "Placeholder", "default": "Up to 12 characters" },
+        { "type": "text", "id": "options", "label": "Dropdown options", "default": "Gift wrap, Plain box", "info": "Comma separated. Dropdown only." },
+        { "type": "text", "id": "checkbox_value", "label": "Tick box value", "default": "Yes", "info": "What gets recorded on the order when ticked." },
+        { "type": "range", "id": "max_chars", "min": 0, "max": 100, "step": 5, "label": "Character limit", "default": 0, "info": "0 for no limit. Shows a live counter when set." },
+        { "type": "text", "id": "help", "label": "Helper text" },
+        { "type": "checkbox", "id": "required", "label": "Required", "default": false }
+      ]
+    },
+    {
+      "type": "countdown",
+      "name": "Offer countdown",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Set a custom.offer_ends date metafield on a product to give it its own deadline — that always wins over the date below." },
+        { "type": "text", "id": "title", "label": "Title", "default": "Offer ends in" },
+        { "type": "text", "id": "ends_at", "label": "Ends at", "info": "ISO date and time, e.g. 2026-12-31T23:59. Leave blank to rely on the metafield only." },
+        { "type": "text", "id": "expired_text", "label": "Text when it ends", "default": "This offer has ended" }
+      ]
+    },
+    {
+      "type": "ask",
+      "name": "Ask a question",
+      "limit": 1,
+      "settings": [
+        { "type": "paragraph", "content": "Opens a modal with Shopify's contact form. Replies go to the shop's notification email, the same as the contact page." },
+        { "type": "text", "id": "label", "label": "Link label", "default": "Ask a question" },
+        { "type": "text", "id": "kicker", "label": "Kicker", "default": "We reply fast" },
+        { "type": "text", "id": "heading", "label": "Heading", "default": "Ask about this product" },
+        { "type": "text", "id": "blurb", "label": "Blurb", "default": "Sizing, delivery, compatibility — anything. We'll email you back." },
+        { "type": "checkbox", "id": "show_phone", "label": "Ask for a phone number", "default": false },
+        { "type": "checkbox", "id": "show_whatsapp", "label": "Offer WhatsApp too", "default": true }
       ]
     },
     { "type": "@app" }

@@ -177,7 +177,17 @@
         return false;
       }
       closeLayers(); // close quick view before opening the cart
-      await refreshCartUI(true);
+
+      /* What happens next is the merchant's call. 'page' leaves the cart in
+         whatever state it is and navigates, so there is no point re-rendering
+         the drawer first; the other two both need fresh markup. */
+      const after = window.Aura?.afterAdd || 'drawer';
+      if (after === 'page') {
+        window.location.href = `${window.Aura?.rootUrl || '/'}cart`.replace('//cart', '/cart');
+        return true;
+      }
+      await refreshCartUI(after === 'drawer');
+      if (after === 'stay') toast(window.Aura?.addedText || 'Added to cart');
       return true;
     } catch {
       toast('Could not add to cart. Please try again.');
@@ -316,7 +326,7 @@
     apply();
   };
   $$('[data-product-form]').forEach(initProductForm);
-  window.Aura = Object.assign(window.Aura || {}, { initProductForm, addToCart, toast, openLayer, closeLayers, money, lockScroll, unlockScroll });
+  window.Aura = Object.assign(window.Aura || {}, { initProductForm, addToCart, refreshCartUI, toast, openLayer, closeLayers, money, lockScroll, unlockScroll });
 
   /* ---------------- PDP gallery ---------------- */
   const gallery = $('[data-gallery]');

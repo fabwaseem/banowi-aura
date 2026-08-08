@@ -124,6 +124,154 @@
     ]
   },
   {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "action_after_atc",
+        "label": "After adding to cart",
+        "options": [
+          { "value": "drawer", "label": "Open the cart drawer" },
+          { "value": "stay", "label": "Stay put, show a toast" },
+          { "value": "page", "label": "Go to the cart page" }
+        ],
+        "default": "drawer"
+      },
+      { "type": "text", "id": "action_after_atc_text", "label": "Toast text", "default": "Added to cart", "info": "Used by the Stay put option." },
+      { "type": "header", "content": "Gift wrapping" },
+      {
+        "type": "paragraph",
+        "content": "Charged as a real line item, so it is taxed and reported properly. Create a product for it, set its variant to not require shipping, and hide it from every collection and from search."
+      },
+      { "type": "checkbox", "id": "gift_wrap_enable", "label": "Offer gift wrapping", "default": false },
+      { "type": "product", "id": "gift_wrap_product", "label": "Gift wrap product" },
+      { "type": "text", "id": "gift_wrap_label", "label": "Label", "default": "Add gift wrapping" },
+      { "type": "text", "id": "gift_wrap_text", "label": "Description", "default": "Kraft paper, ribbon and a handwritten card." }
+    ]
+  },
+  {
+    "name": "Volume pricing",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "One ladder for the whole store. A product that has its own Volume tier blocks on the product page keeps those instead — a hand-set tier is treated as a deliberate override. Display only: create matching Shopify automatic discounts, or checkout totals will not agree with the page."
+      },
+      { "type": "checkbox", "id": "bulk_enable", "label": "Enable storewide tiers", "default": false },
+      {
+        "type": "select",
+        "id": "bulk_scope",
+        "label": "Applies to",
+        "options": [
+          { "value": "all", "label": "Every product" },
+          { "value": "collection", "label": "One collection" },
+          { "value": "tag", "label": "Products with a tag" }
+        ],
+        "default": "all"
+      },
+      { "type": "collection", "id": "bulk_collection", "label": "Collection" },
+      { "type": "text", "id": "bulk_tag", "label": "Tag", "default": "bulk" },
+      { "type": "header", "content": "Wording" },
+      { "type": "text", "id": "bulk_title", "label": "Title", "default": "Buy more, pay less" },
+      { "type": "text", "id": "bulk_label", "label": "Tier prefix", "default": "Buy" },
+      { "type": "checkbox", "id": "bulk_show_note", "label": "Show the small print", "default": true },
+      { "type": "text", "id": "bulk_note", "label": "Small print", "default": "Discount applies automatically at checkout" },
+      { "type": "checkbox", "id": "bulk_show_unit_price", "label": "Show per-unit price", "default": true },
+      { "type": "checkbox", "id": "bulk_show_total", "label": "Show line total", "default": true },
+      { "type": "header", "content": "Tier 1" },
+      { "type": "range", "id": "bulk_tier_1_qty", "min": 0, "max": 24, "step": 1, "label": "Quantity", "default": 1, "info": "0 to skip this tier." },
+      { "type": "range", "id": "bulk_tier_1_percent", "min": 0, "max": 60, "step": 1, "unit": "%", "label": "Discount", "default": 0 },
+      { "type": "text", "id": "bulk_tier_1_badge", "label": "Badge" },
+      { "type": "header", "content": "Tier 2" },
+      { "type": "range", "id": "bulk_tier_2_qty", "min": 0, "max": 24, "step": 1, "label": "Quantity", "default": 2 },
+      { "type": "range", "id": "bulk_tier_2_percent", "min": 0, "max": 60, "step": 1, "unit": "%", "label": "Discount", "default": 10 },
+      { "type": "text", "id": "bulk_tier_2_badge", "label": "Badge", "default": "Most popular" },
+      { "type": "header", "content": "Tier 3" },
+      { "type": "range", "id": "bulk_tier_3_qty", "min": 0, "max": 24, "step": 1, "label": "Quantity", "default": 3 },
+      { "type": "range", "id": "bulk_tier_3_percent", "min": 0, "max": 60, "step": 1, "unit": "%", "label": "Discount", "default": 15 },
+      { "type": "text", "id": "bulk_tier_3_badge", "label": "Badge" },
+      { "type": "header", "content": "Tier 4" },
+      { "type": "range", "id": "bulk_tier_4_qty", "min": 0, "max": 24, "step": 1, "label": "Quantity", "default": 0 },
+      { "type": "range", "id": "bulk_tier_4_percent", "min": 0, "max": 60, "step": 1, "unit": "%", "label": "Discount", "default": 20 },
+      { "type": "text", "id": "bulk_tier_4_badge", "label": "Badge" }
+    ]
+  },
+  {
+    "name": "Badges",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Shown on product cards and the product page. Order is fixed by importance: Sold out, Pre-order, your custom badge, Sale, then New."
+      },
+      { "type": "header", "content": "Sold out" },
+      { "type": "checkbox", "id": "badge_soldout_enable", "label": "Show", "default": true },
+      { "type": "text", "id": "badge_soldout_text", "label": "Text", "default": "Sold out" },
+      { "type": "header", "content": "Sale" },
+      { "type": "checkbox", "id": "badge_sale_enable", "label": "Show", "default": true },
+      {
+        "type": "select",
+        "id": "badge_sale_style",
+        "label": "Style",
+        "options": [
+          { "value": "percent", "label": "Percent off, e.g. -25%" },
+          { "value": "amount", "label": "Amount off, e.g. -Rs 500" },
+          { "value": "text", "label": "Just a word" }
+        ],
+        "default": "percent"
+      },
+      { "type": "text", "id": "badge_sale_text", "label": "Text", "default": "Sale", "info": "Used when the style is set to Just a word." },
+      { "type": "header", "content": "New" },
+      { "type": "checkbox", "id": "badge_new_enable", "label": "Show", "default": true, "info": "Counted from the product's publish date, so it expires on its own." },
+      { "type": "range", "id": "badge_new_days", "min": 3, "max": 90, "step": 1, "unit": "d", "label": "New for", "default": 21 },
+      { "type": "text", "id": "badge_new_text", "label": "Text", "default": "New" },
+      { "type": "header", "content": "Pre-order" },
+      { "type": "checkbox", "id": "badge_preorder_enable", "label": "Show", "default": false },
+      { "type": "text", "id": "badge_preorder_tag", "label": "Product tag", "default": "preorder", "info": "Any product carrying this tag gets the badge." },
+      { "type": "text", "id": "badge_preorder_text", "label": "Text", "default": "Pre-order" },
+      { "type": "header", "content": "Custom" },
+      { "type": "checkbox", "id": "badge_custom_enable", "label": "Show", "default": false },
+      { "type": "text", "id": "badge_custom_tag", "label": "Product tag", "default": "limited" },
+      { "type": "text", "id": "badge_custom_text", "label": "Text", "default": "Limited" }
+    ]
+  },
+  {
+    "name": "Sold count",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Shows a real number or nothing at all. Aura will not invent one. Set a custom.units_sold metafield on a product, or set custom.stock_start when a batch lands and the figure is worked out from what Shopify has left."
+      },
+      { "type": "checkbox", "id": "sold_count_enable", "label": "Show sold count", "default": false },
+      { "type": "range", "id": "sold_count_min", "min": 1, "max": 100, "step": 1, "label": "Only show above", "default": 10 },
+      { "type": "text", "id": "sold_count_text", "label": "Wording", "default": "[count] sold recently", "info": "[count] is replaced with the number." }
+    ]
+  },
+  {
+    "name": "Sign-in popup",
+    "settings": [
+      { "type": "checkbox", "id": "login_popup_enable", "label": "Open sign-in in a popup", "default": true, "info": "Account links open a modal instead of loading the login page. The full /account pages stay available and are used as the fallback." },
+      { "type": "text", "id": "login_kicker", "label": "Kicker", "default": "Members" },
+      { "type": "text", "id": "login_perks", "label": "Perks", "default": "Track every order, Save your wishlist, Faster checkout", "info": "Comma separated, up to four." },
+      { "type": "header", "content": "Express sign-in" },
+      {
+        "type": "paragraph",
+        "content": "Google, Apple, Facebook and Shop sign-in are never theme-side. On new customer accounts they are the buttons on Shopify's own hosted login screen, so these link there by default. If an app gives you a direct sign-in URL, paste it below and that button will use it instead."
+      },
+      { "type": "checkbox", "id": "login_show_shop", "label": "Show Shop", "default": true },
+      { "type": "url", "id": "login_url_shop", "label": "Shop URL override" },
+      { "type": "checkbox", "id": "login_show_google", "label": "Show Google", "default": true },
+      { "type": "url", "id": "login_url_google", "label": "Google URL override" },
+      { "type": "checkbox", "id": "login_show_apple", "label": "Show Apple", "default": false },
+      { "type": "url", "id": "login_url_apple", "label": "Apple URL override" },
+      { "type": "checkbox", "id": "login_show_facebook", "label": "Show Facebook", "default": false },
+      { "type": "url", "id": "login_url_facebook", "label": "Facebook URL override" },
+      { "type": "header", "content": "Create account" },
+      { "type": "checkbox", "id": "login_marketing_optin", "label": "Show marketing opt-in", "default": true },
+      { "type": "text", "id": "login_marketing_text", "label": "Opt-in text", "default": "Email me about new arrivals and offers." },
+      { "type": "url", "id": "login_terms_url", "label": "Terms link" },
+      { "type": "url", "id": "login_privacy_url", "label": "Privacy link" }
+    ]
+  },
+  {
     "name": "Reviews",
     "settings": [
       { "type": "checkbox", "id": "reviews_enable", "label": "Enable Judge.me reviews", "default": true, "info": "Requires the Judge.me app installed on the store, with its app embed turned on under Theme editor → App embeds. Adds a star badge to product cards and the product page, plus a Reviews accordion on the product page." }

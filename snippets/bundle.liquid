@@ -1,0 +1,80 @@
+{%- comment -%}
+  Buy-together bundle. One add-to-cart, many lines.
+
+  Accepts:
+  - lead:     {Object} optional product that is always ticked and cannot be
+              removed — the PDP's own product, so the bundle always contains
+              the thing the shopper is looking at
+  - picks:    {Array} section blocks of type 'item', each with settings.product
+  - discount: {Number} percent off, 0 for none
+  - uid:      {String} unique id for the checkbox names
+  - cta:      {String} button label
+  - note:     {String} small print
+
+  Merchandising only, exactly like the volume tiers: the maths here has to be
+  backed by a real Shopify automatic discount or the checkout total will not
+  agree with the page. The default note says so.
+{%- endcomment -%}
+{%- liquid
+  assign uid = uid | default: 'bundle'
+  assign pct = discount | default: 0 | at_least: 0 | at_most: 95
+
+  assign count = 0
+  if lead != blank
+    assign count = 1
+  endif
+  for b in picks
+    if b.settings.product != blank
+      unless lead != blank and b.settings.product.id == lead.id
+        assign count = count | plus: 1
+      endunless
+    endif
+  endfor
+-%}
+{%- if count > 1 -%}
+  <div class="bundle" data-bundle data-discount="{{ pct }}">
+    <div class="bundle__items">
+      {%- if lead != blank -%}
+        {%- render 'bundle-item', item: lead, uid: uid, index: 0, is_lead: true, show_plus: false -%}
+      {%- endif -%}
+
+      {%- assign shown = 0 -%}
+      {%- for b in picks -%}
+        {%- assign p = b.settings.product -%}
+        {%- if p != blank -%}
+          {%- unless lead != blank and p.id == lead.id -%}
+            {%- liquid
+              assign shown = shown | plus: 1
+              assign needs_plus = true
+              if lead == blank and shown == 1
+                assign needs_plus = false
+              endif
+            -%}
+            {%- render 'bundle-item', item: p, uid: uid, index: forloop.index, is_lead: false, show_plus: needs_plus -%}
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+
+    <div class="bundle__summary">
+      <div class="bundle__totals">
+        <span class="bundle__count" data-bundle-count>{{ count }} items</span>
+        <span class="bundle__price">
+          <s class="num" data-bundle-was hidden></s>
+          <strong class="num" data-bundle-total>—</strong>
+        </span>
+        <span class="bundle__save" data-bundle-save hidden></span>
+      </div>
+      <button class="btn btn--lime btn--lg bundle__add" type="button" data-bundle-add>
+        <span data-bundle-cta>{{ cta | default: 'Add bundle to cart' | escape }}</span>
+        {%- render 'icon', name: 'arrow-right', size: 15 -%}
+      </button>
+    </div>
+
+    {%- if note != blank -%}
+      <p class="bundle__note">{{ note | escape }}</p>
+    {%- elsif pct > 0 -%}
+      <p class="bundle__note">Bundle discount applies automatically at checkout.</p>
+    {%- endif -%}
+  </div>
+{%- endif -%}

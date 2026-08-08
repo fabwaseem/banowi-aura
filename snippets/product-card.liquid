@@ -31,12 +31,7 @@
     {%- endif -%}
 
     <div class="pcard__badges">
-      {%- if product.available == false -%}
-        <span class="badge badge--soldout">Sold out</span>
-      {%- elsif on_sale -%}
-        {%- assign pct = variant.compare_at_price | minus: variant.price | times: 100 | divided_by: variant.compare_at_price -%}
-        <span class="badge badge--sale">-{{ pct }}%</span>
-      {%- endif -%}
+      {%- render 'product-badges', product: product, variant: variant, limit: 2 -%}
     </div>
 
     {%- render 'wishlist-btn', product: product, style: 'floating' -%}

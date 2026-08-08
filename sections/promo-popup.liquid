@@ -1,0 +1,183 @@
+{%- comment -%}
+  sections/promo-popup.liquid — a campaign popup, separate from the newsletter one.
+
+  Different job, so different rules: this one sells an offer rather than
+  collecting an email. It can carry a discount code the shopper copies, a
+  deadline, and a direct link to the collection it is advertising.
+
+  Triggers are additive — whichever fires first wins: a timer, a scroll depth,
+  or exit intent. Scroll depth is the useful one here, because someone who has
+  read half the page is a different visitor from someone who just arrived.
+
+  It keeps its own memory key, so dismissing the newsletter popup does not also
+  dismiss this, and it stands down whenever another layer is already open —
+  two modals stacked on a first visit is how stores get closed.
+{%- endcomment -%}
+{%- liquid
+  assign show_here = false
+  case section.settings.pages
+    when 'all'
+      assign show_here = true
+    when 'home'
+      if request.page_type == 'index'
+        assign show_here = true
+      endif
+    when 'products'
+      if request.page_type == 'product' or request.page_type == 'collection'
+        assign show_here = true
+      endif
+    when 'cart'
+      if request.page_type == 'cart'
+        assign show_here = true
+      endif
+  endcase
+-%}
+{%- if section.settings.enabled and show_here -%}
+  <div
+    class="modal promo-pop"
+    id="promo-popup"
+    data-autopop
+    data-key="aura:promo:{{ section.settings.memory_key | default: 'v1' | handle }}"
+    data-modal-id="promo-popup"
+    data-delay="{{ section.settings.delay | times: 1000 }}"
+    data-scroll="{{ section.settings.scroll_percent }}"
+    data-exit-intent="{{ section.settings.exit_intent }}"
+    data-remember-days="{{ section.settings.remember_days }}"
+    data-mobile="{{ section.settings.show_mobile }}"
+    aria-hidden="true"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ section.settings.title | escape }}"
+  >
+    <div class="modal__scrim"></div>
+    <div class="modal__card promo-pop__card promo-pop__card--{{ section.settings.layout }}">
+      <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+        {%- render 'icon', name: 'close', size: 16 -%}
+      </button>
+
+      {%- if section.settings.image != blank -%}
+        <div class="promo-pop__media">
+          {{
+            section.settings.image
+            | image_url: width: 900
+            | image_tag: loading: 'lazy', widths: '450,700,900', sizes: '(min-width: 750px) 45vw, 90vw', alt: ''
+          }}
+        </div>
+      {%- endif -%}
+
+      <div class="promo-pop__body">
+        {%- if section.settings.eyebrow != blank -%}
+          <span class="chip chip--lime">{{ section.settings.eyebrow | escape }}</span>
+        {%- endif -%}
+        <h2 class="promo-pop__title">{{ section.settings.title | escape }}</h2>
+        {%- if section.settings.text != blank -%}
+          <div class="rte promo-pop__text">{{ section.settings.text }}</div>
+        {%- endif -%}
+
+        {%- if section.settings.ends_at != blank -%}
+          <div class="promo-pop__clock" data-countdown="{{ section.settings.ends_at }}" data-expire-text="{{ section.settings.expired_text | default: 'This offer has ended' | escape }}">
+            <span class="pcount__unit"><b class="num" data-cd-d>00</b><i>days</i></span>
+            <span class="pcount__unit"><b class="num" data-cd-h>00</b><i>hrs</i></span>
+            <span class="pcount__unit"><b class="num" data-cd-m>00</b><i>min</i></span>
+            <span class="pcount__unit"><b class="num" data-cd-s>00</b><i>sec</i></span>
+          </div>
+        {%- endif -%}
+
+        {%- if section.settings.code != blank -%}
+          {%- comment -%}
+            A code nobody can copy is a code nobody uses. The button writes it to
+            the clipboard and confirms in place — no toast, because the modal is
+            already the thing being looked at.
+          {%- endcomment -%}
+          <button class="promo-pop__code" type="button" data-copy-code="{{ section.settings.code | escape }}">
+            <span class="promo-pop__code-label">{{ section.settings.code_label | default: 'Use code' | escape }}</span>
+            <span class="promo-pop__code-value" data-copy-value>{{ section.settings.code | escape }}</span>
+            <span class="promo-pop__code-hint" data-copy-hint>Tap to copy</span>
+          </button>
+        {%- endif -%}
+
+        {%- if section.settings.cta_link != blank -%}
+          <a class="btn btn--lime btn--lg btn--full" href="{{ section.settings.cta_link }}">
+            {{ section.settings.cta_label | default: 'Shop the offer' | escape }}
+            {%- render 'icon', name: 'arrow-right', size: 15 -%}
+          </a>
+        {%- endif -%}
+
+        {%- if settings.whatsapp_enable and section.settings.show_whatsapp -%}
+          {%- capture pp_msg -%}{{ section.settings.whatsapp_message | default: 'Hi! I would like to use the current offer please.' }}{%- endcapture -%}
+          {%- capture pp_href -%}{%- render 'whatsapp-url', message: pp_msg -%}{%- endcapture -%}
+          <a class="btn btn--wa btn--full" href="{{ pp_href | strip }}" target="_blank" rel="noopener noreferrer">
+            {%- render 'icon', name: 'whatsapp', size: 16 -%} {{ section.settings.whatsapp_label | default: 'Order on WhatsApp' | escape }}
+          </a>
+        {%- endif -%}
+
+        <button type="button" class="news-pop__dismiss" data-drawer-close>
+          {{ section.settings.dismiss_label | default: 'No thanks' | escape }}
+        </button>
+      </div>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Promo popup",
+  "tag": "aside",
+  "settings": [
+    { "type": "checkbox", "id": "enabled", "label": "Enable popup", "default": false },
+    {
+      "type": "paragraph",
+      "content": "Separate from the newsletter popup, with its own memory. If both are enabled, whichever opens first wins and the other stands down for that visit."
+    },
+    { "type": "header", "content": "Content" },
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow", "default": "This week only" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Rs 500 off orders over Rs 4,000" },
+    { "type": "richtext", "id": "text", "label": "Text", "default": "<p>Stock up and save. Applies automatically at checkout.</p>" },
+    { "type": "image_picker", "id": "image", "label": "Image" },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "Layout",
+      "options": [
+        { "value": "split", "label": "Image beside the text" },
+        { "value": "stack", "label": "Image above the text" },
+        { "value": "plain", "label": "Text only" }
+      ],
+      "default": "split"
+    },
+    { "type": "header", "content": "Discount code" },
+    { "type": "text", "id": "code", "label": "Code", "info": "Leave blank to hide. Create the matching discount in Shopify." },
+    { "type": "text", "id": "code_label", "label": "Code label", "default": "Use code" },
+    { "type": "header", "content": "Deadline" },
+    { "type": "text", "id": "ends_at", "label": "Ends at", "info": "ISO date and time, e.g. 2026-12-31T23:59. Leave blank for no timer." },
+    { "type": "text", "id": "expired_text", "label": "Text when it ends", "default": "This offer has ended" },
+    { "type": "header", "content": "Buttons" },
+    { "type": "text", "id": "cta_label", "label": "Button label", "default": "Shop the offer" },
+    { "type": "url", "id": "cta_link", "label": "Button link" },
+    { "type": "text", "id": "dismiss_label", "label": "Dismiss link", "default": "No thanks" },
+    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp button", "default": false },
+    { "type": "text", "id": "whatsapp_label", "label": "WhatsApp button label", "default": "Order on WhatsApp" },
+    { "type": "textarea", "id": "whatsapp_message", "label": "WhatsApp message", "default": "Hi! I would like to use the current offer please." },
+    { "type": "header", "content": "Where" },
+    {
+      "type": "select",
+      "id": "pages",
+      "label": "Show on",
+      "options": [
+        { "value": "all", "label": "Every page" },
+        { "value": "home", "label": "Home only" },
+        { "value": "products", "label": "Product and collection pages" },
+        { "value": "cart", "label": "Cart only" }
+      ],
+      "default": "all"
+    },
+    { "type": "header", "content": "When" },
+    { "type": "range", "id": "delay", "min": 0, "max": 60, "step": 1, "unit": "sec", "label": "Open after", "default": 15, "info": "0 to rely on scroll depth or exit intent only." },
+    { "type": "range", "id": "scroll_percent", "min": 0, "max": 100, "step": 5, "unit": "%", "label": "Or once scrolled past", "default": 45, "info": "0 to switch this trigger off." },
+    { "type": "checkbox", "id": "exit_intent", "label": "Or on exit intent (desktop)", "default": false },
+    { "type": "checkbox", "id": "show_mobile", "label": "Show on mobile", "default": true },
+    { "type": "range", "id": "remember_days", "min": 1, "max": 90, "step": 1, "unit": "d", "label": "Do not ask again for", "default": 7 },
+    { "type": "text", "id": "memory_key", "label": "Campaign key", "default": "v1", "info": "Change this to show the popup again to everyone — useful when you start a new campaign." }
+  ]
+}
+{% endschema %}

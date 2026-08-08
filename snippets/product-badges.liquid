@@ -1,0 +1,94 @@
+{%- comment -%}
+  Every badge a product can carry, decided in one place so a card and the PDP
+  can never disagree about what a product is.
+
+  Accepts:
+  - product: {Object}
+  - variant: {Object} optional — the PDP passes the selected one so the sale
+             maths follows the picker instead of the first variant
+  - limit:   {Number} how many to show, oldest-priority first (default 2)
+
+  Priority is deliberate. Sold out beats everything: no other badge means
+  anything if it cannot be bought. Pre-order comes next because it changes what
+  buying means. Then the merchant's own tag, then Sale, then New — a discount is
+  a stronger reason to click than a publish date.
+
+  New is derived from published_at, so it expires on its own. Pre-order and the
+  custom badge are tag-driven, which is the only signal a merchant can set per
+  product without a metafield definition.
+{%- endcomment -%}
+{%- liquid
+  assign v = variant | default: product.selected_or_first_available_variant
+  assign cap = limit | default: 2
+  assign shown = 0
+
+  assign is_sale = false
+  if v.compare_at_price > v.price and settings.badge_sale_enable
+    assign is_sale = true
+    assign pct = v.compare_at_price | minus: v.price | times: 100 | divided_by: v.compare_at_price
+  endif
+
+  comment
+    published_at is a real date, so "new for N days" needs no upkeep. Shopify
+    has no date-diff filter — subtracting the two epoch seconds does the job.
+  endcomment
+  assign is_new = false
+  if settings.badge_new_enable
+    assign now_s = 'now' | date: '%s' | plus: 0
+    assign pub_s = product.published_at | date: '%s' | plus: 0
+    assign age_days = now_s | minus: pub_s | divided_by: 86400
+    if age_days <= settings.badge_new_days and pub_s > 0
+      assign is_new = true
+    endif
+  endif
+
+  assign tags_down = product.tags | join: ',' | downcase | split: ','
+
+  assign is_preorder = false
+  if settings.badge_preorder_enable
+    assign want = settings.badge_preorder_tag | downcase | strip
+    if want != blank and tags_down contains want
+      assign is_preorder = true
+    endif
+  endif
+
+  assign is_custom = false
+  if settings.badge_custom_enable
+    assign want_c = settings.badge_custom_tag | downcase | strip
+    if want_c != blank and tags_down contains want_c
+      assign is_custom = true
+    endif
+  endif
+-%}
+{%- if product != blank -%}
+  {%- if product.available == false and settings.badge_soldout_enable -%}
+    <span class="badge badge--soldout">{{ settings.badge_soldout_text | default: 'Sold out' | escape }}</span>
+    {%- assign shown = 1 -%}
+  {%- endif -%}
+
+  {%- if is_preorder and shown < cap -%}
+    <span class="badge badge--preorder">{{ settings.badge_preorder_text | default: 'Pre-order' | escape }}</span>
+    {%- assign shown = shown | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if is_custom and shown < cap -%}
+    <span class="badge badge--custom">{{ settings.badge_custom_text | default: 'Limited' | escape }}</span>
+    {%- assign shown = shown | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if is_sale and product.available and shown < cap -%}
+    {%- if settings.badge_sale_style == 'percent' -%}
+      <span class="badge badge--sale">-{{ pct }}%</span>
+    {%- elsif settings.badge_sale_style == 'amount' -%}
+      <span class="badge badge--sale">-{{ v.compare_at_price | minus: v.price | money }}</span>
+    {%- else -%}
+      <span class="badge badge--sale">{{ settings.badge_sale_text | default: 'Sale' | escape }}</span>
+    {%- endif -%}
+    {%- assign shown = shown | plus: 1 -%}
+  {%- endif -%}
+
+  {%- if is_new and product.available and shown < cap -%}
+    <span class="badge badge--new">{{ settings.badge_new_text | default: 'New' | escape }}</span>
+    {%- assign shown = shown | plus: 1 -%}
+  {%- endif -%}
+{%- endif -%}

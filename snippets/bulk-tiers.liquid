@@ -1,0 +1,124 @@
+{%- comment -%}
+  Site-wide volume tiers, configured once in Theme settings.
+
+  The difference from the per-product `qty_break` blocks is only where the
+  numbers come from — the markup, the maths and the styling are shared, so a
+  shopper cannot tell which mechanism produced a ladder. Per-product blocks win
+  where both apply: a tier hand-set on one product is a deliberate override of
+  the storewide default.
+
+  Scope decides which products get a ladder at all: everything, one collection,
+  or anything carrying a tag. Same merchandising caveat as everywhere else — the
+  discount has to exist as a Shopify automatic discount or the checkout total
+  will disagree with the page.
+
+  Accepts: product, variant, blocks (so it can stand down for per-product tiers)
+{%- endcomment -%}
+{%- liquid
+  assign has_own = false
+  for b in blocks
+    if b.type == 'qty_break'
+      assign has_own = true
+      break
+    endif
+  endfor
+
+  assign applies = false
+  if settings.bulk_enable and has_own == false and product != blank
+    case settings.bulk_scope
+      when 'all'
+        assign applies = true
+      when 'collection'
+        if settings.bulk_collection != blank
+          for c in product.collections
+            if c.id == settings.bulk_collection.id
+              assign applies = true
+              break
+            endif
+          endfor
+        endif
+      when 'tag'
+        assign want = settings.bulk_tag | downcase | strip
+        assign tags_down = product.tags | join: ',' | downcase | split: ','
+        if want != blank and tags_down contains want
+          assign applies = true
+        endif
+    endcase
+  endif
+
+  assign v = variant | default: product.selected_or_first_available_variant
+-%}
+{%- if applies and v != blank -%}
+  {%- comment -%}
+    Tiers are read as four fixed slots rather than a repeater, because theme
+    settings have no blocks. A slot with no quantity is simply skipped.
+  {%- endcomment -%}
+  {%- capture tier_rows -%}
+    {%- for i in (1..4) -%}
+      {%- liquid
+        case i
+          when 1
+            assign q = settings.bulk_tier_1_qty
+            assign pc = settings.bulk_tier_1_percent
+            assign bdg = settings.bulk_tier_1_badge
+          when 2
+            assign q = settings.bulk_tier_2_qty
+            assign pc = settings.bulk_tier_2_percent
+            assign bdg = settings.bulk_tier_2_badge
+          when 3
+            assign q = settings.bulk_tier_3_qty
+            assign pc = settings.bulk_tier_3_percent
+            assign bdg = settings.bulk_tier_3_badge
+          when 4
+            assign q = settings.bulk_tier_4_qty
+            assign pc = settings.bulk_tier_4_percent
+            assign bdg = settings.bulk_tier_4_badge
+        endcase
+        assign q = q | plus: 0
+        assign pc = pc | plus: 0
+      -%}
+      {%- if q > 0 -%}
+        {%- liquid
+          assign cut = v.price | times: pc | divided_by: 100
+          assign unit_price = v.price | minus: cut
+          assign line_total = unit_price | times: q
+        -%}
+        <button
+          type="button"
+          class="qbreak{% if bdg != blank %} is-featured{% endif %}{% if q == 1 %} is-active{% endif %}"
+          data-qbreak
+          data-qty="{{ q }}"
+          data-discount="{{ pc }}"
+          role="radio"
+          aria-checked="{% if q == 1 %}true{% else %}false{% endif %}"
+        >
+          {%- if bdg != blank -%}<span class="qbreak__badge">{{ bdg | escape }}</span>{%- endif -%}
+          <span class="qbreak__qty">{{ settings.bulk_label | default: 'Buy' | escape }} {{ q }}</span>
+          {%- if settings.bulk_show_unit_price -%}
+            <span class="qbreak__unit num" data-qbreak-unit>{{ unit_price | money }} <small>/ each</small></span>
+          {%- endif -%}
+          {%- if pc > 0 -%}
+            <span class="qbreak__save num">Save {{ pc }}%</span>
+          {%- else -%}
+            <span class="qbreak__save qbreak__save--muted">Standard price</span>
+          {%- endif -%}
+          {%- if settings.bulk_show_total -%}
+            <span class="qbreak__total num" data-qbreak-total>{{ line_total | money }} total</span>
+          {%- endif -%}
+        </button>
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+
+  {%- if tier_rows contains 'data-qbreak' -%}
+    <div class="qbreaks" data-qbreaks data-unit-price="{{ v.price }}">
+      <div class="qbreaks__head">
+        <span class="qbreaks__title">{{ settings.bulk_title | default: 'Buy more, pay less' | escape }}</span>
+        {%- if settings.bulk_show_note -%}
+          <span class="qbreaks__hint">{{ settings.bulk_note | default: 'Discount applies automatically at checkout' | escape }}</span>
+        {%- endif -%}
+      </div>
+      <div class="qbreaks__list" role="radiogroup" aria-label="Volume pricing">{{ tier_rows }}</div>
+    </div>
+  {%- endif -%}
+{%- endif -%}

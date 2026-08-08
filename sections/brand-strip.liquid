@@ -1,0 +1,170 @@
+{%- comment -%}
+  sections/brand-strip.liquid — the brands you stock, as a logo row.
+
+  Two sources so it does not have to be maintained twice:
+  - Blocks    hand-placed logos with links, for when the artwork matters
+  - Vendors   read straight off the catalogue, linking to each vendor's own
+              listing — nothing to keep in sync as the range changes
+
+  Logos arrive as a mess of aspect ratios and ink weights. The strip normalises
+  them: a fixed optical height, and an optional monochrome treatment that lifts
+  on hover, so one loud logo cannot dominate the row.
+{%- endcomment -%}
+{%- style -%}
+  #shopify-section-{{ section.id }} .section { --pt: {{ section.settings.padding_top }}px; --pb: {{ section.settings.padding_bottom }}px; }
+  #shopify-section-{{ section.id }} .brands { --logo-h: {{ section.settings.logo_height }}px; }
+{%- endstyle -%}
+
+{%- liquid
+  assign logos = section.blocks | where: 'type', 'logo'
+  assign use_vendors = false
+  if section.settings.source == 'vendors'
+    assign use_vendors = true
+  endif
+-%}
+
+<div class="section">
+  <div class="container">
+    {%- render 'section-head',
+      eyebrow: section.settings.eyebrow,
+      title: section.settings.title,
+      subtitle: section.settings.subtitle
+    -%}
+  </div>
+
+  {%- capture strip_items -%}
+    {%- if use_vendors -%}
+      {%- comment -%}
+        Shopify has no vendor list object, so the vendors are gathered from a
+        collection's products and de-duplicated against a running string.
+      {%- endcomment -%}
+      {%- liquid
+        assign pool = section.settings.vendor_collection | default: collections.all
+        assign seen = ','
+      -%}
+      {%- for p in pool.products limit: 120 -%}
+        {%- liquid
+          assign v = p.vendor | strip
+          assign token = ',' | append: v | append: ','
+        -%}
+        {%- if v != blank -%}
+          {%- unless seen contains token -%}
+            {%- assign seen = seen | append: v | append: ',' -%}
+            <a class="brands__item brands__item--text" href="{{ routes.all_products_collection_url }}?filter.p.vendor={{ v | url_encode }}">
+              <span>{{ v | escape }}</span>
+            </a>
+          {%- endunless -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for block in logos -%}
+        {%- liquid
+          assign tag = 'div'
+          if block.settings.link != blank
+            assign tag = 'a'
+          endif
+        -%}
+        <{{ tag }}
+          class="brands__item{% unless block.settings.image %} brands__item--text{% endunless %}"
+          {% if block.settings.link != blank %}href="{{ block.settings.link }}"{% endif %}
+          {{ block.shopify_attributes }}
+        >
+          {%- if block.settings.image != blank -%}
+            {{
+              block.settings.image
+              | image_url: width: 400
+              | image_tag: loading: 'lazy', widths: '200,400', sizes: '160px', alt: block.settings.name
+            }}
+          {%- else -%}
+            <span>{{ block.settings.name | default: 'Brand' | escape }}</span>
+          {%- endif -%}
+        </{{ tag }}>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  {%- if strip_items contains 'brands__item' -%}
+    {%- if section.settings.motion == 'marquee' -%}
+      {%- comment -%}
+        The track is printed twice so the loop has something to scroll into.
+        The copy is aria-hidden, or a screen reader reads every brand name
+        twice. aura.css pauses the animation under prefers-reduced-motion.
+      {%- endcomment -%}
+      <div class="brands brands--marquee{% if section.settings.mono %} is-mono{% endif %}" style="--speed: {{ section.settings.speed }}s">
+        <div class="brands__track">
+          <div class="brands__set">{{ strip_items }}</div>
+          <div class="brands__set" aria-hidden="true">{{ strip_items }}</div>
+        </div>
+      </div>
+    {%- else -%}
+      <div class="container">
+        <div class="brands brands--grid{% if section.settings.mono %} is-mono{% endif %}">{{ strip_items }}</div>
+      </div>
+    {%- endif -%}
+  {%- elsif request.design_mode -%}
+    <div class="container">
+      <div class="card empty-state">
+        <span class="chip">Brands</span>
+        <h2>Add a logo</h2>
+        <p>Or switch the source to Vendors and it will read them off your catalogue.</p>
+      </div>
+    </div>
+  {%- endif -%}
+</div>
+
+{% schema %}
+{
+  "name": "Brand strip",
+  "tag": "section",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "title", "label": "Title", "default": "Brands we stock" },
+    { "type": "text", "id": "subtitle", "label": "Subtitle" },
+    { "type": "header", "content": "Source" },
+    {
+      "type": "select",
+      "id": "source",
+      "label": "Logos come from",
+      "options": [
+        { "value": "blocks", "label": "Blocks I add below" },
+        { "value": "vendors", "label": "Product vendors — read from the catalogue" }
+      ],
+      "default": "blocks"
+    },
+    { "type": "collection", "id": "vendor_collection", "label": "Read vendors from", "info": "Leave empty to use every product. Scans up to 120 products." },
+    { "type": "header", "content": "Presentation" },
+    {
+      "type": "select",
+      "id": "motion",
+      "label": "Style",
+      "options": [
+        { "value": "grid", "label": "Static row" },
+        { "value": "marquee", "label": "Scrolling marquee" }
+      ],
+      "default": "grid"
+    },
+    { "type": "range", "id": "speed", "min": 15, "max": 90, "step": 5, "unit": "s", "label": "Marquee speed", "default": 40, "info": "Seconds for one full pass. Higher is slower." },
+    { "type": "checkbox", "id": "mono", "label": "Mute the logos until hovered", "default": true, "info": "Keeps one loud logo from dominating the row." },
+    { "type": "range", "id": "logo_height", "min": 18, "max": 72, "step": 2, "unit": "px", "label": "Logo height", "default": 34 },
+    { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 20 },
+    { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 20 }
+  ],
+  "blocks": [
+    {
+      "type": "logo",
+      "name": "Logo",
+      "settings": [
+        { "type": "image_picker", "id": "image", "label": "Logo", "info": "SVG or a transparent PNG works best." },
+        { "type": "text", "id": "name", "label": "Name", "info": "Used as the alt text, and shown instead of an image if none is set." },
+        { "type": "url", "id": "link", "label": "Link" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Brand strip",
+      "blocks": [{ "type": "logo" }, { "type": "logo" }, { "type": "logo" }, { "type": "logo" }]
+    }
+  ]
+}
+{% endschema %}

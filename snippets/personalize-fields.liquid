@@ -1,0 +1,85 @@
+{%- comment -%}
+  Line-item personalisation — engraving, gift notes, a monogram.
+
+  Renders `properties[Label]` inputs inside the product form. aura.js already
+  sweeps `properties[...]` out of the FormData when it builds the AJAX add, so
+  these need no JS of their own; they arrive on the cart line, the order, and
+  the packing slip.
+
+  A property whose name starts with an underscore is hidden from the customer
+  by Shopify, which is why the char counter writes to a normal element rather
+  than a second property.
+
+  Accepts: blocks (section blocks), uid
+{%- endcomment -%}
+{%- assign fields = blocks | where: 'type', 'personalize' -%}
+{%- if fields.size > 0 -%}
+  <div class="personalize">
+    {%- if heading != blank -%}
+      <span class="personalize__head">{%- render 'icon', name: 'pencil', size: 13 -%}{{ heading | escape }}</span>
+    {%- endif -%}
+    {%- for b in fields -%}
+      {%- liquid
+        assign label = b.settings.label | default: 'Your text'
+        assign fid = uid | append: '-pz-' | append: b.id
+        assign req = b.settings.required
+      -%}
+      <div class="field personalize__field" {{ b.shopify_attributes }}>
+        <label for="{{ fid }}">
+          {{ label | escape }}
+          {%- if req %} <span class="personalize__req">required</span>{% endif -%}
+        </label>
+
+        {%- case b.settings.field_type -%}
+          {%- when 'textarea' -%}
+            <textarea
+              class="textarea personalize__input"
+              id="{{ fid }}"
+              name="properties[{{ label | escape }}]"
+              placeholder="{{ b.settings.placeholder | escape }}"
+              {% if b.settings.max_chars > 0 %}maxlength="{{ b.settings.max_chars }}" data-personalize-count{% endif %}
+              {% if req %}required{% endif %}
+              style="min-height: 84px"
+            ></textarea>
+
+          {%- when 'select' -%}
+            <select class="select" id="{{ fid }}" name="properties[{{ label | escape }}]" {% if req %}required{% endif %}>
+              {%- unless req -%}<option value="">No thanks</option>{%- endunless -%}
+              {%- assign opts = b.settings.options | split: ',' -%}
+              {%- for opt in opts -%}
+                <option value="{{ opt | strip | escape }}">{{ opt | strip | escape }}</option>
+              {%- endfor -%}
+            </select>
+
+          {%- when 'checkbox' -%}
+            {%- comment -%}
+              An unticked box submits nothing, so there is no empty property to
+              strip later — the line simply does not carry it.
+            {%- endcomment -%}
+            <label class="personalize__check">
+              <input type="checkbox" id="{{ fid }}" name="properties[{{ label | escape }}]" value="{{ b.settings.checkbox_value | default: 'Yes' | escape }}">
+              <span>{{ b.settings.placeholder | default: 'Yes please' | escape }}</span>
+            </label>
+
+          {%- else -%}
+            <input
+              class="input personalize__input"
+              type="text"
+              id="{{ fid }}"
+              name="properties[{{ label | escape }}]"
+              placeholder="{{ b.settings.placeholder | escape }}"
+              {% if b.settings.max_chars > 0 %}maxlength="{{ b.settings.max_chars }}" data-personalize-count{% endif %}
+              {% if req %}required{% endif %}
+            >
+        {%- endcase -%}
+
+        {%- if b.settings.help != blank -%}
+          <span class="personalize__help">{{ b.settings.help | escape }}</span>
+        {%- endif -%}
+        {%- if b.settings.max_chars > 0 and b.settings.field_type != 'select' and b.settings.field_type != 'checkbox' -%}
+          <span class="personalize__counter" data-personalize-counter aria-live="polite">0 / {{ b.settings.max_chars }}</span>
+        {%- endif -%}
+      </div>
+    {%- endfor -%}
+  </div>
+{%- endif -%}

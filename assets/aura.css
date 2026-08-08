@@ -395,6 +395,10 @@ p { text-wrap: pretty; }
 .badge--sale { background: var(--sale); color: #fff; }
 .badge--new { background: var(--lime); color: var(--ink); }
 .badge--soldout { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink-2); }
+/* Pre-order is a promise, not a discount — ink reads as a statement of fact
+   where another bright fill would just compete with the sale badge. */
+.badge--preorder { background: var(--ink); color: #fff; }
+.badge--custom { background: var(--pop); color: #fff; }
 
 /* --------------------------------------------------------------------------
    4. Forms
@@ -498,6 +502,8 @@ p { text-wrap: pretty; }
   transition: transform 0.3s var(--ease);
 }
 .header {
+  /* the containing block for mega panels, which span the pill exactly */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -589,6 +595,295 @@ p { text-wrap: pretty; }
   justify-content: center;
 }
 .cart-count[data-count="0"] { display: none; }
+
+/* --------------------------------------------------------------------------
+   5b. Dropdowns + mega menus
+   -------------------------------------------------------------------------- */
+/* Dropdown items anchor their panel to themselves; wide items stay static so
+   the panel's containing block becomes .header and it can span the pill. */
+.nav-item { position: relative; display: flex; align-items: center; }
+.nav-item--wide { position: static; }
+.header__link--panel {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.header__link--panel svg {
+  width: 12px; height: 12px;
+  opacity: 0.5;
+  transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease);
+}
+.nav-item.is-open > .header__link--panel { background: var(--tile); color: var(--ink); }
+.nav-item.is-open > .header__link--panel svg { transform: rotate(180deg); opacity: 1; }
+
+.nav-panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  z-index: 5;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-8px);
+  /* the gap between pill and panel would drop the hover — this pads it back */
+  padding-top: 10px;
+  margin-top: -10px;
+  transition: opacity 0.2s var(--ease), transform 0.28s var(--ease), visibility 0.28s;
+}
+.nav-panel--drop { left: 50%; margin-left: -0.5px; translate: -50% 0; min-width: 232px; }
+.nav-panel--mega { left: 0; right: 0; }
+.nav-item.is-open > .nav-panel {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.22s var(--ease), transform 0.4s var(--spring), visibility 0s;
+}
+.nav-panel__card {
+  background: var(--glass-fill-solid);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--glass-line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-edge), var(--shadow-lg);
+  overflow: hidden;
+}
+.nav-panel--drop .nav-panel__card { border-radius: var(--radius-inner); }
+
+/* plain dropdown */
+.nav-drop { display: flex; flex-direction: column; padding: 8px; }
+.nav-drop a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink-2);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.nav-drop a svg { opacity: 0; transform: translateX(-4px); transition: all var(--dur) var(--ease); }
+@media (hover: hover) {
+  .nav-drop a:hover { background: var(--tile); color: var(--ink); }
+  .nav-drop a:hover svg { opacity: 0.6; transform: none; }
+}
+
+/* mega grid */
+.nav-panel__grid {
+  display: grid;
+  grid-template-columns: repeat(var(--mega-cols, 4), minmax(0, 1fr));
+  gap: 12px 28px;
+  padding: 28px 30px;
+}
+/* the promo is a card in its own right, so it claims the last column outright */
+.nav-panel__grid--spotlight { grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); }
+.nav-panel__grid--collections { gap: 18px; }
+/* One link group cannot fill a multi-column grid, so it spans the panel and
+   flows its own links instead — the alternative is three empty tracks. */
+.is-sparse > .mega-group { grid-column: 1 / -1; }
+.is-sparse:has(.mega-promo) > .mega-group { grid-column: 1 / -2; }
+.is-sparse .mega-group__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 1px 24px;
+}
+
+.mega-group { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mega-group__head {
+  font-family: var(--font-heading);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  padding: 6px 0 8px;
+}
+.mega-group__head--solo { text-transform: none; letter-spacing: -0.01em; font-size: 15px; padding-block: 8px; }
+.mega-group__list { display: flex; flex-direction: column; gap: 1px; }
+.mega-group__list a,
+.mega-col--links .mega-group__head--solo {
+  display: block;
+  padding: 6px 10px;
+  margin-left: -10px;
+  border-radius: 10px;
+  font-size: 14px;
+  color: var(--ink-2);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+@media (hover: hover) {
+  .mega-group__list a:hover { background: var(--tile); color: var(--ink); transform: translateX(2px); }
+}
+/* spotlight puts several groups in one column, so they need their own rhythm */
+.mega-col { min-width: 0; }
+.mega-col--links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px 24px;
+  align-content: start;
+}
+.mega-col--products { border-left: 1px solid var(--hairline); padding-left: 24px; }
+.mega-eyebrow {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin-bottom: 12px;
+}
+.mega-products { display: flex; flex-direction: column; gap: 6px; }
+.mega-prod {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 14px;
+  transition: background-color var(--dur) var(--ease);
+}
+@media (hover: hover) { .mega-prod:hover { background: var(--tile); } }
+.mega-prod__media {
+  width: 56px; height: 56px;
+  flex: none;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--tile);
+}
+.mega-prod__media img, .mega-prod__media svg { width: 100%; height: 100%; object-fit: cover; }
+.mega-prod__body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mega-prod__title {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mega-prod__price { font-size: 13px; color: var(--ink-2); }
+
+/* collection tiles */
+.mega-tile { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.mega-tile__media {
+  display: block;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+  background: var(--tile);
+}
+.mega-tile__media img, .mega-tile__media svg {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease);
+}
+@media (hover: hover) { .mega-tile:hover .mega-tile__media img { transform: scale(1.06); } }
+.mega-tile__label {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.mega-tile__label svg { opacity: 0; transform: translate(-3px, 3px); transition: all var(--dur) var(--ease); }
+@media (hover: hover) { .mega-tile:hover .mega-tile__label svg { opacity: 0.6; transform: none; } }
+
+/* promo card */
+.mega-promo {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 210px;
+  padding: 18px;
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+  background: var(--tile);
+  isolation: isolate;
+}
+.mega-promo__img {
+  position: absolute;
+  inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  transition: transform 0.6s var(--ease);
+}
+@media (hover: hover) { a.mega-promo:hover .mega-promo__img { transform: scale(1.05); } }
+/* only where the copy sits, so the artwork stays the hero */
+.mega-promo::after {
+  content: "";
+  position: absolute;
+  inset: 40% 0 0;
+  z-index: -1;
+  background: linear-gradient(to top, color-mix(in srgb, var(--ink) 78%, transparent), transparent);
+}
+.mega-promo__body { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; }
+.mega-promo:has(.mega-promo__img) .mega-promo__body { color: #fff; }
+.mega-promo__title { font-family: var(--font-heading); font-size: 19px; letter-spacing: -0.02em; line-height: 1.15; }
+.mega-promo__text { font-size: 13px; opacity: 0.82; }
+.mega-promo__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.mega-promo__cta svg { transition: transform var(--dur) var(--ease); }
+@media (hover: hover) { a.mega-promo:hover .mega-promo__cta svg { transform: translateX(3px); } }
+
+.nav-panel__foot {
+  padding: 13px 30px;
+  border-top: 1px solid var(--hairline);
+  background: color-mix(in srgb, var(--tile) 60%, transparent);
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+/* mobile drawer additions */
+.mobile-nav .sub__nest { margin-left: -14px; }
+.mobile-nav .sub__nest > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 14px;
+  border-radius: var(--radius-inner);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  list-style: none;
+}
+.mobile-nav .sub__nest > summary::-webkit-details-marker { display: none; }
+.mobile-nav .sub__nest > summary svg { transition: transform var(--dur) var(--ease); }
+.mobile-nav .sub__nest[open] > summary { color: var(--ink); }
+.mobile-nav .sub__nest[open] > summary svg { transform: rotate(180deg); }
+.mobile-nav .sub--deep { padding-left: 14px; border-left: 1px solid var(--hairline); margin-left: 14px; }
+.mobile-nav__promos { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+.mobile-promo {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 118px;
+  padding: 14px;
+  border-radius: var(--radius-inner);
+  overflow: hidden;
+  background: var(--tile);
+  isolation: isolate;
+}
+.mobile-promo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.mobile-promo::after {
+  content: "";
+  position: absolute;
+  inset: 30% 0 0;
+  z-index: -1;
+  background: linear-gradient(to top, color-mix(in srgb, var(--ink) 76%, transparent), transparent);
+}
+.mobile-promo__body { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; color: #fff; }
+.mobile-promo__body strong { font-family: var(--font-heading); font-size: 17px; letter-spacing: -0.02em; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-panel { transition-duration: 0.01ms; }
+}
 
 /* --------------------------------------------------------------------------
    6. Drawers (cart / mobile menu / filters)

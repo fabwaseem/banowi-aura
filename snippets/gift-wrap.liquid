@@ -1,0 +1,61 @@
+{%- comment -%}
+  Gift wrapping as a real line item.
+
+  Points at an actual product so the money is charged, taxed and reported like
+  anything else. Make that product's variant require no shipping and hide it
+  from every collection and from search — otherwise it turns up in the catalogue.
+
+  The ticked state is read off the cart, not off local storage: if the line is
+  there the box is ticked, which stays true across devices and after a refund.
+
+  Quantity is pinned to 1 rather than tracking the cart's item count — wrapping
+  an order is one service, and multiplying it by line count surprises people at
+  checkout.
+
+  Accepts: nothing — reads settings.gift_wrap_product and the cart.
+{%- endcomment -%}
+{%- liquid
+  assign wrap_product = settings.gift_wrap_product
+  assign wrap_variant = wrap_product.variants.first
+
+  assign in_cart = false
+  assign wrap_key = ''
+  for line in cart.items
+    if line.variant_id == wrap_variant.id
+      assign in_cart = true
+      assign wrap_key = line.key
+      break
+    endif
+  endfor
+
+  comment
+    With the wrap itself the only thing in the cart there is nothing to wrap, so
+    the row would be offering to gift-wrap itself.
+  endcomment
+  assign only_wrap = false
+  if in_cart and cart.item_count == 1
+    assign only_wrap = true
+  endif
+-%}
+{%- if settings.gift_wrap_enable and wrap_product != blank and wrap_variant != blank and only_wrap == false -%}
+  <label class="giftwrap{% if in_cart %} is-on{% endif %}" data-gift-wrap>
+    <input
+      type="checkbox"
+      data-gift-wrap-toggle
+      data-variant="{{ wrap_variant.id }}"
+      data-key="{{ wrap_key }}"
+      {% if in_cart %}checked{% endif %}
+    >
+    <span class="giftwrap__box" aria-hidden="true">{%- render 'icon', name: 'check', size: 12 -%}</span>
+    <span class="giftwrap__icon" aria-hidden="true">{%- render 'icon', name: 'gift', size: 17 -%}</span>
+    <span class="giftwrap__body">
+      <span class="giftwrap__title">{{ settings.gift_wrap_label | default: 'Add gift wrapping' | escape }}</span>
+      {%- if settings.gift_wrap_text != blank -%}
+        <span class="giftwrap__text">{{ settings.gift_wrap_text | escape }}</span>
+      {%- endif -%}
+    </span>
+    <span class="giftwrap__price num">
+      {%- if wrap_variant.price > 0 -%}{{ wrap_variant.price | money }}{%- else -%}Free{%- endif -%}
+    </span>
+  </label>
+{%- endif -%}

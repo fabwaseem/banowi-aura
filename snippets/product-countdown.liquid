@@ -1,0 +1,39 @@
+{%- comment -%}
+  Per-product offer countdown for the buy box.
+
+  Reuses the announcement bar's `[data-countdown]` contract — aura-plus.js
+  already ticks every element carrying it, so this needs no script of its own
+  and the two timers can never drift apart in behaviour.
+
+  Two sources for the deadline, in order:
+  1. A `custom.offer_ends` metafield, so the date lives with the product and a
+     sale can be scheduled per item.
+  2. The block's own date, for a run-wide deadline.
+
+  With neither, nothing renders — the same rule the rest of the theme follows
+  about never inventing urgency.
+
+  Accepts: product, block
+{%- endcomment -%}
+{%- liquid
+  assign meta = product.metafields.custom.offer_ends.value | default: product.metafields.custom.offer_ends
+  assign ends = meta | default: block.settings.ends_at
+  assign ends = ends | strip
+-%}
+{%- if ends != blank -%}
+  <div class="pcount" {{ block.shopify_attributes }}>
+    <div class="pcount__head">
+      {%- render 'icon', name: 'clock', size: 14 -%}
+      <span>{{ block.settings.title | default: 'Offer ends in' | escape }}</span>
+    </div>
+    <div class="pcount__clock" data-countdown="{{ ends }}" data-expire-text="{{ block.settings.expired_text | default: 'This offer has ended' | escape }}">
+      <span class="pcount__unit"><b class="num" data-cd-d>00</b><i>days</i></span>
+      <span class="pcount__sep" aria-hidden="true">:</span>
+      <span class="pcount__unit"><b class="num" data-cd-h>00</b><i>hrs</i></span>
+      <span class="pcount__sep" aria-hidden="true">:</span>
+      <span class="pcount__unit"><b class="num" data-cd-m>00</b><i>min</i></span>
+      <span class="pcount__sep" aria-hidden="true">:</span>
+      <span class="pcount__unit"><b class="num" data-cd-s>00</b><i>sec</i></span>
+    </div>
+  </div>
+{%- endif -%}

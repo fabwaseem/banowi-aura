@@ -18,11 +18,77 @@
         {%- endif -%}
       </a>
 
-      <nav class="header__nav" aria-label="Main navigation">
+      {%- comment -%}
+        `flat` is the original nav — top-level links only, no panels. `auto`
+        upgrades any link that has children into a dropdown, and into a mega
+        panel when a matching block gives it one (or the menu is three levels
+        deep). Both read the same linklist, so switching is lossless.
+      {%- endcomment -%}
+      <nav
+        class="header__nav header__nav--{{ section.settings.nav_style }}"
+        aria-label="Main navigation"
+        data-nav
+        data-open-on="{{ section.settings.nav_open_on | default: 'hover' }}"
+      >
         {%- for link in section.settings.menu.links -%}
-          <a class="header__link" href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
-            {{- link.title | escape -}}
-          </a>
+          {%- liquid
+            assign panel_block = null
+            if section.settings.nav_style != 'flat'
+              assign want = link.title | downcase | strip
+              for b in section.blocks
+                if b.type == 'mega'
+                  assign have = b.settings.menu_title | downcase | strip
+                  if have == want
+                    assign panel_block = b
+                    break
+                  endif
+                endif
+              endfor
+            endif
+
+            assign has_panel = false
+            if section.settings.nav_style != 'flat'
+              if link.links.size > 0 or panel_block != null
+                assign has_panel = true
+              endif
+            endif
+
+            comment
+              A mega panel spans the header pill, so its containing block has to
+              be .header — which means this item must not create one. Dropdowns
+              anchor to the item itself and do.
+            endcomment
+            assign is_wide = false
+            if panel_block != null
+              assign is_wide = true
+            else
+              for child in link.links
+                if child.links.size > 0
+                  assign is_wide = true
+                  break
+                endif
+              endfor
+            endif
+          -%}
+          {%- if has_panel -%}
+            <div class="nav-item{% if is_wide %} nav-item--wide{% endif %}" data-nav-item {% if panel_block %}{{ panel_block.shopify_attributes }}{% endif %}>
+              <a
+                class="header__link header__link--panel"
+                href="{{ link.url }}"
+                aria-expanded="false"
+                aria-haspopup="true"
+                {% if link.current or link.child_current %}aria-current="page"{% endif %}
+              >
+                {{- link.title | escape -}}
+                {%- render 'icon', name: 'chev-down', size: 12 -%}
+              </a>
+              {%- render 'mega-panel', link: link, block: panel_block -%}
+            </div>
+          {%- else -%}
+            <a class="header__link" href="{{ link.url }}" {% if link.current %}aria-current="page"{% endif %}>
+              {{- link.title | escape -}}
+            </a>
+          {%- endif -%}
         {%- endfor -%}
       </nav>
 
@@ -103,7 +169,20 @@
                 <div class="sub">
                   <a href="{{ link.url }}">All {{ link.title | escape }}</a>
                   {%- for child in link.links -%}
-                    <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                    {%- if child.links.size > 0 -%}
+                      {%- comment -%} third level — mega menus are this deep, so the drawer has to be too {%- endcomment -%}
+                      <details class="sub__nest">
+                        <summary>{{ child.title | escape }} {% render 'icon', name: 'chev-down', size: 13 %}</summary>
+                        <div class="sub sub--deep">
+                          <a href="{{ child.url }}">All {{ child.title | escape }}</a>
+                          {%- for gc in child.links -%}
+                            <a href="{{ gc.url }}">{{ gc.title | escape }}</a>
+                          {%- endfor -%}
+                        </div>
+                      </details>
+                    {%- else -%}
+                      <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                    {%- endif -%}
                   {%- endfor -%}
                 </div>
               </details>
@@ -113,6 +192,27 @@
           </li>
         {%- endfor -%}
       </ul>
+
+      {%- comment -%}
+        Promo cards from the mega blocks earn their place on mobile too — the
+        drawer is otherwise a wall of text.
+      {%- endcomment -%}
+      {%- assign promo_blocks = section.blocks | where: 'type', 'mega' -%}
+      {%- if promo_blocks.size > 0 -%}
+        <div class="mobile-nav__promos">
+          {%- for b in promo_blocks -%}
+            {%- if b.settings.promo_image != blank and b.settings.promo_link != blank -%}
+              <a class="mobile-promo" href="{{ b.settings.promo_link }}" {{ b.shopify_attributes }}>
+                {{ b.settings.promo_image | image_url: width: 600 | image_tag: loading: 'lazy', widths: '300,600', sizes: '(min-width:750px) 380px, 90vw', alt: b.settings.promo_heading }}
+                <span class="mobile-promo__body">
+                  {%- if b.settings.promo_kicker != blank -%}<span class="chip chip--lime">{{ b.settings.promo_kicker | escape }}</span>{%- endif -%}
+                  <strong>{{ b.settings.promo_heading | escape }}</strong>
+                </span>
+              </a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
     </div>
     <div class="drawer__foot">
       {%- if shop.customer_accounts_enabled -%}
@@ -130,8 +230,71 @@
   "settings": [
     { "type": "image_picker", "id": "logo", "label": "Logo", "info": "Around 40px tall works best. Leave empty to use the shop name." },
     { "type": "link_list", "id": "menu", "label": "Menu", "default": "main-menu" },
+    { "type": "header", "content": "Navigation" },
+    {
+      "type": "select",
+      "id": "nav_style",
+      "label": "Desktop navigation",
+      "options": [
+        { "value": "auto", "label": "Dropdowns & mega menus" },
+        { "value": "flat", "label": "Flat links only" }
+      ],
+      "default": "auto",
+      "info": "Dropdowns appear automatically for any menu item with sub-items. Add a Mega menu block below to give one a full-width panel with images."
+    },
+    {
+      "type": "select",
+      "id": "nav_open_on",
+      "label": "Open panels on",
+      "options": [
+        { "value": "hover", "label": "Hover" },
+        { "value": "click", "label": "Click" }
+      ],
+      "default": "hover"
+    },
+    { "type": "header", "content": "Other" },
     { "type": "text", "id": "search_placeholder", "label": "Search placeholder", "default": "Search products…" },
     { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist icon", "default": true, "info": "Links to /pages/wishlist — create that page with the Wishlist template." }
+  ],
+  "blocks": [
+    {
+      "type": "mega",
+      "name": "Mega menu",
+      "settings": [
+        {
+          "type": "text",
+          "id": "menu_title",
+          "label": "Menu item",
+          "info": "Type the top-level menu item exactly as it appears, e.g. Shop. Capitalisation does not matter."
+        },
+        {
+          "type": "select",
+          "id": "layout",
+          "label": "Layout",
+          "options": [
+            { "value": "columns", "label": "Columns — link groups from the menu" },
+            { "value": "collections", "label": "Collection tiles — image cards" },
+            { "value": "spotlight", "label": "Spotlight — columns + featured products" }
+          ],
+          "default": "columns"
+        },
+        { "type": "range", "id": "columns_count", "min": 2, "max": 5, "step": 1, "label": "Columns", "default": 4 },
+        { "type": "header", "content": "Collection tiles" },
+        { "type": "collection_list", "id": "collections", "label": "Collections", "limit": 6 },
+        { "type": "header", "content": "Featured products" },
+        { "type": "text", "id": "products_heading", "label": "Heading", "default": "New in" },
+        { "type": "product_list", "id": "products", "label": "Products", "limit": 3 },
+        { "type": "header", "content": "Promo card" },
+        { "type": "image_picker", "id": "promo_image", "label": "Image" },
+        { "type": "text", "id": "promo_kicker", "label": "Kicker", "info": "Small lime chip above the heading." },
+        { "type": "text", "id": "promo_heading", "label": "Heading" },
+        { "type": "text", "id": "promo_text", "label": "Text" },
+        { "type": "url", "id": "promo_link", "label": "Link" },
+        { "type": "text", "id": "promo_cta", "label": "Link label", "default": "Shop now" },
+        { "type": "header", "content": "Footnote" },
+        { "type": "text", "id": "footnote", "label": "Footnote", "info": "A quiet line across the bottom of the panel, e.g. Free delivery over Rs 5,000." }
+      ]
+    }
   ]
 }
 {% endschema %}

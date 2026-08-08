@@ -70,6 +70,8 @@
             </div>
           {%- endfor -%}
 
+          {%- render 'gift-wrap' -%}
+
           {%- if section.settings.show_note -%}
             <button type="button" class="note-toggle" data-note-toggle aria-expanded="{% if cart.note != blank %}true{% else %}false{% endif %}">
               {%- render 'icon', name: 'mail', size: 13 -%}

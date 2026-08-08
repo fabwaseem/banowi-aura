@@ -1,5 +1,5 @@
 {%- comment -%}
-  Share dialog for the product page.
+  Share dialog, used by the product page and by blog articles.
 
   Built on the .modal primitive so it inherits the scrim, Escape handling,
   scroll lock and focus restore that aura.js already manages for every layer.
@@ -9,13 +9,40 @@
   the moment the page is served from cache under a different domain, and it
   would drop the ?variant= the shopper is actually looking at.
 
-  Accepts:
-  - product: {Product}
+  Accepts either:
+  - product: {Product}                       — the PDP path, shows a price
+  - share_title / share_url / share_image    — anything else, e.g. an article
+  Plus optionally:
+  - trigger_class: {String} render a trigger button with this class. Without
+    it the caller is expected to open the dialog itself, which is what the PDP
+    does from the button floating over its gallery.
 {%- endcomment -%}
 {%- liquid
-  assign share_variant = product.selected_or_first_available_variant
-  assign share_image = product.featured_media | image_url: width: 1200
+  assign is_product = false
+  if product != blank
+    assign is_product = true
+  endif
+
+  if is_product
+    assign share_variant = product.selected_or_first_available_variant
+    assign s_title = product.title
+    assign s_url = shop.url | append: product.url
+    assign s_image = product.featured_media | image_url: width: 1200
+    assign s_media = product.featured_media
+  else
+    assign s_title = share_title | default: page_title
+    assign s_url = share_url | default: canonical_url
+    assign s_media = share_image
+    if share_image != blank
+      assign s_image = share_image | image_url: width: 1200
+    endif
+  endif
 -%}
+{%- if trigger_class != blank -%}
+  <button class="{{ trigger_class }}" type="button" data-drawer-open="share-modal">
+    {%- render 'icon', name: 'share', size: 15 -%} Share
+  </button>
+{%- endif -%}
 <div
   id="share-modal"
   class="modal"
@@ -23,8 +50,8 @@
   role="dialog"
   aria-modal="true"
   aria-labelledby="share-modal-title"
-  data-share-title="{{ product.title | escape }}"
-  data-share-image="{{ share_image }}"
+  data-share-title="{{ s_title | escape }}"
+  data-share-image="{{ s_image }}"
 >
   <div class="modal__scrim"></div>
   <div class="modal__card share-card">
@@ -37,16 +64,14 @@
       <h2 class="share__title" id="share-modal-title">Send this to someone</h2>
 
       <div class="share__preview">
-        {%- if product.featured_media -%}
-          {{
-            product.featured_media
-            | image_url: width: 128
-            | image_tag: loading: 'lazy', widths: '64,128', sizes: '56px', alt: ''
-          }}
+        {%- if s_media != blank -%}
+          {{ s_media | image_url: width: 128 | image_tag: loading: 'lazy', widths: '64,128', sizes: '56px', alt: '' }}
         {%- endif -%}
         <span class="share__preview-body">
-          <span class="share__preview-title">{{ product.title | escape }}</span>
-          <span class="share__preview-price num">{{ share_variant.price | money }}</span>
+          <span class="share__preview-title">{{ s_title | escape }}</span>
+          {%- if is_product -%}
+            <span class="share__preview-price num">{{ share_variant.price | money }}</span>
+          {%- endif -%}
         </span>
       </div>
 
@@ -84,9 +109,9 @@
           class="share__link-input num"
           type="text"
           readonly
-          value="{{ shop.url }}{{ product.url }}"
+          value="{{ s_url }}"
           data-share-url
-          aria-label="Link to this product"
+          aria-label="Link to this page"
         >
         <button class="share__copy" type="button" data-share-copy>
           <span class="share__copy-check" aria-hidden="true">{%- render 'icon', name: 'check', size: 14 -%}</span>

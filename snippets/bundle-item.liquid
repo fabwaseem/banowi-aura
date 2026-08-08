@@ -1,0 +1,71 @@
+{%- comment -%}
+  One row of a bundle. Rendered from snippets/bundle.liquid for both the locked
+  lead product and each picked one, so the two paths cannot drift apart.
+
+  Accepts: item, uid, index, is_lead, show_plus
+{%- endcomment -%}
+{%- if item != blank -%}
+  {%- assign v = item.selected_or_first_available_variant -%}
+  {%- if show_plus -%}
+    <span class="bundle__plus" aria-hidden="true">{%- render 'icon', name: 'plus', size: 13 -%}</span>
+  {%- endif -%}
+  <label class="bundle-item{% if is_lead %} bundle-item--lead{% endif %}{% unless item.available %} is-out{% endunless %}">
+    <input
+      type="checkbox"
+      class="bundle-item__check"
+      name="{{ uid }}-{{ index }}"
+      data-bundle-item
+      data-price="{{ v.price }}"
+      data-compare="{{ v.compare_at_price | default: v.price }}"
+      data-variant="{{ v.id }}"
+      {% if item.available %}checked{% else %}disabled{% endif %}
+      {% if is_lead %}data-bundle-lead{% endif %}
+    >
+    <span class="bundle-item__box" aria-hidden="true">{%- render 'icon', name: 'check', size: 12 -%}</span>
+
+    <span class="bundle-item__media tile">
+      {%- if item.featured_media -%}
+        {{ item.featured_media | image_url: width: 340 | image_tag: loading: 'lazy', widths: '170,340', sizes: '150px', alt: item.title }}
+      {%- else -%}
+        {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+      {%- if is_lead -%}<span class="bundle-item__flag">This item</span>{%- endif -%}
+    </span>
+
+    <span class="bundle-item__body">
+      <a class="bundle-item__title" href="{{ item.url }}">{{ item.title | escape | truncate: 52 }}</a>
+      <span class="bundle-item__price num" data-bundle-price>
+        {{- v.price | money -}}
+        {%- if v.compare_at_price > v.price -%}
+          <s>{{ v.compare_at_price | money }}</s>
+        {%- endif -%}
+      </span>
+
+      {%- if item.variants.size > 1 -%}
+        {%- comment -%}
+          A select inside a label toggles the checkbox on every click, so the JS
+          stops propagation. Kept a real select so it stays keyboard- and
+          mobile-native. Sold-out options are listed but disabled — removing
+          them makes a picker look broken rather than out of stock.
+        {%- endcomment -%}
+        <select class="select bundle-item__variant" data-bundle-variant aria-label="Choose an option for {{ item.title | escape }}">
+          {%- for variant in item.variants -%}
+            <option
+              value="{{ variant.id }}"
+              data-price="{{ variant.price }}"
+              data-compare="{{ variant.compare_at_price | default: variant.price }}"
+              {% if variant.id == v.id %}selected{% endif %}
+              {% unless variant.available %}disabled{% endunless %}
+            >
+              {{ variant.title | escape }}{% unless variant.available %} — sold out{% endunless %}
+            </option>
+          {%- endfor -%}
+        </select>
+      {%- endif -%}
+
+      {%- unless item.available -%}
+        <span class="bundle-item__out">Sold out</span>
+      {%- endunless -%}
+    </span>
+  </label>
+{%- endif -%}

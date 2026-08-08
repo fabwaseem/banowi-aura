@@ -1,0 +1,123 @@
+{%- comment -%}
+  Description / custom / reviews, as either stacked accordions or real tabs.
+
+  Both forms are built from the same three sources in the same order, so
+  switching the setting only changes the chrome — never what is on the page.
+
+  Accepts: product, blocks (section blocks), layout ('accordions' | 'tabs'), uid
+
+  Tabs collapse to accordions under 750px on purpose. A tab strip that scrolls
+  sideways hides its own options, and on a phone the stacked form is the one
+  people can actually use.
+{%- endcomment -%}
+{%- liquid
+  assign layout = layout | default: 'accordions'
+  assign uid = uid | default: 'pdp'
+  assign panel_blocks = blocks | where: 'type', 'accordion'
+
+  assign has_desc = false
+  if product.description != blank
+    assign has_desc = true
+  endif
+
+  assign total = panel_blocks.size
+  if has_desc
+    assign total = total | plus: 1
+  endif
+  if settings.reviews_enable
+    assign total = total | plus: 1
+  endif
+-%}
+{%- if total > 0 -%}
+  {%- if layout == 'tabs' -%}
+    <div class="pdp-tabs" data-tabs>
+      <div class="pdp-tabs__strip" role="tablist" aria-label="Product information">
+        {%- if has_desc -%}
+          <button type="button" role="tab" id="{{ uid }}-t-desc" aria-controls="{{ uid }}-p-desc" aria-selected="true" class="is-active" data-tab>
+            {{ desc_title | default: 'Description' | escape }}
+          </button>
+        {%- endif -%}
+        {%- for b in panel_blocks -%}
+          <button
+            type="button"
+            role="tab"
+            id="{{ uid }}-t-{{ b.id }}"
+            aria-controls="{{ uid }}-p-{{ b.id }}"
+            aria-selected="{% if has_desc == false and forloop.first %}true{% else %}false{% endif %}"
+            class="{% if has_desc == false and forloop.first %}is-active{% endif %}"
+            data-tab
+          >
+            {{ b.settings.title | escape }}
+          </button>
+        {%- endfor -%}
+        {%- if settings.reviews_enable -%}
+          <button
+            type="button"
+            role="tab"
+            id="{{ uid }}-t-reviews"
+            aria-controls="{{ uid }}-p-reviews"
+            aria-selected="{% if total == 1 %}true{% else %}false{% endif %}"
+            class="{% if total == 1 %}is-active{% endif %}"
+            data-tab
+          >
+            Reviews
+          </button>
+        {%- endif -%}
+        <span class="pdp-tabs__ink" aria-hidden="true"></span>
+      </div>
+
+      <div class="pdp-tabs__panels">
+        {%- if has_desc -%}
+          <div role="tabpanel" id="{{ uid }}-p-desc" aria-labelledby="{{ uid }}-t-desc" data-tabpanel class="rte">
+            {{ product.description }}
+          </div>
+        {%- endif -%}
+        {%- for b in panel_blocks -%}
+          <div
+            role="tabpanel"
+            id="{{ uid }}-p-{{ b.id }}"
+            aria-labelledby="{{ uid }}-t-{{ b.id }}"
+            data-tabpanel
+            class="rte"
+            {% if has_desc or forloop.first == false %}hidden{% endif %}
+            {{ b.shopify_attributes }}
+          >
+            {{ b.settings.content }}
+          </div>
+        {%- endfor -%}
+        {%- if settings.reviews_enable -%}
+          <div
+            role="tabpanel"
+            id="{{ uid }}-p-reviews"
+            aria-labelledby="{{ uid }}-t-reviews"
+            data-tabpanel
+            {% unless total == 1 %}hidden{% endunless %}
+          >
+            <div id="pdp-reviews">{%- render 'review-widget', product: product -%}</div>
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+  {%- else -%}
+    <div class="pdp__accordions">
+      {%- if has_desc -%}
+        <details open>
+          <summary>{{ desc_title | default: 'Description' | escape }} {% render 'icon', name: 'plus', size: 14 %}</summary>
+          <div class="acc-body rte">{{ product.description }}</div>
+        </details>
+      {%- endif -%}
+      {%- for b in panel_blocks -%}
+        <details {{ b.shopify_attributes }}>
+          <summary>{{ b.settings.title | escape }} {% render 'icon', name: 'plus', size: 14 %}</summary>
+          <div class="acc-body rte">{{ b.settings.content }}</div>
+        </details>
+      {%- endfor -%}
+      {%- if settings.reviews_enable -%}
+        <details id="pdp-reviews">
+          <summary>Reviews {% render 'icon', name: 'plus', size: 14 %}</summary>
+          <div class="acc-body">{%- render 'review-widget', product: product -%}</div>
+        </details>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endif -%}

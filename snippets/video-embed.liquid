@@ -1,0 +1,89 @@
+{%- comment -%}
+  A poster image with a play button that opens the video in a lightbox.
+
+  Nothing is embedded until the shopper asks for it. A YouTube iframe parked in
+  the page costs several hundred kilobytes and a pile of third-party cookies
+  before anyone has decided to watch, so the poster is the whole payload until
+  the click.
+
+  Accepts:
+  - video:    {Object} a Shopify video/external_video from a video setting
+  - video_url:{String} a YouTube or Vimeo URL, used when `video` is empty
+  - image:    {Object} poster image; falls back to the video's own preview
+  - uid:      {String} unique id
+  - ratio:    {String} 'wide' | 'square' | 'tall'
+  - label:    {String} accessible name for the play button
+  - autoplay: {Boolean} start playing when the lightbox opens (muted, so
+              browsers allow it)
+
+  Shopify's own video object gets a real <video> tag — no third party, and it
+  honours the shopper's data saver. Everything else is resolved to an embed URL
+  in JS at open time.
+{%- endcomment -%}
+{%- liquid
+  assign uid = uid | default: 'video'
+  assign ratio = ratio | default: 'wide'
+
+  assign kind = ''
+  assign src = ''
+  if video != blank
+    if video.sources.size > 0
+      assign kind = 'file'
+    else
+      assign kind = 'external'
+      assign src = video.id
+    endif
+  elsif video_url != blank
+    assign kind = 'url'
+    assign src = video_url
+  endif
+
+  assign poster = image | default: video.preview_image
+-%}
+{%- if kind != '' -%}
+  <div class="vplay vplay--{{ ratio }}" data-video-embed>
+    <button
+      class="vplay__trigger"
+      type="button"
+      data-video-open
+      data-kind="{{ kind }}"
+      data-src="{{ src | escape }}"
+      data-autoplay="{{ autoplay | default: true }}"
+      aria-label="{{ label | default: 'Play video' | escape }}"
+    >
+      {%- if poster != blank -%}
+        {{
+          poster
+          | image_url: width: 1600
+          | image_tag: class: 'vplay__poster', loading: 'lazy', widths: '400,800,1200,1600', sizes: sizes | default: '(min-width: 990px) 60vw, 92vw', alt: ''
+        }}
+      {%- else -%}
+        <span class="vplay__poster vplay__poster--blank"></span>
+      {%- endif -%}
+
+      <span class="vplay__btn" aria-hidden="true">
+        {%- render 'icon', name: 'play', size: 22 -%}
+      </span>
+      {%- if caption != blank -%}
+        <span class="vplay__caption">{{ caption | escape }}</span>
+      {%- endif -%}
+    </button>
+
+    {%- if kind == 'file' -%}
+      {%- comment -%}
+        A Shopify-hosted video ships its own markup, kept in a template so the
+        browser never fetches it until the lightbox clones it in.
+      {%- endcomment -%}
+      <template data-video-source>
+        {{
+          video
+          | video_tag:
+            controls: true,
+            playsinline: true,
+            muted: true,
+            image_size: '1600x'
+        }}
+      </template>
+    {%- endif -%}
+  </div>
+{%- endif -%}

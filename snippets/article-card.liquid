@@ -1,0 +1,27 @@
+{%- comment -%}
+  One blog post as a card. Used by the related-posts row on an article.
+
+  Accepts: post
+{%- endcomment -%}
+{%- if post != blank -%}
+  <a class="apost" href="{{ post.url }}">
+    <span class="apost__media tile">
+      {%- if post.image -%}
+        {{
+          post.image
+          | image_url: width: 600
+          | image_tag: loading: 'lazy', widths: '300,600', sizes: '(min-width: 750px) 300px, 88vw', alt: ''
+        }}
+      {%- else -%}
+        {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
+    </span>
+    <span class="apost__body">
+      <span class="apost__date">{{ post.published_at | date: '%b %d, %Y' }}</span>
+      <span class="apost__title">{{ post.title | escape }}</span>
+      {%- if post.excerpt_or_content != blank -%}
+        <span class="apost__excerpt">{{ post.excerpt_or_content | strip_html | truncate: 92 }}</span>
+      {%- endif -%}
+    </span>
+  </a>
+{%- endif -%}

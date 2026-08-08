@@ -6,7 +6,24 @@
 <div class="section">
   <div class="container">
     <article class="card article" style="padding: clamp(24px, 4vw, 56px); max-width: 900px">
-      <span class="chip">{{ article.published_at | date: '%b %d, %Y' }}</span>
+      <div class="article__meta">
+        <span class="chip">{{ article.published_at | date: '%b %d, %Y' }}</span>
+        {%- if section.settings.show_reading_time -%}
+          {%- comment -%}
+            200 words a minute is the usual reading pace for prose. Rounded up,
+            and never below one, so a short post does not claim "0 min read".
+          {%- endcomment -%}
+          {%- liquid
+            assign words = article.content | strip_html | split: ' ' | size
+            assign mins = words | divided_by: 200 | plus: 1 | at_least: 1
+          -%}
+          <span class="article__time">{%- render 'icon', name: 'clock', size: 13 -%} {{ mins }} min read</span>
+        {%- endif -%}
+        {%- if section.settings.show_author and article.author != blank -%}
+          <span class="article__time">{%- render 'icon', name: 'user', size: 13 -%} {{ article.author | escape }}</span>
+        {%- endif -%}
+      </div>
+
       <h1 style="font-size: clamp(30px, 4.4vw, 56px); margin-top: 14px">{{ article.title | escape }}</h1>
       {%- if article.image -%}
         <div class="article__hero">
@@ -14,6 +31,29 @@
         </div>
       {%- endif -%}
       <div class="article__body rte">{{ article.content }}</div>
+
+      {%- if section.settings.show_tags and article.tags.size > 0 -%}
+        <div class="article__tags">
+          {%- for tag in article.tags -%}
+            <a class="chip chip--plain" href="{{ blog.url }}/tagged/{{ tag | handle }}">{{ tag | escape }}</a>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+      {%- if section.settings.show_share -%}
+        {%- comment -%}
+          Reuses the product share dialog — same component, so the two never
+          drift apart in behaviour or styling.
+        {%- endcomment -%}
+        <div class="article__share">
+          <span class="article__share-label">Share this</span>
+          {%- render 'share-modal',
+            share_url: shop.url | append: article.url,
+            share_title: article.title,
+            trigger_class: 'btn btn--outline'
+          -%}
+        </div>
+      {%- endif -%}
 
       {%- if blog.comments_enabled? -%}
         <div style="margin-top: 40px; border-top: 1px solid var(--hairline); padding-top: 28px">
@@ -46,6 +86,81 @@
         </div>
       {%- endif -%}
     </article>
+
+    {%- if section.settings.show_nav -%}
+      {%- if blog.previous_article or blog.next_article -%}
+        <nav class="article-nav" aria-label="More posts">
+          {%- if blog.previous_article -%}
+            <a class="article-nav__item article-nav__item--prev" href="{{ blog.previous_article.url }}">
+              <span class="article-nav__dir">{%- render 'icon', name: 'chev-left', size: 13 -%} Previous</span>
+              <span class="article-nav__title">{{ blog.previous_article.title | escape }}</span>
+            </a>
+          {%- endif -%}
+          {%- if blog.next_article -%}
+            <a class="article-nav__item article-nav__item--next" href="{{ blog.next_article.url }}">
+              <span class="article-nav__dir">Next {%- render 'icon', name: 'chev-right', size: 13 -%}</span>
+              <span class="article-nav__title">{{ blog.next_article.title | escape }}</span>
+            </a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+    {%- endif -%}
+
+    {%- if section.settings.show_related -%}
+      {%- comment -%}
+        Related posts are drawn from the same blog, matched on shared tags where
+        there are any, and topped up in publish order so the row is never
+        half-empty. The article being read is always excluded.
+      {%- endcomment -%}
+      {%- liquid
+        assign limit = section.settings.related_count
+        assign picked = 0
+        assign taken = ','
+      -%}
+      {%- capture related_cards -%}
+        {%- if article.tags.size > 0 -%}
+          {%- for tag in article.tags -%}
+            {%- for post in blog.articles -%}
+              {%- if picked >= limit -%}{%- break -%}{%- endif -%}
+              {%- assign token = ',' | append: post.id | append: ',' -%}
+              {%- if post.id != article.id -%}
+                {%- unless taken contains token -%}
+                  {%- if post.tags contains tag -%}
+                    {%- liquid
+                      assign taken = taken | append: post.id | append: ','
+                      assign picked = picked | plus: 1
+                    -%}
+                    {%- render 'article-card', post: post -%}
+                  {%- endif -%}
+                {%- endunless -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if picked >= limit -%}{%- break -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endif -%}
+
+        {%- for post in blog.articles -%}
+          {%- if picked >= limit -%}{%- break -%}{%- endif -%}
+          {%- assign token = ',' | append: post.id | append: ',' -%}
+          {%- if post.id != article.id -%}
+            {%- unless taken contains token -%}
+              {%- liquid
+                assign taken = taken | append: post.id | append: ','
+                assign picked = picked | plus: 1
+              -%}
+              {%- render 'article-card', post: post -%}
+            {%- endunless -%}
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endcapture -%}
+
+      {%- if related_cards contains 'apost' -%}
+        <div class="article-related">
+          {%- render 'section-head', eyebrow: section.settings.related_eyebrow, title: section.settings.related_title -%}
+          <div class="article-related__grid">{{ related_cards }}</div>
+        </div>
+      {%- endif -%}
+    {%- endif -%}
   </div>
 </div>
 
@@ -53,6 +168,19 @@
 {
   "name": "Article",
   "settings": [
+    { "type": "header", "content": "Byline" },
+    { "type": "checkbox", "id": "show_reading_time", "label": "Show reading time", "default": true },
+    { "type": "checkbox", "id": "show_author", "label": "Show author", "default": false },
+    { "type": "header", "content": "After the post" },
+    { "type": "checkbox", "id": "show_tags", "label": "Show tags", "default": true },
+    { "type": "checkbox", "id": "show_share", "label": "Show share button", "default": true },
+    { "type": "checkbox", "id": "show_nav", "label": "Show previous / next", "default": true },
+    { "type": "header", "content": "Related posts" },
+    { "type": "checkbox", "id": "show_related", "label": "Show related posts", "default": true, "info": "Matched on shared tags first, then topped up with the most recent posts from the same blog." },
+    { "type": "text", "id": "related_eyebrow", "label": "Eyebrow", "default": "Keep reading" },
+    { "type": "text", "id": "related_title", "label": "Title", "default": "More from the journal" },
+    { "type": "range", "id": "related_count", "min": 2, "max": 6, "step": 1, "label": "How many", "default": 3 },
+    { "type": "header", "content": "Spacing" },
     { "type": "range", "id": "padding_top", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Top", "default": 24 },
     { "type": "range", "id": "padding_bottom", "min": 0, "max": 100, "step": 2, "unit": "px", "label": "Bottom", "default": 48 }
   ]

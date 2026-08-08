@@ -846,6 +846,550 @@
   }
 
   /* ======================================================================
+     0g. Dropdown + mega menu panels
+
+     Pointer, keyboard and touch all reach the same open/close pair. The two
+     delays matter more than they look: opening instantly makes the header
+     flicker as the cursor crosses it on the way somewhere else, and closing
+     instantly makes the diagonal from link to panel unwalkable.
+     ====================================================================== */
+
+  const nav = $('[data-nav]');
+  if (nav) {
+    const items = $$('[data-nav-item]', nav);
+    const clickMode = nav.dataset.openOn === 'click';
+    let openTimer, closeTimer, current = null;
+
+    const setOpen = (item, on) => {
+      item.classList.toggle('is-open', on);
+      item.querySelector('.header__link--panel')?.setAttribute('aria-expanded', on ? 'true' : 'false');
+    };
+    const closeAll = (except) => {
+      items.forEach((it) => { if (it !== except) setOpen(it, false); });
+      if (current !== except) current = except || null;
+    };
+    const open = (item) => {
+      clearTimeout(closeTimer);
+      closeAll(item);
+      setOpen(item, true);
+      current = item;
+    };
+    const close = () => {
+      clearTimeout(openTimer);
+      closeAll(null);
+      current = null;
+    };
+
+    items.forEach((item) => {
+      const link = item.querySelector('.header__link--panel');
+
+      if (!clickMode) {
+        item.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'touch') return; /* touch is handled on click */
+          clearTimeout(closeTimer);
+          clearTimeout(openTimer);
+          openTimer = setTimeout(() => open(item), 70);
+        });
+        item.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'touch') return;
+          clearTimeout(openTimer);
+          closeTimer = setTimeout(close, 180);
+        });
+      }
+
+      /* Click opens in click mode, and on touch in either mode — a tap that
+         followed the link straight away would make the panel unreachable on a
+         phone-sized tablet. A second tap on an open item goes through. */
+      link?.addEventListener('click', (e) => {
+        const touch = e.pointerType === 'touch' || (e.pointerType === '' && !e.detail);
+        if (!clickMode && !touch && !window.matchMedia('(hover: none)').matches) return;
+        if (item.classList.contains('is-open')) return; /* let it navigate */
+        e.preventDefault();
+        open(item);
+      });
+
+      /* keyboard: the link is focusable, the panel's own links follow it in
+         source order, so opening on focus is enough to make Tab work */
+      link?.addEventListener('focus', () => open(item));
+      item.addEventListener('focusout', (e) => {
+        if (!item.contains(e.relatedTarget)) setOpen(item, false);
+      });
+      link?.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          open(item);
+          item.querySelector('.nav-panel a')?.focus();
+        }
+      });
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !current) return;
+      const link = current.querySelector('.header__link--panel');
+      close();
+      link?.focus();
+    });
+    document.addEventListener('click', (e) => {
+      if (current && !e.target.closest('[data-nav-item]')) close();
+    });
+    /* a panel left hanging while the page moves under it reads as a bug */
+    window.addEventListener('scroll', () => { if (current) close(); }, { passive: true });
+  }
+
+  /* ======================================================================
+     0h. Auth modal
+
+     Account links open the modal instead of navigating — but only for logged-out
+     shoppers, and never on the account pages themselves, where the full forms
+     are already the point of the page. Everything degrades to the real link if
+     this script never runs.
+     ====================================================================== */
+
+  const authModal = $('#login-modal');
+  if (authModal) {
+    const tabs = $$('[data-auth-tab]', authModal);
+    const tabWrap = $('.authbox__tabs', authModal);
+    const title = $('[data-auth-title]', authModal);
+    const sub = $('[data-auth-sub]', authModal);
+    const copy = {
+      signin: ['Welcome back', 'Sign in to track orders, save your wishlist and check out faster.'],
+      register: ['Create your account', 'One account for orders, addresses and your saved list.'],
+    };
+
+    const showPane = (which) => {
+      tabs.forEach((t) => {
+        const on = t.dataset.authTab === which;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      $$('[data-auth-pane]', authModal).forEach((p) => {
+        p.hidden = p.dataset.authPane !== which;
+      });
+      if (tabWrap) tabWrap.dataset.on = which;
+      if (title) title.textContent = copy[which][0];
+      if (sub) sub.textContent = copy[which][1];
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => showPane(t.dataset.authTab)));
+
+    /* a failed sign-in has to be re-rendered by Shopify's own login page, so
+       hand it somewhere to come back to */
+    const ret = $('[data-auth-return]', authModal);
+    if (ret) ret.value = window.location.pathname + window.location.search;
+
+    const onAccountPage = /^\/(account|customer_authentication)/.test(window.location.pathname);
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a[href*="/account"]');
+      if (!link || onAccountPage) return;
+      /* logged in? then this really is a link to their account */
+      if (document.body.dataset.customer === 'true') return;
+      if (link.closest('#login-modal')) return;
+      const path = link.getAttribute('href') || '';
+      if (!/\/account\/?($|\?|#)|\/account\/login|\/account\/register/.test(path)) return;
+      e.preventDefault();
+      showPane(/register/.test(path) ? 'register' : 'signin');
+      window.Aura?.openLayer?.('login-modal');
+    });
+  }
+
+  /* ======================================================================
+     0i. Bundles — "buy it together"
+
+     Ticking, unticking and switching a variant all re-price the row and the
+     total. Adding sends one /cart/add.js with an items array, so the whole
+     bundle lands as a single cart mutation rather than a burst of them.
+     ====================================================================== */
+
+  const initBundle = (root) => {
+    if (!root || root.dataset.bundleReady) return;
+    root.dataset.bundleReady = '1';
+
+    const pct = Number(root.dataset.discount) || 0;
+    const rows = $$('[data-bundle-item]', root);
+    const addBtn = $('[data-bundle-add]', root);
+    const elTotal = $('[data-bundle-total]', root);
+    const elWas = $('[data-bundle-was]', root);
+    const elSave = $('[data-bundle-save]', root);
+    const elCount = $('[data-bundle-count]', root);
+
+    const price = () => {
+      let gross = 0;   /* sum of what each line costs today */
+      let compare = 0; /* sum of compare-at, for the struck-through figure */
+      let n = 0;
+      rows.forEach((cb) => {
+        if (!cb.checked || cb.disabled) return;
+        n += 1;
+        gross += Number(cb.dataset.price) || 0;
+        compare += Number(cb.dataset.compare) || Number(cb.dataset.price) || 0;
+      });
+      const net = Math.round(gross * (1 - pct / 100));
+      /* the struck price is whichever "before" is genuinely higher — a bundle
+         of already-discounted items should not advertise a saving twice */
+      const before = Math.max(compare, gross);
+      const saved = before - net;
+
+      if (elCount) elCount.textContent = `${n} item${n === 1 ? '' : 's'}`;
+      if (elTotal) elTotal.textContent = n ? money(net) : '—';
+      if (elWas) {
+        elWas.hidden = !(n && saved > 0);
+        elWas.textContent = money(before);
+      }
+      if (elSave) {
+        elSave.hidden = !(n && saved > 0);
+        elSave.textContent = `You save ${money(saved)}`;
+      }
+      if (addBtn) addBtn.disabled = n === 0;
+    };
+
+    rows.forEach((cb) => {
+      cb.addEventListener('change', () => {
+        /* the lead product is the page's own — untick it and the row is
+           still shown, but it stops counting toward the bundle */
+        cb.closest('.bundle-item')?.classList.toggle('is-off', !cb.checked);
+        price();
+      });
+    });
+
+    $$('[data-bundle-variant]', root).forEach((sel) => {
+      /* the select lives inside the label, so a click would toggle the box */
+      sel.addEventListener('click', (e) => e.preventDefault());
+      sel.addEventListener('mousedown', (e) => e.stopPropagation());
+      sel.addEventListener('change', (e) => {
+        e.stopPropagation();
+        const opt = sel.options[sel.selectedIndex];
+        const label = sel.closest('.bundle-item');
+        const cb = label?.querySelector('[data-bundle-item]');
+        if (!cb) return;
+        cb.dataset.variant = opt.value;
+        cb.dataset.price = opt.dataset.price || '0';
+        cb.dataset.compare = opt.dataset.compare || opt.dataset.price || '0';
+        const out = Number(opt.dataset.price);
+        const was = Number(opt.dataset.compare);
+        const cell = label.querySelector('[data-bundle-price]');
+        if (cell) {
+          cell.textContent = money(out);
+          if (was > out) cell.insertAdjacentHTML('beforeend', `<s>${money(was)}</s>`);
+        }
+        price();
+      });
+    });
+
+    addBtn?.addEventListener('click', async () => {
+      const items = rows
+        .filter((cb) => cb.checked && !cb.disabled)
+        .map((cb) => ({ id: Number(cb.dataset.variant), quantity: 1 }));
+      if (!items.length) return;
+      addBtn.classList.add('is-busy');
+      addBtn.setAttribute('aria-busy', 'true');
+      try {
+        await window.Aura?.addToCart?.({ items });
+      } finally {
+        addBtn.classList.remove('is-busy');
+        addBtn.removeAttribute('aria-busy');
+      }
+    });
+
+    price();
+  };
+  $$('[data-bundle]').forEach(initBundle);
+  document.addEventListener('shopify:section:load', (e) => {
+    $$('[data-bundle]', e.target).forEach(initBundle);
+  });
+
+  /* ======================================================================
+     0j. Tabs, personalisation fields, ask-a-question
+     ====================================================================== */
+
+  /* --- tab strips (PDP info panels) --- */
+  $$('[data-tabs]').forEach((wrap) => {
+    const tabs = $$('[data-tab]', wrap);
+    const panels = $$('[data-tabpanel]', wrap);
+    const ink = $('.pdp-tabs__ink', wrap);
+    if (!tabs.length) return;
+
+    const moveInk = () => {
+      const on = wrap.querySelector('[data-tab].is-active');
+      if (!ink || !on) return;
+      /* offsetLeft is relative to the strip, which is the ink's own parent, so
+         a sideways-scrolled strip still lines up */
+      ink.style.width = `${on.offsetWidth}px`;
+      ink.style.transform = `translateX(${on.offsetLeft}px)`;
+    };
+
+    const select = (tab) => {
+      tabs.forEach((t) => {
+        const on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach((p) => { p.hidden = p.id !== tab.getAttribute('aria-controls'); });
+      moveInk();
+    };
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(t));
+      t.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        next.focus();
+        select(next);
+      });
+    });
+
+    /* the strip is laid out by then, and a resize re-measures it */
+    requestAnimationFrame(moveInk);
+    window.addEventListener('resize', debounce(moveInk, 120));
+    /* fonts landing late shift the tab widths under the ink */
+    document.fonts?.ready.then(moveInk).catch(() => {});
+  });
+
+  /* --- personalisation character counters --- */
+  $$('[data-personalize-count]').forEach((input) => {
+    const counter = input.closest('.field')?.querySelector('[data-personalize-counter]');
+    if (!counter) return;
+    const max = input.getAttribute('maxlength');
+    const paint = () => { counter.textContent = `${input.value.length} / ${max}`; };
+    input.addEventListener('input', paint);
+    paint();
+  });
+
+  /* --- ask a question: append the product to the message on submit --- */
+  const askForm = $('#askq-form');
+  if (askForm) {
+    askForm.addEventListener('submit', () => {
+      const body = askForm.querySelector('[name="contact[body]"]');
+      const ctx = askForm.querySelector('[data-askq-context]');
+      if (!body || !ctx || !ctx.value) return;
+      /* guard against a resubmit after a failed post doubling the footer */
+      if (body.value.includes(ctx.value)) return;
+      body.value = `${body.value}\n\n— About: ${ctx.value}`;
+    });
+    /* Shopify redirects back after a contact post; reopen so the shopper sees
+       the confirmation instead of landing on a silently unchanged page */
+    if (/[?&]contact_posted=true/.test(window.location.search)) {
+      window.Aura?.openLayer?.('ask-question-modal');
+    }
+  }
+
+  /* ======================================================================
+     0k. Gift wrapping
+
+     Delegated, because the cart drawer replaces its own markup on every change
+     and a bound listener would not survive the first tick.
+
+     Adding always uses the drawer-free path: the shopper is already looking at
+     the cart, so re-opening it over itself is noise. Removing goes through
+     /cart/change.js with the line key, which is stable across quantity edits in
+     a way the line index is not.
+     ====================================================================== */
+
+  let wrapBusy = false;
+  document.addEventListener('change', async (e) => {
+    const box = e.target.closest('[data-gift-wrap-toggle]');
+    if (!box || wrapBusy) return;
+    wrapBusy = true;
+    const row = box.closest('[data-gift-wrap]');
+    row?.classList.add('is-busy');
+    const wanted = box.checked;
+
+    try {
+      if (wanted) {
+        await fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ items: [{ id: Number(box.dataset.variant), quantity: 1 }] }),
+        });
+      } else {
+        const key = box.dataset.key;
+        if (!key) throw new Error('no line key');
+        await fetch('/cart/change.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ id: key, quantity: 0 }),
+        });
+      }
+      /* the cart page renders its totals server-side, so it has to reload;
+         the drawer can just re-render itself in place */
+      if (document.body.dataset.template === 'cart') {
+        window.location.reload();
+        return;
+      }
+      await window.Aura?.refreshCartUI?.(false);
+    } catch {
+      box.checked = !wanted; /* put the tick back where the cart actually is */
+      toast('Could not update gift wrapping.');
+    } finally {
+      wrapBusy = false;
+      row?.classList.remove('is-busy');
+    }
+  });
+
+  /* ======================================================================
+     0l. Video lightbox
+
+     The embed is built at open time and destroyed at close — leaving a paused
+     YouTube iframe in the DOM keeps a third-party frame alive and phoning home
+     for the rest of the session.
+     ====================================================================== */
+
+  const videoTriggers = $$('[data-video-open]');
+  if (videoTriggers.length) {
+    let box = null;
+
+    /* Accepts every shape people actually paste: watch?v=, youtu.be/, /embed/,
+       /shorts/, and a bare vimeo id path. Anything unrecognised is left alone
+       and used as-is, which at worst shows the provider's own error. */
+    const embedUrl = (raw, autoplay) => {
+      const auto = autoplay ? 1 : 0;
+      const yt = raw.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+      if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=${auto}&rel=0&playsinline=1`;
+      const vm = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+      if (vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=${auto}&dnt=1`;
+      if (/^[\w-]{6,}$/.test(raw)) return `https://www.youtube-nocookie.com/embed/${raw}?autoplay=${auto}&rel=0&playsinline=1`;
+      return raw;
+    };
+
+    const close = () => {
+      if (!box) return;
+      box.classList.remove('is-open');
+      /* wipe the frame first so audio stops the instant it is asked to */
+      const stage = $('.vbox__stage', box);
+      if (stage) stage.innerHTML = '';
+      window.Aura?.unlockScroll?.(true);
+      setTimeout(() => { box?.remove(); box = null; }, 260);
+    };
+
+    const open = (trigger) => {
+      const autoplay = trigger.dataset.autoplay !== 'false' && !reduced();
+      box = document.createElement('div');
+      box.className = 'vbox';
+      box.setAttribute('role', 'dialog');
+      box.setAttribute('aria-modal', 'true');
+      box.setAttribute('aria-label', trigger.getAttribute('aria-label') || 'Video');
+      box.innerHTML =
+        '<div class="vbox__scrim" data-video-close></div>' +
+        '<div class="vbox__inner"><button class="vbox__close" type="button" data-video-close aria-label="Close video">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" width="18" height="18"><path d="M6 6l12 12M18 6 6 18"/></svg>' +
+        '</button><div class="vbox__stage"></div></div>';
+      document.body.appendChild(box);
+
+      const stage = $('.vbox__stage', box);
+      const kind = trigger.dataset.kind;
+
+      if (kind === 'file') {
+        const tpl = trigger.closest('[data-video-embed]')?.querySelector('[data-video-source]');
+        if (tpl) {
+          stage.appendChild(tpl.content.cloneNode(true));
+          const v = stage.querySelector('video');
+          if (v && autoplay) v.play().catch(() => {}); /* a blocked autoplay just leaves the controls */
+        }
+      } else {
+        const frame = document.createElement('iframe');
+        frame.src = embedUrl(trigger.dataset.src || '', autoplay);
+        frame.allow = 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';
+        frame.allowFullscreen = true;
+        frame.loading = 'eager';
+        frame.title = trigger.getAttribute('aria-label') || 'Video';
+        stage.appendChild(frame);
+      }
+
+      window.Aura?.lockScroll?.();
+      requestAnimationFrame(() => box.classList.add('is-open'));
+      $('.vbox__close', box)?.focus({ preventScroll: true });
+    };
+
+    videoTriggers.forEach((t) => t.addEventListener('click', () => open(t)));
+    document.addEventListener('click', (e) => { if (e.target.closest('[data-video-close]')) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && box) close(); });
+  }
+
+  /* ======================================================================
+     0m. Auto-opening popups (promo) + copy-to-clipboard codes
+
+     Three triggers, first one wins. Scroll depth is the interesting one: a
+     visitor half way down a page is a different person from one who has just
+     landed, and a timer cannot tell them apart.
+     ====================================================================== */
+
+  $$('[data-autopop]').forEach((pop) => {
+    const key = pop.dataset.key || 'aura:pop';
+    const days = parseInt(pop.dataset.rememberDays || '7', 10);
+    const seenAt = store.get(key, 0);
+    const expired = !seenAt || Date.now() - seenAt > days * 86400000;
+    const mobileOk = pop.dataset.mobile === 'true' || !window.matchMedia('(max-width: 749px)').matches;
+    const inEditor = window.Shopify && window.Shopify.designMode;
+
+    const remember = () => store.set(key, Date.now());
+    pop.addEventListener('click', (e) => { if (e.target.closest('[data-drawer-close]')) remember(); });
+    /* following the offer counts as answering it */
+    pop.querySelector('.btn--lime')?.addEventListener('click', remember);
+
+    if (!expired || !mobileOk || inEditor) return;
+
+    let fired = false;
+    const open = () => {
+      /* never stack over another layer — two modals on a first visit is how
+         stores get closed */
+      if (fired || $('.modal.is-open') || $('.drawer.is-open')) return;
+      fired = true;
+      remember();
+      window.Aura?.openLayer?.(pop.dataset.modalId || pop.id);
+    };
+
+    const delay = parseInt(pop.dataset.delay || '0', 10);
+    if (delay > 0) setTimeout(open, delay);
+
+    const depth = parseInt(pop.dataset.scroll || '0', 10);
+    if (depth > 0) {
+      const onScroll = () => {
+        if (fired) { window.removeEventListener('scroll', onScroll); return; }
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        if (max <= 0) return;
+        if ((window.scrollY / max) * 100 >= depth) open();
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+    }
+
+    if (pop.dataset.exitIntent === 'true' && !window.matchMedia('(pointer: coarse)').matches) {
+      document.addEventListener('mouseout', (e) => {
+        if (!e.relatedTarget && e.clientY <= 0) open();
+      });
+    }
+  });
+
+  /* copy a discount code, confirming in place rather than with a toast — the
+     modal is already what the eye is on */
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-copy-code]');
+    if (!btn) return;
+    const code = btn.dataset.copyCode || '';
+    const hint = $('[data-copy-hint]', btn);
+    const say = (msg) => {
+      if (!hint) return;
+      hint.textContent = msg;
+      btn.classList.add('is-copied');
+      setTimeout(() => { hint.textContent = 'Tap to copy'; btn.classList.remove('is-copied'); }, 2400);
+    };
+    try {
+      await navigator.clipboard.writeText(code);
+      say('Copied');
+    } catch {
+      /* clipboard needs a secure context and permission; selecting the text
+         still lets the shopper copy it themselves */
+      const value = $('[data-copy-value]', btn);
+      if (value) {
+        const range = document.createRange();
+        range.selectNodeContents(value);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      say('Press Ctrl+C');
+    }
+  });
+
+  /* ======================================================================
      1. WhatsApp
      ====================================================================== */
 
@@ -1163,12 +1707,12 @@
 
   $('[data-compare-clear]')?.addEventListener('click', () => cpWrite([]));
 
-  $('[data-compare-open]')?.addEventListener('click', async () => {
-    const body = $('[data-compare-body]');
+  /* One renderer for the tray and the full page, so the two can never disagree
+     about what a comparison looks like. */
+  const renderCompare = async (body, handles) => {
     if (!body) return;
-    window.Aura?.openLayer('compare-drawer');
     body.innerHTML = '<div class="modal__loading"><div class="spinner"></div></div>';
-    const products = await fetchProducts(cpRead());
+    const products = await fetchProducts(handles);
     if (!products.length) { body.innerHTML = '<p class="cp-empty">Nothing to compare yet.</p>'; return; }
 
     /* rows are derived from whatever the selected products actually have in
@@ -1223,7 +1767,53 @@
             .join('')}
         </tbody>
       </table>`;
+  };
+
+  $('[data-compare-open]')?.addEventListener('click', () => {
+    window.Aura?.openLayer('compare-drawer');
+    renderCompare($('[data-compare-body]'), cpRead());
   });
+
+  /* ---- full compare page ----
+     A comparison worth having is worth sending to someone, so the page reads
+     ?items= first and only falls back to this browser's own list. That also
+     makes the link survive a device change, which localStorage never can. */
+  const cpPage = $('[data-compare-page]');
+  if (cpPage) {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = (params.get('items') || '')
+      .split(',')
+      .map((h) => h.trim())
+      .filter(Boolean);
+    const handles = fromUrl.length ? fromUrl : cpRead();
+    const shareRow = $('[data-compare-share]', cpPage);
+
+    renderCompare($('[data-compare-page-body]', cpPage), handles);
+
+    if (!handles.length) {
+      shareRow?.setAttribute('hidden', '');
+    } else if (shareRow) {
+      const url = `${window.location.origin}${window.location.pathname}?items=${handles.join(',')}`;
+      const field = $('[data-compare-share-url]', shareRow);
+      if (field) field.value = url;
+      $('[data-compare-share-copy]', shareRow)?.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch {
+          field?.select(); /* no clipboard permission — let them copy it by hand */
+        }
+        btn.classList.add('is-done');
+        setTimeout(() => btn.classList.remove('is-done'), 2000);
+      });
+    }
+
+    /* viewing someone else's link should not silently rewrite your own list */
+    $('[data-compare-page-clear]', cpPage)?.addEventListener('click', () => {
+      cpWrite([]);
+      window.location.href = window.location.pathname;
+    });
+  }
 
   paintCompare();
 

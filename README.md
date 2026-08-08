@@ -84,6 +84,52 @@ wording is editable without touching Liquid.
 - **Cart** — order note, in-drawer upsell, free-shipping bar on the cart page.
 - **Sections** — Trust bar, FAQ (with `FAQPage` structured data), Lookbook with
   shoppable hotspots, Goes-well-with (complementary recommendations).
+- **Mega menus** — any menu item with children becomes a dropdown; add a Mega
+  menu block to the header to give one a full-width panel (link columns,
+  collection tiles, featured products, promo card). Flat links stay available
+  as a layout option.
+- **Sign-in popup** — account links open a modal instead of a page load. It
+  detects which customer-accounts system the shop runs and only renders what
+  actually works there (see below).
+- **Bundles** — buy-it-together with per-row variant pickers, live totals and a
+  single add-to-cart. Merchandising only, like the volume tiers.
+- **Badges** — Sold out / Pre-order / custom tag / Sale / New, in that priority.
+  New expires on its own from `published_at`.
+- **PDP layouts** — Split or pinned Sidebar; description panels as Accordions or
+  Tabs. Both switch from section settings; nothing is removed either way.
+- **PDP blocks** — personalisation fields (arrive as line-item properties),
+  offer countdown, Ask a question (Shopify contact form + WhatsApp).
+- **Cart** — gift wrapping as a real line item, and a setting for what happens
+  after add-to-cart (drawer / toast / cart page).
+- **Volume pricing** — one storewide ladder in Theme settings, scoped to all
+  products, a collection or a tag. Per-product tiers override it.
+- **Video** — poster-only until clicked, then a lightbox. YouTube (nocookie),
+  Vimeo (dnt) or Shopify-hosted. The embed is destroyed on close.
+- **Banner grid** — six fixed arrangements, so block order is what ships.
+- **Brand strip** — hand-placed logos or vendors read off the catalogue,
+  static or marquee.
+- **Promo popup** — separate from the newsletter one, with its own memory,
+  scroll-depth trigger, copyable discount code and deadline.
+- **Article extras** — reading time, tags, share, previous/next, related posts
+  matched on shared tags.
+- **Compare page** — `templates/page.compare.json`. Reads `?items=a,b,c` first
+  and falls back to this browser's list, so a comparison can be sent to someone
+  on another device.
+
+### Customer accounts
+
+The sign-in modal adapts to the shop's setup, because the two systems allow
+different things:
+
+| Shop runs | What the modal shows |
+| --- | --- |
+| New customer accounts | Express buttons + "Continue with email" pointing at Shopify's hosted screen, which is where email-code, Shop and Google sign-in actually live |
+| Classic accounts | Inline email/password sign-in and registration, plus any express buttons |
+
+Google, Apple, Facebook and Shop sign-in are never theme-side, and Shopify's
+login page refuses to be framed — so those buttons link out rather than
+pretending to work inline. Each accepts a URL override for merchants running an
+app that hands out a direct OAuth link.
 
 Floating elements (bubble, back-to-top, compare tray, popups, dock, sticky ATC)
 each publish their height into a shared `--float-*` stack so they never overlap.
@@ -118,6 +164,23 @@ Then in the theme editor:
 2. Set the WhatsApp number in **Theme settings → WhatsApp**.
 3. Create a page with the handle `wishlist` and give it the **Wishlist**
    template, so the header and dock hearts have somewhere to go.
-4. Pick a collection for **Social proof popups** and the cart-drawer upsell.
-5. Optional: create a `size-guide` page and enter its handle in the product
+4. Create a page with the handle `compare` and give it the **Compare**
+   template, so comparisons have a shareable URL.
+5. Pick a collection for **Social proof popups** and the cart-drawer upsell.
+6. Optional: create a `size-guide` page and enter its handle in the product
    section settings.
+7. Optional: for gift wrapping, create a product for it, set its variant to not
+   require shipping, hide it from every collection and from search, then pick it
+   in **Theme settings → Cart**.
+
+### Metafields the theme reads
+
+All optional — each feature stays hidden without one rather than inventing a
+number.
+
+| Metafield | Used by |
+| --- | --- |
+| `custom.units_sold` | Sold count |
+| `custom.stock_start` | Sold count, when `units_sold` is absent |
+| `custom.offer_ends` | Per-product countdown |
+| `judgeme.badge`, `judgeme.widget`, `judgeme.review_widget_data` | Judge.me reviews (written by the app) |

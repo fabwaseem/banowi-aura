@@ -1,0 +1,216 @@
+{%- comment -%}
+  One dropdown/mega panel under a top-level nav item.
+
+  Accepts:
+  - link:  {Object} the top-level linklist link
+  - block: {Object} optional header block of type 'mega' matched to this link.
+           Without one the panel falls back to a plain column of children.
+
+  Layouts (block.settings.layout):
+  - columns      child links become column heads, grandchildren the list below
+  - collections  image tiles for hand-picked collections
+  - spotlight    columns on the left, featured product cards on the right
+
+  Every layout can carry the promo card; it is the last cell in the grid so the
+  merchandising sits where the eye lands last rather than fighting the menu.
+{%- endcomment -%}
+{%- liquid
+  assign layout = block.settings.layout | default: 'columns'
+  assign has_promo = false
+  if block.settings.promo_image != blank or block.settings.promo_heading != blank
+    assign has_promo = true
+  endif
+
+  comment
+    A menu with no grandchildren has nothing to build columns out of, so it
+    renders as a single tidy dropdown instead of a mega panel stretched over
+    one column of links.
+  endcomment
+  assign group_count = 0
+  for child in link.links
+    if child.links.size > 0
+      assign group_count = group_count | plus: 1
+    endif
+  endfor
+
+  assign is_mega = false
+  if layout == 'collections' and block.settings.collections != blank
+    assign is_mega = true
+  elsif layout == 'spotlight'
+    assign is_mega = true
+  elsif group_count > 0
+    assign is_mega = true
+  elsif has_promo and block != blank
+    assign is_mega = true
+  endif
+
+  comment
+    Never open more columns than there is content to fill — a four-track grid
+    holding one list of links is three columns of empty panel.
+  endcomment
+  assign want_cols = block.settings.columns_count | default: 4
+  if layout == 'collections'
+    assign fill = block.settings.collections.size | default: 1
+  else
+    assign fill = group_count | at_least: 1
+  endif
+  if has_promo
+    assign fill = fill | plus: 1
+  endif
+  assign cols = want_cols | at_most: fill | at_least: 1
+
+  comment
+    One group (or none) cannot make columns of its own, so its links flow
+    across the panel instead of stacking in a single narrow track.
+  endcomment
+  assign sparse = ''
+  if layout == 'columns' and group_count < 2
+    assign sparse = ' is-sparse'
+  endif
+-%}
+
+<div class="nav-panel {% if is_mega %}nav-panel--mega{% else %}nav-panel--drop{% endif %}" data-nav-panel>
+  <div class="nav-panel__card">
+    {%- if is_mega -%}
+      <div
+        class="nav-panel__grid nav-panel__grid--{{ layout }}{{ sparse }}"
+        style="--mega-cols: {{ cols }}"
+      >
+        {%- case layout -%}
+
+          {%- when 'collections' -%}
+            {%- for col in block.settings.collections -%}
+              {%- liquid
+                assign col_img = col.featured_image | default: col.products.first.featured_image
+              -%}
+              <a class="mega-tile" href="{{ col.url }}">
+                <span class="mega-tile__media">
+                  {%- if col_img -%}
+                    {{ col_img | image_url: width: 400 | image_tag: loading: 'lazy', widths: '200,400', sizes: '200px', alt: '' }}
+                  {%- else -%}
+                    {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                  {%- endif -%}
+                </span>
+                <span class="mega-tile__label">
+                  {{- col.title | escape -}}
+                  {%- render 'icon', name: 'arrow-up-right', size: 12 -%}
+                </span>
+              </a>
+            {%- endfor -%}
+
+          {%- when 'spotlight' -%}
+            <div class="mega-col mega-col--links">
+              {%- for child in link.links -%}
+                {%- if child.links.size > 0 -%}
+                  <div class="mega-group">
+                    <a class="mega-group__head" href="{{ child.url }}">{{ child.title | escape }}</a>
+                    <ul class="mega-group__list">
+                      {%- for gc in child.links -%}
+                        <li><a href="{{ gc.url }}">{{ gc.title | escape }}</a></li>
+                      {%- endfor -%}
+                    </ul>
+                  </div>
+                {%- else -%}
+                  <a class="mega-group__head mega-group__head--solo" href="{{ child.url }}">{{ child.title | escape }}</a>
+                {%- endif -%}
+              {%- endfor -%}
+            </div>
+            {%- if block.settings.products != blank -%}
+              <div class="mega-col mega-col--products">
+                {%- if block.settings.products_heading != blank -%}
+                  <span class="mega-eyebrow">{{ block.settings.products_heading | escape }}</span>
+                {%- endif -%}
+                <div class="mega-products">
+                  {%- for prod in block.settings.products limit: 3 -%}
+                    <a class="mega-prod" href="{{ prod.url }}">
+                      <span class="mega-prod__media">
+                        {%- if prod.featured_media -%}
+                          {{ prod.featured_media | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120,240', sizes: '64px', alt: '' }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {%- endif -%}
+                      </span>
+                      <span class="mega-prod__body">
+                        <span class="mega-prod__title">{{ prod.title | escape }}</span>
+                        <span class="mega-prod__price num">{{ prod.price | money }}</span>
+                      </span>
+                    </a>
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endif -%}
+
+          {%- else -%}
+            {%- comment -%} columns {%- endcomment -%}
+            {%- for child in link.links -%}
+              {%- if child.links.size > 0 -%}
+                <div class="mega-group">
+                  <a class="mega-group__head" href="{{ child.url }}">{{ child.title | escape }}</a>
+                  <ul class="mega-group__list">
+                    {%- for gc in child.links -%}
+                      <li><a href="{{ gc.url }}">{{ gc.title | escape }}</a></li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              {%- else -%}
+                <div class="mega-group">
+                  <a class="mega-group__head mega-group__head--solo" href="{{ child.url }}">{{ child.title | escape }}</a>
+                </div>
+              {%- endif -%}
+            {%- endfor -%}
+
+        {%- endcase -%}
+
+        {%- if has_promo -%}
+          {%- liquid
+            assign promo_tag = 'div'
+            if block.settings.promo_link != blank
+              assign promo_tag = 'a'
+            endif
+          -%}
+          <{{ promo_tag }}
+            class="mega-promo"
+            {% if block.settings.promo_link != blank %}href="{{ block.settings.promo_link }}"{% endif %}
+          >
+            {%- if block.settings.promo_image != blank -%}
+              {{
+                block.settings.promo_image
+                | image_url: width: 720
+                | image_tag: class: 'mega-promo__img', loading: 'lazy', widths: '360,720', sizes: '280px', alt: block.settings.promo_heading
+              }}
+            {%- endif -%}
+            <span class="mega-promo__body">
+              {%- if block.settings.promo_kicker != blank -%}
+                <span class="chip chip--lime">{{ block.settings.promo_kicker | escape }}</span>
+              {%- endif -%}
+              {%- if block.settings.promo_heading != blank -%}
+                <strong class="mega-promo__title">{{ block.settings.promo_heading | escape }}</strong>
+              {%- endif -%}
+              {%- if block.settings.promo_text != blank -%}
+                <span class="mega-promo__text">{{ block.settings.promo_text | escape }}</span>
+              {%- endif -%}
+              {%- if block.settings.promo_link != blank -%}
+                <span class="mega-promo__cta">
+                  {{- block.settings.promo_cta | default: 'Shop now' | escape -}}
+                  {%- render 'icon', name: 'arrow-right', size: 13 -%}
+                </span>
+              {%- endif -%}
+            </span>
+          </{{ promo_tag }}>
+        {%- endif -%}
+      </div>
+
+      {%- if block.settings.footnote != blank -%}
+        <div class="nav-panel__foot">{{ block.settings.footnote | escape }}</div>
+      {%- endif -%}
+
+    {%- else -%}
+      {%- comment -%} plain dropdown {%- endcomment -%}
+      <ul class="nav-drop">
+        {%- for child in link.links -%}
+          <li><a href="{{ child.url }}">{{ child.title | escape }}{% render 'icon', name: 'chev-right', size: 11 %}</a></li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </div>
+</div>

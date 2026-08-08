@@ -1,0 +1,53 @@
+{%- comment -%}
+  "X sold" urgency line — but only where a real number exists.
+
+  Themes usually fake this: a random number seeded off the product id, redrawn
+  every visit. Aura does not invent scarcity anywhere else (see stock-meter and
+  social-proof), so it will not start here.
+
+  Two honest sources, in order:
+  1. A `custom.units_sold` metafield — a real figure the merchant syncs from
+     their own reporting.
+  2. Falling inventory against the variant's own high-water mark, when Shopify
+     tracks it: `inventory_quantity` compared to a `custom.stock_start`
+     metafield the merchant sets when a batch lands.
+
+  With neither, this renders nothing at all rather than a plausible lie.
+
+  Accepts: product, variant
+{%- endcomment -%}
+{%- if settings.sold_count_enable and product != blank -%}
+  {%- liquid
+    assign v = variant | default: product.selected_or_first_available_variant
+
+    assign sold = 0
+    assign units = product.metafields.custom.units_sold.value | default: product.metafields.custom.units_sold
+    if units != blank
+      assign sold = units | plus: 0
+    else
+      assign started = product.metafields.custom.stock_start.value | default: product.metafields.custom.stock_start
+      if started != blank and v.inventory_management != blank
+        assign start_n = started | plus: 0
+        assign left = v.inventory_quantity | at_least: 0
+        if start_n > left
+          assign sold = start_n | minus: left
+        endif
+      endif
+    endif
+  -%}
+  {%- if sold >= settings.sold_count_min -%}
+    {%- comment -%}
+      Token-based like the WhatsApp templates, so the wording — and the word
+      order, which matters in Urdu — is editable without touching Liquid.
+    {%- endcomment -%}
+    {%- liquid
+      assign tpl = settings.sold_count_text | default: '[count] sold recently'
+      assign strong = '<strong class="num">' | append: sold | append: '</strong>'
+      assign line = tpl | escape | replace: '[count]', strong
+    -%}
+    <p class="sold-count">
+      {%- render 'icon', name: 'flame', size: 13 -%}
+      <span>{{ line }}</span>
+    </p>
+  {%- endif -%}
+{%- endif -%}
