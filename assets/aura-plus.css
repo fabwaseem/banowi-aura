@@ -237,10 +237,11 @@ body:has(.wa-float) .to-top {
 .wl-btn, .cp-btn {
   display: inline-grid;
   place-items: center;
-  border: 1px solid var(--hairline);
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  border: 1px solid var(--glass-line);
+  background: var(--glass-fill-solid);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: var(--glass-edge), var(--shadow-xs);
   color: var(--ink);
   border-radius: 50%;
   width: 34px; height: 34px;
@@ -294,9 +295,9 @@ body:has(.wa-float) .to-top {
   left: 12px; right: 12px;
   bottom: calc(var(--float-floor) + var(--float-dock));
   z-index: calc(var(--z-drawer) - 6);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  backdrop-filter: blur(16px) saturate(1.4);
+  background: var(--glass-fill-solid);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   border: 1px solid var(--hairline);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-lg);
@@ -452,7 +453,18 @@ body:has(.wa-float) .to-top {
 /* --------------------------------------------------------------------------
    7b. Share dialog
    -------------------------------------------------------------------------- */
-.share-card { width: min(430px, 100%); }
+.share-card {
+  width: min(430px, 100%);
+  background: var(--glass-fill-solid);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--glass-edge), var(--shadow-lg);
+}
+/* the panels inside it thin out to match, otherwise they read as opaque
+   stickers pasted onto a piece of glass */
+.share-card .share__preview { background: color-mix(in srgb, var(--tile) 72%, transparent); }
+.share-card .share__link { background: color-mix(in srgb, var(--surface) 55%, transparent); }
 .share { padding: clamp(22px, 4vw, 30px); display: flex; flex-direction: column; gap: 14px; }
 .share__eyebrow {
   font-size: 11.5px;
@@ -807,9 +819,9 @@ body:has(.wa-float) .to-top {
   align-items: center;
   gap: 12px;
   padding: clamp(14px, 4vw, 48px);
-  background: color-mix(in srgb, var(--ink) 92%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
+  background: color-mix(in srgb, var(--ink) 88%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-scrim-blur)) saturate(1.2);
+  backdrop-filter: blur(var(--glass-scrim-blur)) saturate(1.2);
   opacity: 0;
   transition: opacity 0.24s var(--ease);
 }
@@ -824,30 +836,36 @@ body:has(.wa-float) .to-top {
   transition: transform 0.28s var(--spring);
 }
 .lightbox.is-open .lightbox__img { transform: none; }
-.lightbox__close {
-  position: absolute;
-  top: 16px; right: 16px;
-  background: color-mix(in srgb, #fff 14%, transparent);
-  border: 1px solid color-mix(in srgb, #fff 24%, transparent);
+/* dark glass: the controls pick the image up through themselves rather than
+   sitting on it as flat translucent discs */
+.lightbox__close,
+.lightbox__nav,
+.lightbox__count {
+  background: var(--glass-fill-dark);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  border: 1px solid var(--glass-line-dark);
+  box-shadow: var(--glass-edge-dark);
   color: #fff;
 }
+.lightbox__close { position: absolute; top: 16px; right: 16px; }
 .lightbox__nav {
   width: 46px; height: 46px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, #fff 24%, transparent);
-  background: color-mix(in srgb, #fff 12%, transparent);
-  color: #fff;
-  font-size: 26px;
-  line-height: 1;
   display: grid;
   place-items: center;
+  transition: background-color var(--dur) var(--ease), transform var(--dur) var(--spring);
 }
-.lightbox__nav:hover { background: color-mix(in srgb, #fff 24%, transparent); }
+.lightbox__nav:hover { background: color-mix(in srgb, #fff 26%, transparent); }
+.lightbox__nav--prev:hover { transform: translateX(-2px); }
+.lightbox__nav--next:hover { transform: translateX(2px); }
+.lightbox__nav:active { transform: scale(0.94); }
 .lightbox__count {
   position: absolute;
   bottom: 18px; left: 50%;
   transform: translateX(-50%);
-  color: color-mix(in srgb, #fff 78%, transparent);
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
   font-size: 12.5px;
   font-weight: 600;
 }
@@ -974,9 +992,10 @@ body:has(.wa-float) .to-top {
 .look-tile__cap {
   position: absolute;
   left: 14px; bottom: 14px;
-  background: color-mix(in srgb, var(--surface) 92%, transparent);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: var(--glass-fill-solid);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  box-shadow: var(--glass-edge);
   padding: 6px 13px;
   border-radius: var(--radius-pill);
   font-size: 12px;
@@ -1314,9 +1333,9 @@ summary:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; bord
    Rides on the .drawer primitive, so only the panel and its entrance differ.
    -------------------------------------------------------------------------- */
 .drawer--search .drawer__scrim {
-  background: color-mix(in srgb, var(--ink) 46%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  background: color-mix(in srgb, var(--ink) 40%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-scrim-blur));
+  backdrop-filter: blur(var(--glass-scrim-blur));
 }
 .drawer--search .drawer__panel {
   inset: 0;
@@ -1698,10 +1717,17 @@ summary:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; bord
 }
 
 @media (max-width: 749px) {
-  /* narrow screens: let the pill fill the row instead of holding a fixed width */
-  .sortbar { flex: 1; }
-  .sortbar .cselect { flex: 1; }
-  .sortbar .cselect__btn { width: 100%; min-width: 0; }
+  /* Phones: the pill takes its content width, not the row.
+
+     The 156px hold-steady minimum above is a desktop nicety — it stops the
+     direction toggle shuffling when the sort field changes. On a phone that
+     same minimum is most of the width the Filters button and the toggle need
+     to share the row with it, so it is dropped and the pill sizes to its
+     label. `0 1 auto` still lets it give ground and ellipsise before the row
+     could ever wrap, which is what keeps the direction button on screen. */
+  .sortbar { flex: 0 1 auto; }
+  .sortbar .cselect { flex: 0 1 auto; }
+  .sortbar .cselect__btn { width: 100%; min-width: 0; padding: 0 14px; gap: 8px; }
 }
 
 /* --------------------------------------------------------------------------
@@ -1715,3 +1741,84 @@ summary:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; bord
 .drawer-upsell { border-top: 1px solid var(--hairline); padding-top: 14px; margin-top: 6px; }
 .drawer-upsell__head { font-size: 12.5px; font-weight: 700; letter-spacing: 0.02em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 10px; }
 .drawer-upsell .comp-rail { grid-template-columns: minmax(0, 1fr); }
+
+/* --------------------------------------------------------------------------
+   24. Frosted glass — fallbacks
+
+   Everything above assumes backdrop-filter works. Where it does not, the
+   translucent fill is the only thing between the content and whatever is
+   moving behind it, so the fill has to close up or the text stops being
+   readable. Same story when the shopper has asked their OS for less
+   transparency: that is a legibility request, not a taste one, and it wins.
+
+   This block sits last on purpose. The rules it overrides live across two
+   files at the same specificity, so source order is what settles it.
+   -------------------------------------------------------------------------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .is-scrolled .header,
+  .hero__nav-btn,
+  .float-chip,
+  .pdp__share,
+  .pdp__nav,
+  .satc,
+  .dock,
+  .cp-bar,
+  .wl-btn,
+  .cp-btn,
+  .look-tile__cap,
+  .drawer__panel,
+  .facet-wrap .facet-card,
+  .filter-pop__panel,
+  .share-card {
+    background: var(--surface);
+  }
+  .share-card .share__preview { background: var(--tile); }
+  .share-card .share__link { background: var(--surface); }
+  .lightbox__close,
+  .lightbox__nav,
+  .lightbox__count { background: color-mix(in srgb, var(--ink) 78%, #fff); }
+  /* an unblurred scrim has to carry the separation on its own */
+  .modal__scrim { background: color-mix(in srgb, var(--ink) 55%, transparent); }
+  .drawer__scrim,
+  .facet-wrap::before,
+  .drawer--search .drawer__scrim { background: color-mix(in srgb, var(--ink) 52%, transparent); }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .is-scrolled .header,
+  .hero__nav-btn,
+  .float-chip,
+  .pdp__share,
+  .pdp__nav,
+  .satc,
+  .dock,
+  .cp-bar,
+  .wl-btn,
+  .cp-btn,
+  .look-tile__cap,
+  .drawer__panel,
+  .facet-wrap .facet-card,
+  .filter-pop__panel,
+  .share-card {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .share-card .share__preview { background: var(--tile); }
+  .share-card .share__link { background: var(--surface); }
+  .lightbox__close,
+  .lightbox__nav,
+  .lightbox__count {
+    background: color-mix(in srgb, var(--ink) 74%, #fff);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .modal__scrim,
+  .drawer__scrim,
+  .facet-wrap::before,
+  .drawer--search .drawer__scrim {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: color-mix(in srgb, var(--ink) 58%, transparent);
+  }
+}

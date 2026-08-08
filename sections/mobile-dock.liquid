@@ -7,10 +7,15 @@
     {%- render 'icon', name: 'sparkle', size: 19 -%}
     Home
   </a>
-  <button class="dock__item" type="button" data-drawer-open="menu-drawer">
-    {%- render 'icon', name: 'menu', size: 19 -%}
-    Menu
-  </button>
+  {%- comment -%}
+    Shop rather than a menu toggle: the header keeps its burger at every mobile
+    width, so the drawer is still one tap away, and the dock is better spent on
+    the destination people actually want.
+  {%- endcomment -%}
+  <a class="dock__item{% if tpl == 'collection' or tpl == 'list-collections' %} is-active{% endif %}" href="{{ routes.all_products_collection_url }}">
+    {%- render 'icon', name: 'package', size: 19 -%}
+    Shop
+  </a>
   <a class="dock__item{% if tpl == 'search' %} is-active{% endif %}" href="{{ routes.search_url }}" data-search-open>
     {%- render 'icon', name: 'search', size: 19 -%}
     Search
@@ -28,29 +33,12 @@
     Cart
     <span class="cart-count num" data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
   </button>
-  {%- if section.settings.show_whatsapp and settings.whatsapp_enable -%}
-    {%- case template.name -%}
-      {%- when 'product' -%}
-        {%- capture dock_msg -%}Hi {{ shop.name }}! I am interested in: *{{ product.title }}*
-Link: {{ shop.url }}{{ product.url }}{%- endcapture -%}
-      {%- when 'cart' -%}
-        {%- capture dock_msg -%}Hi {{ shop.name }}! I have items in my cart and would like help placing an order.{%- endcapture -%}
-      {%- else -%}
-        {%- assign dock_msg = settings.whatsapp_message -%}
-    {%- endcase -%}
-    {%- capture dock_href -%}{%- render 'whatsapp-url', message: dock_msg -%}{%- endcapture -%}
-    <a class="dock__item" href="{{ dock_href | strip }}" target="_blank" rel="noopener noreferrer">
-      {%- render 'icon', name: 'whatsapp', size: 19 -%}
-      WhatsApp
-    </a>
-  {%- endif -%}
 </nav>
 
 {% schema %}
 {
   "name": "Mobile dock",
   "settings": [
-    { "type": "checkbox", "id": "show_whatsapp", "label": "Show WhatsApp", "default": true },
     { "type": "checkbox", "id": "show_wishlist", "label": "Show wishlist", "default": true }
   ]
 }
