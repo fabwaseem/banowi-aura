@@ -1461,7 +1461,13 @@ p { text-wrap: pretty; }
    -------------------------------------------------------------------------- */
 .pdp { display: grid; gap: var(--gap); align-items: start; }
 @media (min-width: 990px) { .pdp { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
-.pdp__gallery { position: sticky; top: 86px; display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+/* The offset here used to be 86px to clear the sticky header. It doesn't:
+   Shopify wraps each header-group section in a div that is exactly as tall as
+   the header, so the header has no room to travel and scrolls away with the
+   page. That left the allowance sitting on screen as dead space above the
+   pinned image. Park the card just below the top edge instead — the 10px card
+   padding takes the image to a settled --gap + 10 from the viewport. */
+.pdp__gallery { position: sticky; top: var(--gap); display: flex; flex-direction: column; gap: 10px; padding: 10px; }
 @media (max-width: 989px) { .pdp__gallery { position: static; } }
 .pdp__main-media {
   position: relative;
