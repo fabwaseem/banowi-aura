@@ -460,10 +460,17 @@ p { text-wrap: pretty; }
   gap: 12px;
   background: var(--surface);
   border-radius: var(--radius-pill);
+  /* the wider left inset gives the bare logo text room to breathe; the right
+     edge holds icon buttons, which carry their own optical padding */
   padding: 8px 10px 8px 20px;
   box-shadow: var(--shadow-xs);
   border: 1px solid transparent;
   transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+/* below 990px the burger takes that left slot — a button, not text — so the
+   inset has to match the icons opposite or it reads as lopsided */
+@media (max-width: 989px) {
+  .header { padding-left: 10px; }
 }
 .is-scrolled .header {
   background: color-mix(in srgb, var(--surface) 86%, transparent);
@@ -1347,7 +1354,10 @@ p { text-wrap: pretty; }
   box-shadow: var(--shadow-xs);
   overflow: hidden;
 }
-.footer__inner { padding: clamp(36px, 5vw, 68px) 0 0; }
+/* padding-top only — the shorthand would zero the inline padding this element
+   inherits from .container, putting the content flush to the screen edge on
+   mobile. Bottom stays 0 so the wordmark can reach the footer edge. */
+.footer__inner { padding-top: clamp(36px, 5vw, 68px); }
 /* top: brand statement + CTA */
 .footer__hello {
   display: flex;
@@ -1404,36 +1414,14 @@ p { text-wrap: pretty; }
 .footer__col a, .footer__col p { color: var(--ink); font-size: 14.5px; }
 .footer__links a { display: inline-block; transition: color var(--dur) var(--ease), transform var(--dur) var(--ease); }
 @media (hover: hover) { .footer__links a:hover { color: var(--pop); transform: translateX(3px); } }
-.footer__contact { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-/* contact chips — these live inside .footer__col, whose `a` rule would otherwise
-   force display:inline-block and stack the icon above the label */
-.footer__col a.footer__chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 10px 16px;
-  border-radius: var(--radius-pill);
-  background: var(--tile);
-  border: 1px solid transparent;
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1;
-  transition: background-color var(--dur) var(--ease), border-color var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-.footer__col a.footer__chip svg { width: 15px; height: 15px; flex: none; }
-@media (hover: hover) {
-  .footer__col a.footer__chip:hover { background: var(--surface); border-color: var(--hairline); color: var(--ink); transform: none; }
-  .footer__col a.footer__chip--wa:hover { background: color-mix(in srgb, #25d366 14%, var(--surface)); border-color: #25d366; }
-}
-.footer__chip--wa svg { color: #25d366; }
-
-/* mega outlined wordmark — cropped by its own box, never by the bar below it */
+/* Mega outlined wordmark — the last thing in the footer, so it runs flush to
+   the bottom edge and the glyphs get cropped by the footer itself. */
 .footer__mega {
   user-select: none;
   pointer-events: none;
   font-family: var(--font-heading);
   font-weight: 700;
-  line-height: 0.82;
+  line-height: 0.78;
   text-align: center;
   letter-spacing: -0.03em;
   font-size: clamp(56px, 13vw, 190px);
@@ -1441,39 +1429,21 @@ p { text-wrap: pretty; }
   -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 14%, transparent);
   white-space: nowrap;
   overflow: hidden;
-  padding-block: 0.06em 0.1em;
-  margin-bottom: 6px;
+  padding-top: 0.06em;
+  /* trims the glyph's descender space so the letters sit on the edge */
+  margin-bottom: -0.12em;
 }
-/* bottom bar */
-.footer__bottom {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 0 22px;
-  border-top: 1px solid var(--hairline);
-  font-size: 12.5px;
-  color: var(--ink-2);
-}
-.footer__legal { display: flex; flex-wrap: wrap; gap: 16px; }
-.footer__legal a { color: var(--ink-2); }
-@media (hover: hover) { .footer__legal a:hover { color: var(--ink); } }
-.footer__payments { display: flex; gap: 6px; flex-wrap: wrap; }
+.footer__payments { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 18px; }
 .footer__payments svg { height: 24px; width: auto; }
 
-/* mobile: one readable column, centred bottom bar, calmer wordmark */
+/* mobile: one readable column, calmer wordmark */
 @media (max-width: 749px) {
   .footer { margin-top: 20px; }
   .footer__inner { padding-top: 30px; }
   .footer__hello { gap: 18px; padding-bottom: 24px; }
   .footer__grid { gap: 28px; padding: 26px 0; }
   .footer__brand p { max-width: none; }
-  .footer__mega { font-size: clamp(52px, 19vw, 96px); -webkit-text-stroke-width: 1px; margin-bottom: 2px; }
-  .footer__bottom { flex-direction: column; align-items: center; text-align: center; gap: 14px; padding-bottom: 26px; }
-  .footer__legal { justify-content: center; gap: 12px 16px; }
-  .footer__payments { justify-content: center; }
+  .footer__mega { font-size: clamp(52px, 19vw, 96px); -webkit-text-stroke-width: 1px; margin-bottom: -0.1em; }
 }
 
 /* --------------------------------------------------------------------------

@@ -50,6 +50,15 @@
             {%- endif -%}
           {%- endfor -%}
         </div>
+
+        {%- comment -%} moved up from the removed bottom bar {%- endcomment -%}
+        {%- if section.settings.show_payments -%}
+          <div class="footer__payments" role="img" aria-label="Accepted payment methods">
+            {%- for type in shop.enabled_payment_types -%}
+              {{ type | payment_type_svg_tag: class: 'payment-icon' }}
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
       </div>
 
       {%- for block in section.blocks -%}
@@ -66,61 +75,32 @@
                 </ul>
               </div>
             {%- endif -%}
-          {%- when 'contact' -%}
+          {%- when 'legal' -%}
+            {%- comment -%}
+              Store policies as a proper column. They used to sit in a bottom
+              bar; pulling them up here lets the wordmark run to the footer edge.
+            {%- endcomment -%}
             <div class="footer__col" {{ block.shopify_attributes }}>
-              <h3>{{ block.settings.title | escape }}</h3>
-              <div class="footer__contact">
-                {%- if block.settings.text != blank -%}
-                  <p style="color: var(--ink-2); font-size: 13.5px">{{ block.settings.text | escape }}</p>
-                {%- endif -%}
-                {%- if settings.whatsapp_enable and settings.whatsapp_number != blank -%}
-                  {%- capture footer_wa -%}{%- render 'whatsapp-url', message: settings.whatsapp_message -%}{%- endcapture -%}
-                  <a class="footer__chip footer__chip--wa" href="{{ footer_wa | strip }}" target="_blank" rel="noopener noreferrer">
-                    {%- render 'icon', name: 'whatsapp', size: 15 -%}
-                    <span>{{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}</span>
-                  </a>
-                {%- elsif settings.social_whatsapp_link != blank -%}
-                  <a class="footer__chip footer__chip--wa" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener">
-                    {%- render 'icon', name: 'whatsapp', size: 15 -%}
-                    <span>{{ block.settings.whatsapp_label | default: 'Chat on WhatsApp' | escape }}</span>
-                  </a>
-                {%- endif -%}
-                {%- if block.settings.email != blank -%}
-                  <a class="footer__chip" href="mailto:{{ block.settings.email }}">
-                    {%- render 'icon', name: 'mail', size: 15 -%}
-                    <span>{{ block.settings.email | escape }}</span>
-                  </a>
-                {%- endif -%}
-                {%- if block.settings.hours != blank -%}
-                  <p style="color: var(--ink-2); font-size: 12.5px">{{ block.settings.hours | escape }}</p>
-                {%- endif -%}
-              </div>
+              <h3>{{ block.settings.title | default: 'Legal' | escape }}</h3>
+              <ul class="footer__links">
+                {%- for policy in shop.policies -%}
+                  {%- if policy != blank -%}
+                    <li><a href="{{ policy.url }}">{{ policy.title }}</a></li>
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- for link in block.settings.menu.links -%}
+                  <li><a href="{{ link.url }}">{{ link.title | escape }}</a></li>
+                {%- endfor -%}
+              </ul>
             </div>
         {%- endcase -%}
       {%- endfor -%}
     </div>
 
     {%- if section.settings.show_mega -%}
+      {%- comment -%} last element in the footer, cropped by its own edge {%- endcomment -%}
       <div class="footer__mega" aria-hidden="true">{{ section.settings.mega_text | default: shop.name | escape }}</div>
     {%- endif -%}
-
-    <div class="footer__bottom">
-      <span>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</span>
-      <div class="footer__legal">
-        {%- for policy in shop.policies -%}
-          {%- if policy != blank -%}
-            <a href="{{ policy.url }}">{{ policy.title }}</a>
-          {%- endif -%}
-        {%- endfor -%}
-      </div>
-      {%- if section.settings.show_payments -%}
-        <div class="footer__payments" role="img" aria-label="Accepted payment methods">
-          {%- for type in shop.enabled_payment_types -%}
-            {{ type | payment_type_svg_tag: class: 'payment-icon' }}
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
-    </div>
   </div>
 </footer>
 
@@ -150,15 +130,13 @@
       ]
     },
     {
-      "type": "contact",
-      "name": "Contact column",
+      "type": "legal",
+      "name": "Legal column",
       "limit": 1,
       "settings": [
-        { "type": "text", "id": "title", "label": "Heading", "default": "Get in touch" },
-        { "type": "textarea", "id": "text", "label": "Text", "default": "Questions about an order? We reply fast." },
-        { "type": "text", "id": "whatsapp_label", "label": "WhatsApp label", "default": "Chat on WhatsApp" },
-        { "type": "text", "id": "email", "label": "Email" },
-        { "type": "text", "id": "hours", "label": "Hours", "default": "Mon–Sat, 10am–8pm PKT" }
+        { "type": "text", "id": "title", "label": "Heading", "default": "Legal" },
+        { "type": "paragraph", "content": "Lists your store policies automatically. Edit them in Settings → Policies." },
+        { "type": "link_list", "id": "menu", "label": "Extra links", "info": "Optional. Appended after the policies." }
       ]
     }
   ]

@@ -6,9 +6,9 @@
       "type": "footer",
       "blocks": {
         "menu1": { "type": "menu", "settings": { "title": "Shop", "menu": "main-menu" } },
-        "contact": { "type": "contact", "settings": {} }
+        "legal": { "type": "legal", "settings": { "title": "Legal" } }
       },
-      "block_order": ["menu1", "contact"],
+      "block_order": ["menu1", "legal"],
       "settings": {}
     }
   },

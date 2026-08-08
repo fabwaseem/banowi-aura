@@ -1054,24 +1054,62 @@ body:has(.wa-float) .to-top {
   .fc-spotlight__cell--hero { grid-column: span 2; }
 }
 
-/* --- scroller: free horizontal scroll that bleeds past the gutter --------- */
-.fc-scroller {
+/* --- mosaic: every fourth tile runs double-width ------------------------- */
+.fc-mosaic {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: calc((100% - (var(--per-view, 4) - 1) * var(--gap)) / var(--per-view, 4));
   gap: var(--gap);
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-block: 4px;
-  -webkit-overflow-scrolling: touch;
-  /* run to the screen edge so the peeking card reads as intentional */
-  margin-inline: calc(var(--gutter) * -1);
-  padding-inline: var(--gutter);
-  scroll-padding-inline: var(--gutter);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* dense keeps the wide tiles from leaving holes behind them */
+  grid-auto-flow: dense;
 }
-.fc-scroller::-webkit-scrollbar { display: none; }
-@media (max-width: 989px) { .fc-scroller { --per-view: 2.2; } }
-@media (max-width: 649px) { .fc-scroller { --per-view: 1.3; } }
+@media (min-width: 750px) {
+  .fc-mosaic { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1150px) {
+  .fc-mosaic { grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); }
+}
+.fc-mosaic__cell { display: flex; min-width: 0; }
+.fc-mosaic__cell > .pcard { flex: 1; }
+.fc-mosaic__cell--wide { grid-column: span 2; }
+/* a square crop would make the double-width tile tower over its neighbours */
+.fc-mosaic__cell--wide .pcard__media { aspect-ratio: 16 / 11; }
+.fc-mosaic__cell--wide .pcard__title { font-size: 16px; }
+.fc-mosaic__cell--wide .price__now { font-size: 17px; }
+
+/* --- ranked: outlined numeral over each card ----------------------------- */
+.fc-ranked .fc-rank { position: relative; display: flex; min-width: 0; }
+.fc-ranked .fc-rank > .pcard { flex: 1; }
+/* The numeral box mirrors .pcard__media exactly — the card carries 10px of
+   padding and the media is a square — so the number can sit on the bottom edge
+   of the image without hardcoding a height. */
+.fc-rank__num {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 10px;
+  width: calc(100% - 20px);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: flex-end;
+  padding-left: 6px;
+  pointer-events: none;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(40px, 4.6vw, 68px);
+  line-height: 0.82;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: transparent;
+  -webkit-text-stroke: 1.6px color-mix(in srgb, #fff 78%, transparent);
+  text-shadow: 0 2px 14px color-mix(in srgb, var(--ink) 30%, transparent);
+  transition: -webkit-text-stroke-color var(--dur) var(--ease);
+}
+@media (hover: hover) {
+  .fc-rank:hover .fc-rank__num { -webkit-text-stroke-color: var(--lime); }
+}
+@media (max-width: 749px) {
+  .fc-rank__num { font-size: 38px; }
+}
 
 /* --- carousel page dots (visuals live with .hero__dot in aura.css) -------- */
 .carousel__dots {
@@ -1082,7 +1120,7 @@ body:has(.wa-float) .to-top {
 }
 .carousel__dots:empty { display: none; }
 
-/* --- list: keep the card readable at full width --------------------------- */
+/* --- collection page list view (the toolbar's view switcher) -------------- */
 .product-grid--list .pcard__bottom { justify-content: flex-start; gap: 16px; }
 .product-grid--list .swatches { margin-top: 6px; }
 

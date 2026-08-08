@@ -101,24 +101,36 @@
           {%- endif -%}
         </div>
 
-      {%- comment -%} ---------- list: one per row ---------- {%- endcomment -%}
-      {%- when 'list' -%}
-        <div class="product-grid product-grid--list">
+      {%- comment -%} ---------- mosaic: alternating wide + square tiles ---------- {%- endcomment -%}
+      {%- when 'mosaic' -%}
+        <div class="fc-mosaic" style="--cols: {{ cols }}">
           {%- if has_products -%}
             {%- for product in coll.products limit: limit -%}
-              {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: '190px' -%}
+              {%- comment -%} every 4th tile runs wide, so the rhythm never
+              settles into a plain grid {%- endcomment -%}
+              {%- assign slot = forloop.index0 | modulo: 4 -%}
+              <div class="fc-mosaic__cell{% if slot == 0 %} fc-mosaic__cell--wide{% endif %}">
+                {%- if slot == 0 -%}
+                  {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: '(min-width: 1150px) 50vw, 92vw' -%}
+                {%- else -%}
+                  {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor -%}
+                {%- endif -%}
+              </div>
             {%- endfor -%}
           {%- else -%}
             {%- render 'fc-placeholders', count: limit -%}
           {%- endif -%}
         </div>
 
-      {%- comment -%} ---------- scroller: edge-to-edge peek, no arrows ---------- {%- endcomment -%}
-      {%- when 'scroller' -%}
-        <div class="fc-scroller" style="--per-view: {{ cols }}">
+      {%- comment -%} ---------- ranked: numbered countdown ---------- {%- endcomment -%}
+      {%- when 'ranked' -%}
+        <div class="product-grid fc-ranked" style="--cols: {{ cols }}">
           {%- if has_products -%}
             {%- for product in coll.products limit: limit -%}
-              {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: '(min-width: 1150px) 25vw, 60vw' -%}
+              <div class="fc-rank">
+                <span class="fc-rank__num" aria-hidden="true">{{ forloop.index }}</span>
+                {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor -%}
+              </div>
             {%- endfor -%}
           {%- else -%}
             {%- render 'fc-placeholders', count: limit -%}
@@ -152,9 +164,9 @@
       "options": [
         { "value": "grid", "label": "Grid" },
         { "value": "carousel", "label": "Carousel — arrows + snap" },
-        { "value": "scroller", "label": "Scroller — free scroll, no arrows" },
         { "value": "spotlight", "label": "Spotlight — first product large" },
-        { "value": "list", "label": "List — one per row" }
+        { "value": "mosaic", "label": "Mosaic — alternating wide tiles" },
+        { "value": "ranked", "label": "Ranked — numbered countdown" }
       ],
       "default": "grid"
     },
