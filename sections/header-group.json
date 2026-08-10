@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "type": "header",
   "name": "Header group",
@@ -5,24 +14,67 @@
     "announcement": {
       "type": "announcement-bar",
       "blocks": {
-        "a1": { "type": "message", "settings": { "text": "Free shipping over Rs 3,000", "icon": "truck" } },
-        "a2": { "type": "message", "settings": { "text": "7-day easy returns", "icon": "shield" } },
-        "a3": { "type": "message", "settings": { "text": "Cash on delivery, nationwide", "icon": "package" } }
+        "a1": {
+          "type": "message",
+          "settings": {
+            "text": "Free shipping over Rs 3,000",
+            "icon": "truck",
+            "link": "",
+            "countdown_to": "",
+            "expired_text": "Offer ended"
+          }
+        },
+        "a2": {
+          "type": "message",
+          "settings": {
+            "text": "7-day easy returns",
+            "icon": "shield",
+            "link": "",
+            "countdown_to": "",
+            "expired_text": "Offer ended"
+          }
+        },
+        "a3": {
+          "type": "message",
+          "settings": {
+            "text": "Cash on delivery, nationwide",
+            "icon": "package",
+            "link": "",
+            "countdown_to": "",
+            "expired_text": "Offer ended"
+          }
+        }
       },
-      "block_order": ["a1", "a2", "a3"],
+      "block_order": [
+        "a1",
+        "a2",
+        "a3"
+      ],
       "settings": {
         "bg": "#101418",
         "fg": "#ffffff",
         "rotate_seconds": 5,
         "show_left": true,
         "left_text": "Cash on delivery across Pakistan",
-        "show_right": true
+        "show_right": true,
+        "right_text": "Track order",
+        "right_link": ""
       }
     },
     "header": {
       "type": "header",
-      "settings": {}
+      "settings": {
+        "logo": "shopify://shop_images/logo.png",
+        "menu": "main-menu",
+        "nav_style": "auto",
+        "nav_open_on": "hover",
+        "search_placeholder": "Search products…",
+        "show_wishlist": true
+      }
     }
   },
-  "order": ["announcement", "header"]
+  "order": [
+    "announcement",
+    "header"
+  ]
 }
