@@ -80,7 +80,7 @@
       "newsletter-popup": {
         "type": "newsletter-popup",
         "settings": {
-          "enabled": false,
+          "enabled": true,
           "eyebrow": "Welcome offer",
           "title": "10% off your first order",
           "text": "<p>Drop your email and we'll send the code straight away. One email a week, no noise.</p>",
