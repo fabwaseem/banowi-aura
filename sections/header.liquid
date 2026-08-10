@@ -162,32 +162,77 @@
     <div class="drawer__body">
       <ul class="mobile-nav">
         {%- for link in section.settings.menu.links -%}
+          {%- assign link_key = link.title | downcase | strip -%}
+          {%- comment -%} Folded into Shop's chevron panel — not its own row. {%- endcomment -%}
+          {%- if link_key == 'shop by category' -%}
+            {%- continue -%}
+          {%- endif -%}
           <li>
-            {%- if link.links.size > 0 -%}
-              <details>
-                <summary>{{ link.title | escape }} {% render 'icon', name: 'chev-down', size: 14 %}</summary>
-                <div class="sub">
-                  <a href="{{ link.url }}">All {{ link.title | escape }}</a>
-                  {%- for child in link.links -%}
-                    {%- if child.links.size > 0 -%}
-                      {%- comment -%} third level — mega menus are this deep, so the drawer has to be too {%- endcomment -%}
-                      <details class="sub__nest">
-                        <summary>{{ child.title | escape }} {% render 'icon', name: 'chev-down', size: 13 %}</summary>
-                        <div class="sub sub--deep">
-                          <a href="{{ child.url }}">All {{ child.title | escape }}</a>
-                          {%- for gc in child.links -%}
-                            <a href="{{ gc.url }}">{{ gc.title | escape }}</a>
-                          {%- endfor -%}
-                        </div>
-                      </details>
-                    {%- else -%}
+            {%- if link.links.size > 0 or link_key == 'shop' -%}
+              {%- liquid
+                assign parent_url = link.url
+                if parent_url == blank or parent_url == '#' or parent_url == '/#'
+                  assign parent_url = routes.all_products_collection_url
+                endif
+                assign panel_id = 'mnav-' | append: section.id | append: '-' | append: forloop.index
+              -%}
+              {%- comment -%}
+                Heading is a real link (Shop → all collections). Chevron alone
+                opens categories. Nested "Shop by Category" titles are flattened;
+                a sibling top-level "Shop by Category" is merged in below.
+              {%- endcomment -%}
+              <div class="mobile-nav__row">
+                <a class="mobile-nav__link" href="{{ parent_url }}">{{ link.title | escape }}</a>
+                <button
+                  type="button"
+                  class="mobile-nav__toggle"
+                  data-mnav-toggle
+                  aria-expanded="false"
+                  aria-controls="{{ panel_id }}"
+                  aria-label="Show {{ link.title | escape }} categories"
+                >
+                  {%- render 'icon', name: 'chev-down', size: 14 -%}
+                </button>
+              </div>
+              <div class="sub" id="{{ panel_id }}" data-mnav-panel hidden>
+                {%- for child in link.links -%}
+                  {%- if child.links.size > 0 -%}
+                    {%- for gc in child.links -%}
+                      {%- unless gc.url == child.url -%}
+                        <a href="{{ gc.url }}">{{ gc.title | escape }}</a>
+                      {%- endunless -%}
+                    {%- endfor -%}
+                  {%- elsif child.url != link.url and child.url != parent_url -%}
+                    {%- assign child_key = child.title | downcase | strip -%}
+                    {%- unless child_key == 'all shop' or child_key == 'shop by category' -%}
                       <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                    {%- endunless -%}
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if link_key == 'shop' -%}
+                  {%- for sibling in section.settings.menu.links -%}
+                    {%- assign sib_key = sibling.title | downcase | strip -%}
+                    {%- if sib_key == 'shop by category' -%}
+                      {%- for child in sibling.links -%}
+                        {%- if child.links.size > 0 -%}
+                          {%- for gc in child.links -%}
+                            {%- unless gc.url == child.url -%}
+                              <a href="{{ gc.url }}">{{ gc.title | escape }}</a>
+                            {%- endunless -%}
+                          {%- endfor -%}
+                        {%- elsif child.url != sibling.url -%}
+                          {%- assign child_key = child.title | downcase | strip -%}
+                          {%- unless child_key == 'all shop by category' or child_key == 'all shop' -%}
+                            <a href="{{ child.url }}">{{ child.title | escape }}</a>
+                          {%- endunless -%}
+                        {%- endif -%}
+                      {%- endfor -%}
                     {%- endif -%}
                   {%- endfor -%}
-                </div>
-              </details>
+                {%- endif -%}
+              </div>
             {%- else -%}
-              <a href="{{ link.url }}">{{ link.title | escape }} {% render 'icon', name: 'chev-right', size: 14 %}</a>
+              <a class="mobile-nav__link" href="{{ link.url }}">{{ link.title | escape }}</a>
             {%- endif -%}
           </li>
         {%- endfor -%}

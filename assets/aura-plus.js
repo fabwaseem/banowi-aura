@@ -237,6 +237,19 @@
   document.addEventListener('shopify:section:load', (e) => initAccordions(e.target));
 
   /* ======================================================================
+     0b2. Mobile nav — heading is a link; chevron alone toggles the submenu
+     ====================================================================== */
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-mnav-toggle]');
+    if (!btn) return;
+    const panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (!panel) return;
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    panel.hidden = open;
+  });
+
+  /* ======================================================================
      0c. Sort bar — field select + direction toggle
      Shopify exposes sorting as field+direction pairs, which makes a nine-item
      dropdown. These two controls compose the same sort_by value between them.
