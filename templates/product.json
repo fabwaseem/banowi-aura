@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "main": {
@@ -5,15 +14,24 @@
       "blocks": {
         "trust_cod": {
           "type": "trust",
-          "settings": { "icon": "truck", "text": "Cash on delivery" }
+          "settings": {
+            "icon": "truck",
+            "text": "Cash on delivery"
+          }
         },
         "trust_returns": {
           "type": "trust",
-          "settings": { "icon": "refresh", "text": "7-day returns" }
+          "settings": {
+            "icon": "refresh",
+            "text": "7-day returns"
+          }
         },
         "trust_checked": {
           "type": "trust",
-          "settings": { "icon": "shield", "text": "Checked before dispatch" }
+          "settings": {
+            "icon": "shield",
+            "text": "Checked before dispatch"
+          }
         },
         "shipping": {
           "type": "accordion",
@@ -22,31 +40,101 @@
             "content": "<p>Nationwide delivery in 2–5 working days. 7-day easy returns on unused items in original packaging.</p>"
           }
         },
-        "ask": { "type": "ask", "settings": {} }
+        "ask": {
+          "type": "ask",
+          "settings": {
+            "label": "Ask a question",
+            "kicker": "We reply fast",
+            "heading": "Ask about this product",
+            "blurb": "Sizing, delivery, compatibility — anything. We'll email you back.",
+            "show_phone": false,
+            "show_whatsapp": true
+          }
+        }
       },
-      "block_order": ["trust_cod", "trust_returns", "trust_checked", "shipping", "ask"],
-      "settings": {}
+      "block_order": [
+        "trust_cod",
+        "trust_returns",
+        "trust_checked",
+        "shipping",
+        "ask"
+      ],
+      "settings": {
+        "pdp_layout": "split",
+        "info_layout": "accordions",
+        "show_vendor": false,
+        "show_dynamic_checkout": false,
+        "show_whatsapp": true,
+        "show_sticky_atc": true,
+        "size_chart_page": "",
+        "size_chart_label": "Size guide",
+        "personalize_heading": "Make it yours",
+        "padding_top": 16,
+        "padding_bottom": 36
+      }
     },
     "bundle": {
       "type": "product-bundle",
       "blocks": {
-        "b1": { "type": "item", "settings": {} },
-        "b2": { "type": "item", "settings": {} }
+        "b1": {
+          "type": "item",
+          "settings": {
+            "product": ""
+          }
+        },
+        "b2": {
+          "type": "item",
+          "settings": {
+            "product": ""
+          }
+        }
       },
-      "block_order": ["b1", "b2"],
-      "settings": {}
+      "block_order": [
+        "b1",
+        "b2"
+      ],
+      "disabled": true,
+      "settings": {
+        "source": "with_current",
+        "eyebrow": "Better together",
+        "title": "Frequently bought together",
+        "subtitle": "",
+        "discount": 10,
+        "cta": "Add bundle to cart",
+        "note": "Bundle discount applies automatically at checkout.",
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
     },
     "complementary": {
       "type": "complementary-products",
-      "settings": {}
+      "settings": {
+        "eyebrow": "Pairs nicely",
+        "title": "Goes well with",
+        "limit": 4,
+        "padding_top": 20,
+        "padding_bottom": 20
+      }
     },
     "related": {
       "type": "related-products",
-      "settings": {}
+      "settings": {
+        "eyebrow": "Goes well with",
+        "title": "You may also like",
+        "limit": 8,
+        "padding_top": 30,
+        "padding_bottom": 30
+      }
     },
     "recent": {
       "type": "recently-viewed",
-      "settings": {}
+      "settings": {
+        "eyebrow": "Pick up where you left off",
+        "title": "Recently viewed",
+        "limit": 8,
+        "padding_top": 10,
+        "padding_bottom": 36
+      }
     }
   },
   "order": [
