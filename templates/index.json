@@ -288,6 +288,7 @@
         "b1": {
           "type": "banner",
           "settings": {
+            "image": "shopify://shop_images/banowi-price-drops.jpg",
             "chip": "New deals",
             "title": "Fresh price drops",
             "subtitle": "New offers land every week",
@@ -297,6 +298,7 @@
         "b2": {
           "type": "banner",
           "settings": {
+            "image": "shopify://shop_images/banowi-home-kitchen.jpg",
             "chip": "Most loved",
             "title": "The home & kitchen edit",
             "subtitle": "Small upgrades, big difference",
