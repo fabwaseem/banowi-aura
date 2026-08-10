@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -8,7 +17,13 @@
           "settings": {
             "eyebrow": "Cash on delivery, nationwide",
             "heading": "Everything your [home] has been waiting for.",
+            "lede_index": "",
+            "lede_title": "",
+            "lede_text": "",
             "cta_label": "Shop all products",
+            "cta_link": "",
+            "secondary_label": "",
+            "secondary_link": "",
             "show_social": true,
             "image_style": "banner",
             "text_scheme": "dark",
@@ -24,8 +39,13 @@
           "settings": {
             "eyebrow": "New this week",
             "heading": "Fresh [price drops] every week.",
+            "lede_index": "",
+            "lede_title": "",
+            "lede_text": "",
             "cta_label": "See the deals",
             "cta_link": "shopify://collections/deals-bundles",
+            "secondary_label": "",
+            "secondary_link": "",
             "show_social": false,
             "image_style": "banner",
             "text_scheme": "dark",
@@ -41,7 +61,13 @@
           "settings": {
             "eyebrow": "Order in seconds",
             "heading": "Message us and we'll [do the rest].",
+            "lede_index": "",
+            "lede_title": "",
+            "lede_text": "",
             "cta_label": "Browse products",
+            "cta_link": "",
+            "secondary_label": "",
+            "secondary_link": "",
             "show_social": false,
             "image_style": "banner",
             "text_scheme": "dark",
@@ -83,7 +109,9 @@
       "settings": {
         "show_side_cards": false,
         "default_image_url": "https://cdn.shopify.com/s/files/1/0751/6087/9182/files/banowi_slide1.png",
+        "default_image_url_mobile": "",
         "fallback_collection": "trending",
+        "slider_label": "Featured",
         "transition": "fade",
         "transition_ms": 550,
         "content_animation": "fade-up",
@@ -91,7 +119,9 @@
         "autoplay_seconds": 6,
         "pause_on_hover": true,
         "show_arrows": true,
-        "show_dots": true
+        "show_dots": true,
+        "padding_top": 16,
+        "padding_bottom": 8
       }
     },
     "cats": {
@@ -100,49 +130,65 @@
         "c1": {
           "type": "category",
           "settings": {
-            "collection": "home-kitchen"
+            "collection": "home-kitchen",
+            "label": "",
+            "link": ""
           }
         },
         "c2": {
           "type": "category",
           "settings": {
-            "collection": "tech-electronics"
+            "collection": "tech-electronics",
+            "label": "",
+            "link": ""
           }
         },
         "c3": {
           "type": "category",
           "settings": {
-            "collection": "health-beauty"
+            "collection": "health-beauty",
+            "label": "",
+            "link": ""
           }
         },
         "c4": {
           "type": "category",
           "settings": {
-            "collection": "storage-organizers"
+            "collection": "storage-organizers",
+            "label": "",
+            "link": ""
           }
         },
         "c5": {
           "type": "category",
           "settings": {
-            "collection": "travel-bags"
+            "collection": "travel-bags",
+            "label": "",
+            "link": ""
           }
         },
         "c6": {
           "type": "category",
           "settings": {
-            "collection": "desk-mounts"
+            "collection": "desk-mounts",
+            "label": "",
+            "link": ""
           }
         },
         "c7": {
           "type": "category",
           "settings": {
-            "collection": "trending"
+            "collection": "trending",
+            "label": "",
+            "link": ""
           }
         },
         "c8": {
           "type": "category",
           "settings": {
-            "collection": "featured-items"
+            "collection": "featured-items",
+            "label": "",
+            "link": ""
           }
         }
       },
@@ -156,97 +202,31 @@
         "c7",
         "c8"
       ],
-      "settings": {}
+      "settings": {
+        "show_images": false,
+        "fade_color": "#eef0e8",
+        "padding_top": 8,
+        "padding_bottom": 8
+      }
     },
     "trending": {
       "type": "featured-collection",
       "settings": {
         "collection": "trending",
+        "layout": "carousel",
         "eyebrow": "Handpicked",
         "title": "Trending this week",
+        "subtitle": "",
         "link_label": "View all",
         "products_count": 10,
         "columns": 4,
-        "layout": "carousel",
+        "show_vendor": false,
         "show_arrows": true,
+        "show_dots": true,
         "autoplay": 0,
-        "show_dots": true
+        "padding_top": 36,
+        "padding_bottom": 36
       }
-    },
-    "duo": {
-      "type": "editorial-duo",
-      "blocks": {
-        "b1": {
-          "type": "banner",
-          "settings": {
-            "chip": "New deals",
-            "title": "Fresh price drops",
-            "subtitle": "New offers land every week",
-            "link": "shopify://collections/deals-bundles"
-          }
-        },
-        "b2": {
-          "type": "banner",
-          "settings": {
-            "chip": "Most loved",
-            "title": "The home & kitchen edit",
-            "subtitle": "Small upgrades, big difference",
-            "link": "shopify://collections/home-kitchen"
-          }
-        }
-      },
-      "block_order": [
-        "b1",
-        "b2"
-      ],
-      "settings": {
-        "asymmetric": true
-      }
-    },
-    "home_kitchen": {
-      "type": "featured-collection",
-      "settings": {
-        "collection": "home-kitchen",
-        "eyebrow": "460 plus items",
-        "title": "More for your home",
-        "link_label": "View all",
-        "products_count": 8,
-        "columns": 4,
-        "layout": "grid"
-      }
-    },
-    "quotes": {
-      "type": "testimonials",
-      "blocks": {
-        "q1": {
-          "type": "quote",
-          "settings": {}
-        },
-        "q2": {
-          "type": "quote",
-          "settings": {
-            "quote": "Cash on delivery made it easy to trust a new store. Now half my kitchen is from here.",
-            "name": "Bilal K.",
-            "detail": "Karachi",
-            "stars": 5
-          }
-        },
-        "q3": {
-          "type": "quote",
-          "settings": {
-            "quote": "Packaging was solid and the product matched the photos exactly.",
-            "name": "Mahnoor S.",
-            "detail": "Islamabad",
-            "stars": 4
-          }
-        }
-      },
-      "block_order": [
-        "q1",
-        "q2",
-        "q3"
-      ],
-      "settings": {}
     },
     "trust": {
       "type": "trust-bar",
@@ -290,14 +270,126 @@
         "t3",
         "t4"
       ],
-      "settings": {}
+      "settings": {
+        "show_payments": true,
+        "payments_label": "Pay how you like",
+        "show_cod": true,
+        "cod_label": "Cash on delivery",
+        "padding_top": 12,
+        "padding_bottom": 12
+      }
+    },
+    "duo": {
+      "type": "editorial-duo",
+      "blocks": {
+        "b1": {
+          "type": "banner",
+          "settings": {
+            "chip": "New deals",
+            "title": "Fresh price drops",
+            "subtitle": "New offers land every week",
+            "link": "shopify://collections/best-sellers"
+          }
+        },
+        "b2": {
+          "type": "banner",
+          "settings": {
+            "chip": "Most loved",
+            "title": "The home & kitchen edit",
+            "subtitle": "Small upgrades, big difference",
+            "link": "shopify://collections/home-kitchen"
+          }
+        }
+      },
+      "block_order": [
+        "b1",
+        "b2"
+      ],
+      "settings": {
+        "eyebrow": "",
+        "title": "",
+        "asymmetric": true,
+        "padding_top": 12,
+        "padding_bottom": 12
+      }
+    },
+    "home_kitchen": {
+      "type": "featured-collection",
+      "settings": {
+        "collection": "home-kitchen",
+        "layout": "grid",
+        "eyebrow": "460 plus items",
+        "title": "More for your home",
+        "subtitle": "",
+        "link_label": "View all",
+        "products_count": 8,
+        "columns": 4,
+        "show_vendor": false,
+        "show_arrows": true,
+        "show_dots": true,
+        "autoplay": 0,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
+    },
+    "quotes": {
+      "type": "testimonials",
+      "blocks": {
+        "q1": {
+          "type": "quote",
+          "settings": {
+            "stars": 5,
+            "quote": "Ordered on Tuesday, delivered Thursday. The quality genuinely surprised me for the price.",
+            "name": "Ayesha R.",
+            "detail": "Lahore"
+          }
+        },
+        "q2": {
+          "type": "quote",
+          "settings": {
+            "stars": 5,
+            "quote": "Cash on delivery made it easy to trust a new store. Now half my kitchen is from here.",
+            "name": "Bilal K.",
+            "detail": "Karachi"
+          }
+        },
+        "q3": {
+          "type": "quote",
+          "settings": {
+            "stars": 4,
+            "quote": "Packaging was solid and the product matched the photos exactly.",
+            "name": "Mahnoor S.",
+            "detail": "Islamabad"
+          }
+        }
+      },
+      "block_order": [
+        "q1",
+        "q2",
+        "q3"
+      ],
+      "settings": {
+        "eyebrow": "From real orders",
+        "title": "People keep coming back",
+        "subtitle": "",
+        "per_view": 3,
+        "show_arrows": true,
+        "show_dots": true,
+        "autoplay": false,
+        "autoplay_interval": 5,
+        "padding_top": 36,
+        "padding_bottom": 36
+      }
     },
     "faq": {
       "type": "faq",
       "blocks": {
         "f1": {
           "type": "question",
-          "settings": {}
+          "settings": {
+            "question": "Do you offer cash on delivery?",
+            "answer": "<p>Yes — cash on delivery is available across Pakistan. You pay the courier when the parcel arrives.</p>"
+          }
         },
         "f2": {
           "type": "question",
@@ -319,11 +411,36 @@
         "f2",
         "f3"
       ],
-      "settings": {}
+      "settings": {
+        "eyebrow": "Good to know",
+        "title": "Questions, answered",
+        "link_label": "",
+        "link_url": "",
+        "open_first": true,
+        "emit_schema": true,
+        "show_help": true,
+        "help_chip": "Still stuck?",
+        "help_title": "Talk to a human",
+        "help_text": "We answer within minutes during the day — sizes, stock, delivery, anything.",
+        "help_message": "Hi! I have a question before ordering.",
+        "help_link_label": "Read our policies",
+        "help_link": "",
+        "padding_top": 30,
+        "padding_bottom": 30
+      }
     },
     "news": {
       "type": "newsletter",
-      "settings": {}
+      "settings": {
+        "eyebrow": "Get a little extra",
+        "title": "First dibs on new drops and deals",
+        "text": "One short email when something worth knowing lands. No spam, unsubscribe anytime.",
+        "placeholder": "Your email",
+        "button_label": "Subscribe",
+        "note": "Cash on delivery across Pakistan.",
+        "padding_top": 24,
+        "padding_bottom": 40
+      }
     }
   },
   "order": [

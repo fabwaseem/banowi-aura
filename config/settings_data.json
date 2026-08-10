@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "current": {
     "color_canvas": "#eef0e8",
@@ -12,12 +21,6 @@
     "heading_font": "outfit_n6",
     "body_font": "manrope_n4",
     "page_width": 1440,
-    "social_instagram_link": "https://www.instagram.com/banowipk",
-    "social_facebook_link": "https://facebook.com/banowipk",
-    "social_tiktok_link": "https://tiktok.com/banowipk",
-    "social_x_link": "https://x.com/banowipk",
-    "social_pinterest_link": "https://pinterest.com/banowipk",
-    "social_whatsapp_link": "https://wa.me/923055274117",
     "whatsapp_enable": true,
     "whatsapp_number": "923055274117",
     "whatsapp_message": "Hi Banowi! I'd like to place an order.",
@@ -44,6 +47,102 @@
     "delivery_min_days": 2,
     "delivery_max_days": 5,
     "delivery_cutoff_hour": 16,
-    "card_swatches_enable": true
+    "card_swatches_enable": true,
+    "social_instagram_link": "https://www.instagram.com/banowipk",
+    "social_facebook_link": "https://facebook.com/banowipk",
+    "social_tiktok_link": "https://tiktok.com/banowipk",
+    "social_x_link": "https://x.com/banowipk",
+    "social_pinterest_link": "https://pinterest.com/banowipk",
+    "social_whatsapp_link": "https://wa.me/923055274117",
+    "sections": {
+      "cart-drawer": {
+        "type": "cart-drawer",
+        "settings": {
+          "free_shipping_min": 3000,
+          "show_note": true,
+          "note_label": "Add a note for us",
+          "note_placeholder": "Delivery instructions, gift message, anything else…",
+          "show_upsell": true,
+          "upsell_title": "Add one more",
+          "upsell_collection": ""
+        }
+      },
+      "mobile-dock": {
+        "type": "mobile-dock",
+        "settings": {
+          "show_wishlist": true
+        }
+      },
+      "compare-drawer": {
+        "type": "compare-drawer",
+        "settings": {}
+      },
+      "newsletter-popup": {
+        "type": "newsletter-popup",
+        "settings": {
+          "enabled": false,
+          "eyebrow": "Welcome offer",
+          "title": "10% off your first order",
+          "text": "<p>Drop your email and we'll send the code straight away. One email a week, no noise.</p>",
+          "placeholder": "you@email.com",
+          "button_label": "Get the code",
+          "success_text": "You are in — check your inbox.",
+          "dismiss_label": "No thanks, I’ll pay full price",
+          "show_whatsapp": true,
+          "whatsapp_label": "Get it on WhatsApp",
+          "whatsapp_message": "Hi! Send me the welcome offer please.",
+          "delay": 12,
+          "exit_intent": true,
+          "show_mobile": true,
+          "remember_days": 14
+        }
+      },
+      "promo-popup": {
+        "type": "promo-popup",
+        "settings": {
+          "enabled": false,
+          "eyebrow": "This week only",
+          "title": "Rs 500 off orders over Rs 4,000",
+          "text": "<p>Stock up and save. Applies automatically at checkout.</p>",
+          "layout": "split",
+          "code": "",
+          "code_label": "Use code",
+          "ends_at": "",
+          "expired_text": "This offer has ended",
+          "cta_label": "Shop the offer",
+          "cta_link": "",
+          "dismiss_label": "No thanks",
+          "show_whatsapp": false,
+          "whatsapp_label": "Order on WhatsApp",
+          "whatsapp_message": "Hi! I would like to use the current offer please.",
+          "pages": "all",
+          "delay": 15,
+          "scroll_percent": 45,
+          "exit_intent": false,
+          "show_mobile": true,
+          "remember_days": 7,
+          "memory_key": "v1"
+        }
+      },
+      "social-proof": {
+        "type": "social-proof",
+        "settings": {
+          "enabled": true,
+          "collection": "",
+          "max_products": 12,
+          "position": "left",
+          "show_mobile": false,
+          "initial_delay": 10,
+          "min_gap": 20,
+          "max_gap": 50,
+          "duration": 6,
+          "snooze": 30,
+          "hook_1": "🔥 Trending now",
+          "hook_2": "⭐ Customer favourite",
+          "hook_3": "🚚 Cash on delivery"
+        }
+      }
+    },
+    "content_for_index": []
   }
 }
