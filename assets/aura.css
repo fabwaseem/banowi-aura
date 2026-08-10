@@ -211,6 +211,7 @@ p { text-wrap: pretty; }
 }
 .chip--lime {
   background: var(--lime);
+  color: var(--ink);
 }
 .chip--lime::before { background: var(--ink); }
 .chip--plain::before { display: none; }
