@@ -48,6 +48,8 @@
     "delivery_max_days": 5,
     "delivery_cutoff_hour": 16,
     "card_swatches_enable": true,
+    "bulk_enable": false,
+    "sold_count_enable": true,
     "social_instagram_link": "https://www.instagram.com/banowipk",
     "social_facebook_link": "https://facebook.com/banowipk",
     "social_tiktok_link": "https://tiktok.com/banowipk",

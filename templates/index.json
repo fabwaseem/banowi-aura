@@ -373,6 +373,7 @@
         "q2",
         "q3"
       ],
+      "disabled": true,
       "settings": {
         "eyebrow": "From real orders",
         "title": "People keep coming back",
