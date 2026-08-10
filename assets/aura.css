@@ -1181,10 +1181,16 @@ p { text-wrap: pretty; }
 
 /* --- banner layout: one artwork behind the whole slide ------------------- */
 .hero__bg { position: absolute; inset: 0; z-index: 0; }
-.hero__bg picture { display: block; height: 100%; }
+.hero__bg picture,
 .hero__bg img {
+  position: absolute;
+  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
+  max-width: none;
+}
+.hero__bg img {
   object-fit: cover;
   object-position: var(--hero-focal, 50% 50%);
 }
@@ -1765,14 +1771,24 @@ p { text-wrap: pretty; }
   overflow: hidden;
   color: #fff;
 }
+/* Image fills the card — same pattern as .side-card__img. Never set
+   position on .banner-card > * or it steals absolute from the media layer. */
 .banner-card__img { position: absolute; inset: 0; z-index: 0; }
-.banner-card__img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s var(--ease); }
+.banner-card__img img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transition: transform 0.7s var(--ease);
+}
 .banner-card::after {
   content: "";
   position: absolute; inset: 0; z-index: 1;
   background: linear-gradient(to top, color-mix(in srgb, var(--ink) 62%, transparent), transparent 58%);
 }
-.banner-card > * { position: relative; z-index: 2; }
+.banner-card > :not(.banner-card__img) { position: relative; z-index: 2; }
 .banner-card__title { font-size: clamp(26px, 3vw, 42px); color: #fff; }
 .banner-card__sub { font-size: 14.5px; color: color-mix(in srgb, #fff 82%, transparent); }
 .banner-card > .arrow-btn { position: absolute; top: 20px; right: 20px; }
