@@ -1653,10 +1653,26 @@ p { text-wrap: pretty; }
   background: var(--surface);
   border-radius: calc(var(--radius-inner) + 6px);
   padding: 10px;
-  transition: transform 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  will-change: transform;
+  transition:
+    transform 0.45s var(--spring),
+    box-shadow 0.45s var(--ease);
+}
+/* Reveal engine tags carousel/grid cards with .reveal and locks
+   transform: none after entry — hover must beat that specificity, and drop
+   the reveal stagger delay so lift/shadow feel immediate. */
+.reveal-ready .pcard.reveal.is-in {
+  transition:
+    transform 0.45s var(--spring),
+    box-shadow 0.45s var(--ease),
+    opacity 0.45s var(--ease);
 }
 @media (hover: hover) {
-  .pcard:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+  .pcard:hover,
+  .reveal-ready .pcard.reveal.is-in:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 28px -12px rgba(16, 20, 24, 0.16);
+  }
 }
 .pcard__media {
   position: relative;
@@ -2459,7 +2475,9 @@ p { text-wrap: pretty; }
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
-  padding-block: 4px;
+  /* Room for card hover lift + shadow — overflow-x would otherwise clip them */
+  padding: 14px 4px 28px;
+  margin: -14px -4px -28px;
   -webkit-overflow-scrolling: touch;
 }
 .carousel__track::-webkit-scrollbar { display: none; }
