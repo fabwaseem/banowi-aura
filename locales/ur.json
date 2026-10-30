@@ -1,0 +1,174 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
+{
+  "shopify": {
+    "checkout": {
+      "ucp": {
+        "totals": {
+          "subtotal": "کل رقم"
+        }
+      },
+      "general": {
+        "page_title": "چیک آؤٹ"
+      },
+      "customer_account": {
+        "rollup_label": "اکاؤنٹ"
+      },
+      "stock": {
+        "quantity_column_header": "تعداد",
+        "sold_out_label": "ختم ہو گیا",
+        "remove": "ہٹائیں",
+        "empty_cart_label": "آپ کی کارٹ خالی ہے"
+      },
+      "contextual_availability": {
+        "unavailable_label": "دستیاب نہیں"
+      },
+      "order_summary": {
+        "more_items_modal": {
+          "search_item": "تلاش"
+        },
+        "gift_card_title": "گفٹ کارڈ",
+        "gift_card_label": "گفٹ کارڈ",
+        "gift_card_placeholder": "گفٹ کارڈ",
+        "subtotal_label": "کل رقم",
+        "quantity_label": "تعداد",
+        "product_image_quantity_label": "تعداد"
+      },
+      "payment": {
+        "credit_card_vaulting_sign_in_banner_button_label": "لاگ اِن",
+        "gift_card_wrapper": {
+          "heading": "گفٹ کارڈ",
+          "payment_tag": "گفٹ کارڈ"
+        }
+      },
+      "payment_gateway": {
+        "login_prompt": {
+          "no_access": {
+            "link": "لاگ اِن"
+          }
+        }
+      },
+      "thank_you": {
+        "fulfillment": {
+          "quantity_label": "تعداد"
+        }
+      },
+      "throttle": {
+        "cart_summary_heading": "آپ کی کارٹ"
+      },
+      "pickup_point": {
+        "search_button": "تلاش"
+      }
+    },
+    "collections": {
+      "sorting": {
+        "manual": "نمایاں"
+      }
+    },
+    "page_titles": {
+      "account": "اکاؤنٹ",
+      "search": "تلاش"
+    }
+  },
+  "customer_accounts": {
+    "navigation_and_structure": {
+      "search": "تلاش"
+    },
+    "order_details": {
+      "payment": {
+        "payment_type": {
+          "gift_card": "گفٹ کارڈ"
+        }
+      },
+      "subtotal_label_with_quantity": {
+        "one": "کل رقم"
+      },
+      "shop_order_tracking": {
+        "shop_brand_name": "شاپ"
+      }
+    },
+    "returns_and_cancellations": {
+      "request_withdrawal_page": {
+        "line_items": {
+          "quantity_label": "تعداد"
+        }
+      }
+    },
+    "account_menu": {
+      "signed_in_state": {
+        "greeting_without_name": "اکاؤنٹ"
+      },
+      "location_picker": {
+        "search_field_placeholder": "تلاش"
+      },
+      "aria_labels": {
+        "account": "اکاؤنٹ"
+      }
+    },
+    "ui_components": {
+      "productThumbnailQuantityLabel": "تعداد"
+    },
+    "order_receipt": {
+      "receipt_types": {
+        "sale": "سیل"
+      }
+    }
+  },
+  "general": {
+    "meta": {
+      "page": "صفحہ",
+      "tags": "ٹیگ"
+    },
+    "404": {
+      "title": "صفحہ نہیں ملا"
+    },
+    "search": {
+      "title": "تلاش"
+    },
+    "password_page": {
+      "opening_soon": "جلد آ رہا ہے"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "کارٹ میں ڈالیں",
+      "sold_out": "ختم ہو گیا",
+      "unavailable": "دستیاب نہیں",
+      "on_sale": "سیل",
+      "quantity": "تعداد"
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "آپ کی کارٹ",
+      "empty": "آپ کی کارٹ خالی ہے",
+      "subtotal": "کل رقم",
+      "checkout": "چیک آؤٹ",
+      "remove": "ہٹائیں"
+    }
+  },
+  "customer": {
+    "login": {
+      "title": "لاگ اِن"
+    },
+    "register": {
+      "title": "اکاؤنٹ بنائیں"
+    },
+    "account": {
+      "title": "اکاؤنٹ"
+    }
+  },
+  "gift_cards": {
+    "issued": {
+      "title": "گفٹ کارڈ",
+      "subtext": "یہ رہا آپ کا گفٹ کارڈ"
+    }
+  }
+}
