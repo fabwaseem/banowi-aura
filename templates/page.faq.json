@@ -44,7 +44,10 @@
       ],
       "settings": {
         "eyebrow": "Good to know",
-        "title": "Questions, answered"
+        "title": "Questions, answered",
+        "help_chip": "Still stuck?",
+        "help_title": "Talk to a human",
+        "help_text": "We answer within minutes during the day — sizes, stock, delivery, anything."
       }
     }
   },

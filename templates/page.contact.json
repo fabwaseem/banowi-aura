@@ -7,13 +7,44 @@
     "trust": {
       "type": "trust-bar",
       "blocks": {
-        "t1": { "type": "promise", "settings": { "icon": "truck", "title": "Free delivery across Pakistan", "text": "On all orders, 3–7 days" } },
-        "t2": { "type": "promise", "settings": { "icon": "refresh", "title": "5-day returns", "text": "Customer pays return shipping" } },
-        "t3": { "type": "promise", "settings": { "icon": "shield", "title": "Checked before dispatch", "text": "Every order opened and inspected" } }
+        "t1": {
+          "type": "promise",
+          "settings": {
+            "icon": "truck",
+            "title": "Free delivery across Pakistan",
+            "text": "On all orders, 3–7 days"
+          }
+        },
+        "t2": {
+          "type": "promise",
+          "settings": {
+            "icon": "refresh",
+            "title": "5-day returns",
+            "text": "Customer pays return shipping"
+          }
+        },
+        "t3": {
+          "type": "promise",
+          "settings": {
+            "icon": "shield",
+            "title": "Checked before dispatch",
+            "text": "Every order opened and inspected"
+          }
+        }
       },
-      "block_order": ["t1", "t2", "t3"],
-      "settings": {}
+      "block_order": [
+        "t1",
+        "t2",
+        "t3"
+      ],
+      "settings": {
+        "payments_label": "Pay how you like",
+        "cod_label": "Cash on delivery"
+      }
     }
   },
-  "order": ["main", "trust"]
+  "order": [
+    "main",
+    "trust"
+  ]
 }
