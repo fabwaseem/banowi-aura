@@ -24,14 +24,14 @@
    1. WhatsApp button variant
    -------------------------------------------------------------------------- */
 .btn--wa {
-  background: var(--wa);
-  border-color: var(--wa);
+  background: var(--wa-ink);
+  border-color: var(--wa-ink);
   color: #fff;
   font-weight: 700;
 }
 .btn--wa:hover {
-  background: color-mix(in srgb, var(--wa) 86%, #000);
-  border-color: color-mix(in srgb, var(--wa) 86%, #000);
+  background: color-mix(in srgb, var(--wa-ink) 86%, #000);
+  border-color: color-mix(in srgb, var(--wa-ink) 86%, #000);
   color: #fff;
 }
 .btn--wa svg { flex: 0 0 auto; fill: currentColor; }
@@ -42,12 +42,13 @@
 .wa-float {
   position: fixed;
   z-index: calc(var(--z-drawer) - 8);
-  bottom: calc(var(--float-floor) + var(--float-dock) + var(--float-bar) + var(--float-proof));
+  bottom: var(--float-floor);
+  transform: translateY(calc(-1 * (var(--float-dock) + var(--float-bar) + var(--float-proof))));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
-  transition: bottom 0.28s var(--ease);
+  transition: transform 0.28s var(--ease);
 }
 .wa-float--right { right: var(--float-floor); align-items: flex-end; }
 .wa-float--left { left: var(--float-floor); align-items: flex-start; }

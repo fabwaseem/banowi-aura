@@ -8,11 +8,19 @@
 
       <a class="header__logo" href="{{ routes.root_url }}" aria-label="{{ shop.name }}">
         {%- if section.settings.logo != blank -%}
-          {{
-            section.settings.logo
-            | image_url: width: 300
-            | image_tag: widths: '150,300', height: 40, style: 'height:40px;width:auto', alt: '', class: 'header__logo-mark'
-          }}
+          {%- if section.settings.logo.width and section.settings.logo.height -%}
+            {{
+              section.settings.logo
+              | image_url: width: 300
+              | image_tag: widths: '150,300', width: section.settings.logo.width, height: section.settings.logo.height, style: 'height:40px;width:auto', alt: '', class: 'header__logo-mark'
+            }}
+          {%- else -%}
+            {{
+              section.settings.logo
+              | image_url: width: 300
+              | image_tag: widths: '150,300', height: 40, style: 'height:40px;width:auto', alt: '', class: 'header__logo-mark'
+            }}
+          {%- endif -%}
           <span class="logo-text">{{ shop.name }}<span style="color: var(--pop)">.</span></span>
         {%- else -%}
           <span class="logo-text">{{ shop.name }}<span style="color: var(--pop)">.</span></span>

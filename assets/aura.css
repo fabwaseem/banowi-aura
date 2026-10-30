@@ -1418,13 +1418,15 @@ p { text-wrap: pretty; }
 .hero__dot i,
 .carousel__dot i {
   display: block;
-  width: 22px; height: 4px;
+  width: 40px; height: 4px;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--ink) 22%, transparent);
-  transition: width 0.3s var(--spring), background-color 0.3s var(--ease);
+  transform: scaleX(0.55);
+  transform-origin: left center;
+  transition: transform 0.3s var(--spring), background-color 0.3s var(--ease);
 }
 .hero__dot.is-active i,
-.carousel__dot.is-active i { width: 40px; background: var(--ink); }
+.carousel__dot.is-active i { transform: scaleX(1); background: var(--ink); }
 .hero__slide--light ~ .hero__dots .hero__dot i { background: color-mix(in srgb, #fff 40%, transparent); }
 @media (max-width: 749px) {
   .hero__nav { display: none; }

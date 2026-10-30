@@ -21,7 +21,7 @@
       {%- endif -%}
     </div>
     {%- if link_label != blank -%}
-      <a class="sec-head__link arrow-hover" href="{{ link_url | default: routes.all_products_collection_url }}">
+      <a class="sec-head__link arrow-hover" href="{{ link_url | default: routes.all_products_collection_url }}"{% if title != blank %} aria-label="View all {{ title | escape }}"{% endif %}>
         {{ link_label | escape }}
         <span class="arrow-btn arrow-btn--ink">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
       </a>

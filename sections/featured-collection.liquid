@@ -51,7 +51,7 @@
           </div>
         {%- endif -%}
         {%- if section.settings.link_label != blank -%}
-          <a class="sec-head__link arrow-hover" href="{{ coll.url | default: routes.all_products_collection_url }}">
+          <a class="sec-head__link arrow-hover" href="{{ coll.url | default: routes.all_products_collection_url }}"{% if section.settings.title != blank %} aria-label="View all {{ section.settings.title | escape }}"{% endif %}>
             {{ section.settings.link_label | escape }}
             <span class="arrow-btn arrow-btn--ink">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
           </a>

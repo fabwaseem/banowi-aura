@@ -23,8 +23,6 @@
 
     {%- render 'meta-tags' -%}
 
-    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
-
     {%- liquid
       assign heading_font = settings.heading_font
       assign body_font = settings.body_font
@@ -50,6 +48,37 @@
         --font-body: {{ body_font.family }}, {{ body_font.fallback_families }};
         --h-weight: {{ heading_font.weight | default: 600 }};
       }
+
+      /* Critical above-the-fold rules from aura-plus.css, inlined so that
+         deferring that sheet cannot unstyle the announcement bar or the
+         WhatsApp bubble at first paint. The deferred sheet carries the same
+         rules and takes over once loaded — values are identical, so there is
+         no visual jump when it arrives. */
+      :root {
+        --wa: #25d366;
+        --wa-ink: #075e54;
+        --float-floor: 18px;
+        --float-gap: 12px;
+        --float-dock: 0px;
+        --float-bar: 0px;
+        --float-proof: 0px;
+      }
+      .abar { font-size: 12.5px; font-weight: 600; overflow: hidden; }
+      .abar__inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 38px; }
+      .abar__side { opacity: 0.8; white-space: nowrap; }
+      .abar__side a { display: inline-flex; align-items: center; gap: 6px; }
+      .abar__rail { position: relative; flex: 1; min-height: 38px; }
+      .abar__msg { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 8px; opacity: 0; transform: translateY(8px); pointer-events: none; text-align: center; }
+      .abar__msg.is-active { opacity: 1; transform: none; pointer-events: auto; }
+      .abar__count { display: inline-flex; align-items: center; gap: 3px; font-variant-numeric: tabular-nums; }
+      .abar__count b { display: inline-block; min-width: 20px; padding: 1px 4px; border-radius: 5px; background: color-mix(in srgb, currentColor 16%, transparent); text-align: center; font-weight: 700; }
+      .abar__count.is-done b { display: none; }
+      @media (max-width: 989px) { .abar__side { display: none; } }
+      .wa-float { position: fixed; z-index: calc(var(--z-drawer) - 8); bottom: var(--float-floor); transform: translateY(calc(-1 * (var(--float-dock) + var(--float-bar) + var(--float-proof)))); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; max-width: calc(100% - (var(--float-floor) * 2)); transition: transform 0.28s var(--ease); }
+      .wa-float--right { right: var(--float-floor); align-items: flex-end; }
+      .wa-float--left { left: var(--float-floor); align-items: flex-start; }
+      .wa-float__btn { position: relative; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; background: var(--wa); color: #fff; box-shadow: 0 14px 30px -10px rgba(37, 211, 102, 0.7), var(--shadow-sm); }
+      @media (max-width: 749px) { .wa-float { --float-floor: 14px; } .wa-float__btn { width: 50px; height: 50px; } }
     </style>
 
     {%- if request.locale.iso_code == 'ur' -%}
@@ -58,7 +87,14 @@
       <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
     {%- endif -%}
     {{ 'aura.css' | asset_url | stylesheet_tag: preload: true }}
-    {{ 'aura-plus.css' | asset_url | stylesheet_tag }}
+    {%- comment -%}
+      aura-plus.css holds below-the-fold and interactive styles (drawers,
+      popups, FAQ, wishlist/compare, lookbook). It loads async so it cannot
+      block first paint; the above-the-fold rules it also owns (announcement
+      bar, WhatsApp bubble) are inlined in the <style> block above.
+    {%- endcomment -%}
+    <link rel="stylesheet" href="{{ 'aura-plus.css' | asset_url }}" media="print" onload="this.media='all'">
+    <noscript>{{ 'aura-plus.css' | asset_url | stylesheet_tag }}</noscript>
     {%- if request.locale.iso_code == 'ur' -%}
       <style>
         html[lang="ur"] body { font-family: "Noto Naskh Arabic", var(--font-body); line-height: 1.75; }

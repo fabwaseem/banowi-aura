@@ -16,13 +16,13 @@
     {%- if product.featured_media -%}
       {{
         product.featured_media
-        | image_url: width: 700
+        | image_url: width: 700, format: 'webp'
         | image_tag: class: 'main', loading: 'lazy', widths: '300,450,600,700', sizes: card_sizes, alt: product.featured_media.alt
       }}
       {%- if product.media[1] -%}
         {{
           product.media[1]
-          | image_url: width: 700
+          | image_url: width: 700, format: 'webp'
           | image_tag: class: 'alt', loading: 'lazy', widths: '300,450,600', sizes: card_sizes, alt: ''
         }}
       {%- endif -%}
