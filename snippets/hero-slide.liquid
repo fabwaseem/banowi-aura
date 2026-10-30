@@ -46,6 +46,16 @@
     assign has_art = true
   endif
   assign bg_sizes = sizes | default: '(min-width: 990px) 66vw, 100vw'
+  comment
+    Only the active slide's artwork can be the LCP element, so only it gets
+    fetchpriority="high". The hidden slides' images still load eagerly (the
+    slider needs the next one ready when it advances) but at default
+    priority, so they stop competing with the LCP image for bandwidth.
+  endcomment
+  assign img_priority = 'auto'
+  if active
+    assign img_priority = 'high'
+  endif
   assign scheme = s.text_scheme | default: 'dark'
   assign scrim = s.overlay | default: 25 | divided_by: 100.0
 -%}
@@ -54,6 +64,13 @@
   class="hero__slide{% if active %} is-active{% endif %}{% if is_banner %} hero__slide--banner hero__slide--{{ scheme }}{% endif %}"
   data-hero-slide
   {% unless active %}aria-hidden="true"{% endunless %}
+  {%- comment -%}
+    Inert as well as aria-hidden: the outgoing slide stays painted (and
+    visible) for the rest of its transition, so without inert its CTA would
+    still be focusable inside an aria-hidden subtree — the exact failure the
+    desktop Accessibility / Agentic audits flag on the is-leaving slide.
+  {%- endcomment -%}
+  {% unless active %}inert{% endunless %}
   role="group"
   aria-roledescription="slide"
   aria-label="Slide {{ index }}"
@@ -64,15 +81,22 @@
     <div class="hero__bg" aria-hidden="true">
       {%- if art != blank -%}
         <picture>
+          {%- comment -%}
+            The panel is the container width, not the viewport: phones get a
+            16px gutter each side, so 100vw overstated the display width and
+            the browser picked the 900w candidate for a 665 device-px display
+            (412px viewport at 1.75 DPR). calc(100vw - 32px) lands on 665, so
+            the 700w candidate is picked.
+          {%- endcomment -%}
           <source
             media="(max-width: 749px)"
             srcset="{{ art_mobile | image_url: width: 700, format: 'webp' }} 700w, {{ art_mobile | image_url: width: 900, format: 'webp' }} 900w, {{ art_mobile | image_url: width: 1200, format: 'webp' }} 1200w"
-            sizes="100vw"
+            sizes="calc(100vw - 32px)"
           >
           {{
             art
             | image_url: width: 2200, format: 'webp'
-            | image_tag: loading: 'eager', fetchpriority: 'high', widths: '900,1300,1700,2200', sizes: bg_sizes, alt: art.alt
+            | image_tag: loading: 'eager', fetchpriority: img_priority, widths: '900,1300,1700,2200', sizes: bg_sizes, alt: art.alt
           }}
         </picture>
       {%- else -%}
@@ -94,7 +118,7 @@
             width="2062"
             height="763"
             loading="eager"
-            fetchpriority="high"
+            fetchpriority="{{ img_priority }}"
             alt=""
           >
         </picture>
@@ -173,7 +197,7 @@
         {{
           art
           | image_url: width: 1400
-          | image_tag: loading: 'eager', fetchpriority: 'high', widths: '500,750,1000,1400', sizes: '(min-width: 990px) 44vw, 92vw', alt: art.alt
+          | image_tag: loading: 'eager', fetchpriority: img_priority, widths: '500,750,1000,1400', sizes: '(min-width: 990px) 44vw, 92vw', alt: art.alt
         }}
       {%- elsif art_url != blank -%}
         <img
@@ -183,7 +207,7 @@
           width="2062"
           height="763"
           loading="eager"
-          fetchpriority="high"
+          fetchpriority="{{ img_priority }}"
           alt=""
         >
       {%- else -%}

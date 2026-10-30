@@ -1950,12 +1950,18 @@
       current.classList.remove('is-active');
       current.classList.add('is-leaving');
       current.setAttribute('aria-hidden', 'true');
+      /* Inert at the same moment: the outgoing slide stays painted (and
+         visible) for the rest of its transition, so without this its CTA
+         would still be focusable inside an aria-hidden subtree — the
+         failure the desktop Accessibility / Agentic audits flag. */
+      current.inert = true;
       /* let the outgoing slide finish fading before it stops painting */
       leaveTimer = setTimeout(() => current.classList.remove('is-leaving'), duration + 40);
 
       index = next;
       slides[index].classList.add('is-active');
       slides[index].removeAttribute('aria-hidden');
+      slides[index].inert = false;
 
       dots.forEach((d, i) => {
         d.classList.toggle('is-active', i === index);

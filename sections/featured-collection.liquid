@@ -62,6 +62,21 @@
     {%- case layout -%}
       {%- comment -%} ---------- carousel: scroll-snap rail ---------- {%- endcomment -%}
       {%- when 'carousel' -%}
+        {%- comment -%}
+          Desktop card-media width, so the browser picks the 300w candidate
+          instead of 450w: container = min(viewport, 1440px page width) minus
+          the 32px gutters each side and the track's 4px padding each side,
+          minus one 16px gap per card boundary, divided by per-view, minus
+          the card's own 10px padding each side. (At the 1350px audit
+          viewport with 4 per view: (1350 - 120) / 4 - 20 = 287.5px, so the
+          300w candidate is picked for the 286px display.) The 60vw tail is
+          the phone branch, kept as-is so mobile keeps the lighter pick.
+        {%- endcomment -%}
+        {%- liquid
+          assign carousel_gaps = cols | minus: 1 | times: 16
+          assign carousel_fixed = carousel_gaps | plus: 72
+          assign carousel_sizes = '(min-width: 1150px) calc((min(100vw, 1440px) - ' | append: carousel_fixed | append: 'px) / ' | append: cols | append: ' - 20px), 60vw'
+        -%}
         <div
           class="carousel"
           data-carousel
@@ -70,7 +85,7 @@
           <div class="carousel__track" style="--per-view: {{ cols }}">
             {%- if has_products -%}
               {%- for product in coll.products limit: limit -%}
-                {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: '(min-width: 1150px) 25vw, 60vw' -%}
+                {%- render 'product-card', product: product, show_vendor: section.settings.show_vendor, sizes: carousel_sizes -%}
               {%- endfor -%}
             {%- else -%}
               {%- render 'fc-placeholders', count: limit -%}
