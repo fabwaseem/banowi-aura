@@ -125,6 +125,18 @@
       "password": "Password",
       "min5": "At least 5 characters",
       "agree_html": "By creating an account you agree to our\n            <a href=\"{{ terms_url }}\">terms</a> and\n            <a href=\"{{ privacy_url }}\">privacy policy</a>."
+    },
+    "contact": {
+      "say_hello": "Say hello",
+      "whatsapp": "Chat on WhatsApp",
+      "sent": "Thanks — we'll get back to you soon.",
+      "error": "Please check the highlighted fields and try again.",
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone (optional)",
+      "message": "Message",
+      "send": "Send message",
+      "follow_us": "Follow us on"
     }
   }
 }

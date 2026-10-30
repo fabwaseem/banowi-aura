@@ -150,7 +150,6 @@
             {%- render 'icon', name: 'user', size: 16 -%}
           </a>
         {%- endif -%}
-        {%- render 'locale-switcher', id: 'hdr', modifier: 'header' -%}
         <button class="icon-btn icon-btn--line" type="button" data-drawer-open="cart-drawer" aria-label="{{ 'aura.header.open_cart' | t }}" style="position: relative">
           {%- render 'icon', name: 'cart', size: 16 -%}
           <span class="cart-count num" data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
@@ -254,7 +253,6 @@
         {%- endfor -%}
       </ul>
 
-      {%- render 'locale-switcher', id: 'drw', modifier: 'drawer' -%}
 
       {%- comment -%}
         Promo cards from the mega blocks earn their place on mobile too — the

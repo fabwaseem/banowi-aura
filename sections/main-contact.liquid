@@ -7,14 +7,14 @@
   <div class="container">
     <div class="duo duo--wide" style="align-items: start">
       <div class="card" style="padding: clamp(24px, 3.4vw, 44px); display: flex; flex-direction: column; gap: 16px">
-        <span class="chip chip--lime">{{ section.settings.eyebrow | default: 'Say hello' | escape }}</span>
+        <span class="chip chip--lime">{{ section.settings.eyebrow | default: 'aura.contact.say_hello' | t | escape }}</span>
         <h1 style="font-size: clamp(28px, 3.6vw, 46px)">{{ page.title | escape }}</h1>
         {%- if page.content != blank -%}
           <div class="rte">{{ page.content }}</div>
         {%- endif -%}
         {%- if settings.social_whatsapp_link != blank -%}
           <a class="btn btn--outline" href="{{ settings.social_whatsapp_link }}" target="_blank" rel="noopener" style="width: fit-content">
-            {%- render 'icon', name: 'whatsapp', size: 16 %} Chat on WhatsApp
+            {%- render 'icon', name: 'whatsapp', size: 16 %} {{ 'aura.contact.whatsapp' | t }}
           </a>
         {%- endif -%}
       </div>
@@ -22,30 +22,30 @@
       <div class="card" style="padding: clamp(24px, 3.4vw, 44px)">
         {%- form 'contact' -%}
           {%- if form.posted_successfully? -%}
-            <p class="form-status form-status--ok" role="status">Thanks — we'll get back to you soon.</p>
+            <p class="form-status form-status--ok" role="status">{{ 'aura.contact.sent' | t }}</p>
           {%- elsif form.errors -%}
-            <p class="form-status form-status--err" role="alert">Please check the highlighted fields and try again.</p>
+            <p class="form-status form-status--err" role="alert">{{ 'aura.contact.error' | t }}</p>
           {%- endif -%}
           <div style="display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr))">
             <div class="field">
-              <label for="contact-name">Name</label>
+              <label for="contact-name">{{ 'aura.contact.name' | t }}</label>
               <input class="input" id="contact-name" type="text" name="contact[name]" value="{{ form.name }}" autocomplete="name" required>
             </div>
             <div class="field">
-              <label for="contact-email">Email</label>
+              <label for="contact-email">{{ 'aura.contact.email' | t }}</label>
               <input class="input" id="contact-email" type="email" name="contact[email]" value="{{ form.email }}" autocomplete="email" required>
             </div>
           </div>
           <div class="field" style="margin-top: 14px">
-            <label for="contact-phone">Phone (optional)</label>
+            <label for="contact-phone">{{ 'aura.contact.phone' | t }}</label>
             <input class="input" id="contact-phone" type="tel" name="contact[phone]" value="{{ form.phone }}" autocomplete="tel">
           </div>
           <div class="field" style="margin-top: 14px">
-            <label for="contact-body">Message</label>
+            <label for="contact-body">{{ 'aura.contact.message' | t }}</label>
             <textarea class="textarea" id="contact-body" name="contact[body]" required>{{ form.body }}</textarea>
           </div>
           <button class="btn btn--lime btn--lg" type="submit" style="margin-top: 16px">
-            Send message {% render 'icon', name: 'arrow-right', size: 15 %}
+            {{ 'aura.contact.send' | t }} {% render 'icon', name: 'arrow-right', size: 15 %}
           </button>
         {%- endform -%}
       </div>

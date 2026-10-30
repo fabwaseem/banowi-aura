@@ -2717,6 +2717,10 @@ summary:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; bord
 .lang-switch--drawer .lang-switch__panel, .lang-switch--footer .lang-switch__panel { right: auto; left: 0; }
 .lang-switch--footer { margin-top: 16px; }
 .lang-switch--footer .lang-switch__panel { top: auto; bottom: calc(100% + 8px); }
+.lang-switch__details { overflow: visible !important; height: auto !important; }
+.lang-switch__details.is-up .lang-switch__panel { top: auto; bottom: calc(100% + 8px); }
+.lang-switch__details:not(.is-up) .lang-switch__panel { animation: none; }
+.lang-switch--footer { position: relative; z-index: 30; }
 
 /* ---------- mega menu: menu tiles + featured products ---------- */
 .nav-panel__grid--menu_tiles { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 24px; }

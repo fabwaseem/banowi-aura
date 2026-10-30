@@ -180,7 +180,7 @@
      ====================================================================== */
 
   /* .filter-pop is a dropdown popover, not an accordion — it animates its panel */
-  const ACCORDION_SKIP = '.filter-pop';
+  const ACCORDION_SKIP = '.filter-pop, [data-lang-switch]';
 
   const initAccordions = (scope = document) => {
     if (reduced()) return; // native instant toggle is the correct behaviour here
@@ -2738,30 +2738,40 @@
   window.AuraPlus = { waLink, money, wishlist: { read: wlRead, write: wlWrite }, compare: { read: cpRead, write: cpWrite } };
 })();
 
-/* Language picker: aria-expanded sync, Esc and click-outside close, arrow keys */
+/* Language picker: delegated click toggle (survives section re-renders),
+   Esc / click-outside close, arrow keys, opens upward near viewport bottom */
 (() => {
-  const all = document.querySelectorAll('[data-lang-switch]');
-  if (!all.length) return;
-  all.forEach((d) => {
-    const btn = d.querySelector('summary');
-    const opts = () => Array.from(d.querySelectorAll('.lang-switch__opt'));
-    d.addEventListener('toggle', () => {
-      btn.setAttribute('aria-expanded', d.open ? 'true' : 'false');
-      if (d.open) {
-        all.forEach((o) => { if (o !== d) o.open = false; });
-        (d.querySelector('.lang-switch__opt.is-current') || opts()[0])?.focus();
-      }
-    });
-    d.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && d.open) { d.open = false; btn.focus(); e.preventDefault(); }
-      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && d.open) {
-        const list = opts(); const i = list.indexOf(document.activeElement);
-        const n = e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
-        list[n].focus(); e.preventDefault();
-      }
-    });
-  });
+  const SEL = '[data-lang-switch]';
+  const place = (d) => {
+    const p = d.querySelector('.lang-switch__panel'); if (!p) return;
+    const r = d.getBoundingClientRect();
+    const up = window.innerHeight - r.bottom < (p.offsetHeight || 120) + 16;
+    d.classList.toggle('is-up', up);
+  };
+  const setOpen = (d, open) => {
+    if (open) document.querySelectorAll(SEL).forEach((o) => { if (o !== d && o.open) setOpen(o, false); });
+    d.open = open;
+    d.querySelector('summary')?.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) place(d);
+  };
   document.addEventListener('click', (e) => {
-    all.forEach((d) => { if (d.open && !d.contains(e.target)) d.open = false; });
+    const sum = e.target.closest(SEL + ' > summary');
+    if (sum) {
+      e.preventDefault(); e.stopPropagation();
+      const d = sum.parentElement; setOpen(d, !d.open);
+      if (d.open && e.detail === 0) (d.querySelector('.lang-switch__opt.is-current') || d.querySelector('.lang-switch__opt'))?.focus();
+      return;
+    }
+    document.querySelectorAll(SEL).forEach((d) => { if (d.open && !d.contains(e.target)) setOpen(d, false); });
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    const d = e.target.closest?.(SEL); if (!d || !d.open) return;
+    const btn = d.querySelector('summary');
+    if (e.key === 'Escape') { setOpen(d, false); btn.focus(); e.preventDefault(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      const list = Array.from(d.querySelectorAll('.lang-switch__opt')); const i = list.indexOf(document.activeElement);
+      const n = e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+      list[n].focus(); e.preventDefault();
+    }
   });
 })();

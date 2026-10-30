@@ -147,7 +147,7 @@
 
     {%- if s.show_social -%}
       <div class="hero__social">
-        <span>Follow us on</span>
+        <span>{{ 'aura.contact.follow_us' | t }}</span>
         {%- assign socials = 'facebook,instagram,tiktok,x-social,pinterest' | split: ',' -%}
         {%- for social in socials -%}
           {%- liquid
