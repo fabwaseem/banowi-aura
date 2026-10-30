@@ -16,6 +16,7 @@
         }
       },
       "general": {
+      "or_email": "یا ای میل کریں",
         "page_title": "چیک آؤٹ"
       },
       "customer_account": {

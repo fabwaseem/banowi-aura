@@ -353,6 +353,7 @@
         "show_help": true,
         "help_chip": "Still stuck?",
         "help_title": "Talk to a human",
+        "help_email": "support@banowi.com",
         "help_text": "We answer within minutes during the day — sizes, stock, delivery, anything.",
         "help_message": "Hi! I have a question before ordering.",
         "help_link_label": "Read our policies",

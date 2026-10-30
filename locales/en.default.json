@@ -1,5 +1,6 @@
 {
   "general": {
+      "or_email": "or email",
     "meta": {
       "page": "Page",
       "tags": "Tagged"

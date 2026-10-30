@@ -42,6 +42,9 @@
               {%- render 'icon', name: 'whatsapp', size: 16 -%} {{ 'aura.general.ask_whatsapp' | t }}
             </a>
           {%- endif -%}
+          {%- if section.settings.help_email != blank -%}
+            <p class="faq-help__email" style="margin: 10px 0 0; font-size: 14px">{{ 'aura.general.or_email' | t }} <a href="mailto:{{ section.settings.help_email | escape }}">{{ section.settings.help_email | escape }}</a></p>
+          {%- endif -%}
           {%- if section.settings.help_link != blank -%}
             <a class="btn btn--outline btn--full" href="{{ section.settings.help_link }}">{{ section.settings.help_link_label | escape }}</a>
           {%- endif -%}
@@ -87,6 +90,7 @@
     { "type": "text", "id": "help_title", "label": "Title", "default": "Talk to a human" },
     { "type": "text", "id": "help_text", "label": "Text", "default": "We answer within minutes during the day — sizes, stock, delivery, anything." },
     { "type": "textarea", "id": "help_message", "label": "WhatsApp message", "default": "Hi! I have a question before ordering." },
+    { "type": "text", "id": "help_email", "label": "Help email", "default": "support@banowi.com" },
     { "type": "text", "id": "help_link_label", "label": "Secondary link label", "default": "Read our policies" },
     { "type": "url", "id": "help_link", "label": "Secondary link" },
     { "type": "header", "content": "Padding" },
