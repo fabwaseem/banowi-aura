@@ -38,7 +38,15 @@
               for b in section.blocks
                 if b.type == 'mega'
                   assign have = b.settings.menu_title | downcase | strip
-                  if have == want or b.settings.match_url != blank and link.url contains b.settings.match_url
+                  assign by_url = false
+                  if b.settings.match_url != blank
+                    assign link_path = link.url | remove_first: routes.root_url | prepend: '/' | replace: '//', '/'
+                    assign match_path = b.settings.match_url | strip
+                    if link_path == match_path or link.url == match_path
+                      assign by_url = true
+                    endif
+                  endif
+                  if have == want or by_url
                     assign panel_block = b
                     break
                   endif
