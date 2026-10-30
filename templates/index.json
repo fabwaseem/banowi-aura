@@ -26,7 +26,6 @@
             "secondary_link": "",
             "show_social": true,
             "image_style": "banner",
-            "image": "shopify://shop_images/banowi-slide-1.jpg",
             "text_scheme": "dark",
             "overlay": 25,
             "focal_x": 50,
@@ -49,13 +48,12 @@
             "secondary_link": "",
             "show_social": false,
             "image_style": "banner",
-            "image": "shopify://shop_images/banowi-slide-2.jpg",
             "text_scheme": "dark",
             "overlay": 30,
             "focal_x": 50,
             "focal_y": 50,
-            "float_value": "7-day returns",
-            "float_caption": "No questions asked"
+            "float_value": "5-day returns",
+            "float_caption": "Easy returns within 5 days of delivery"
           }
         },
         "slide_3": {
@@ -72,13 +70,12 @@
             "secondary_link": "",
             "show_social": false,
             "image_style": "banner",
-            "image": "shopify://shop_images/banowi-slide-3.jpg",
             "text_scheme": "dark",
             "overlay": 30,
             "focal_x": 50,
             "focal_y": 50,
             "float_value": "We reply fast",
-            "float_caption": "WhatsApp, 10am–10pm"
+            "float_caption": "WhatsApp +92 305 5274117"
           }
         },
         "side_a": {
@@ -239,31 +236,31 @@
           "settings": {
             "icon": "truck",
             "title": "Free delivery over Rs 3,000",
-            "text": "Nationwide, 2–5 working days"
+            "text": "Nationwide, 3–7 days"
           }
         },
         "t2": {
           "type": "promise",
           "settings": {
             "icon": "refresh",
-            "title": "7-day returns",
-            "text": "No questions, no restocking fee"
+            "title": "5-day returns",
+            "text": "Return within 5 days of delivery"
           }
         },
         "t3": {
           "type": "promise",
           "settings": {
             "icon": "shield",
-            "title": "Checked before dispatch",
-            "text": "Every order opened and inspected"
+            "title": "Cash on delivery",
+            "text": "Pay when your order arrives"
           }
         },
         "t4": {
           "type": "promise",
           "settings": {
             "icon": "whatsapp",
-            "title": "Order on WhatsApp",
-            "text": "We reply within minutes"
+            "title": "WhatsApp support",
+            "text": "+92 305 5274117"
           }
         }
       },
@@ -288,7 +285,6 @@
         "b1": {
           "type": "banner",
           "settings": {
-            "image": "shopify://shop_images/banowi-price-drops.jpg",
             "chip": "New deals",
             "title": "Fresh price drops",
             "subtitle": "New offers land every week",
@@ -298,7 +294,6 @@
         "b2": {
           "type": "banner",
           "settings": {
-            "image": "shopify://shop_images/banowi-home-kitchen.jpg",
             "chip": "Most loved",
             "title": "The home & kitchen edit",
             "subtitle": "Small upgrades, big difference",
@@ -323,7 +318,7 @@
       "settings": {
         "collection": "home-kitchen",
         "layout": "grid",
-        "eyebrow": "460 plus items",
+        "eyebrow": "Kitchen & home gadgets",
         "title": "More for your home",
         "subtitle": "",
         "link_label": "View all",
@@ -401,14 +396,14 @@
           "type": "question",
           "settings": {
             "question": "How long does delivery take?",
-            "answer": "<p>Most orders arrive in 2–5 working days. You get a tracking number as soon as the parcel is picked up.</p>"
+            "answer": "<p>Most orders arrive in 3–7 days. You get a tracking number as soon as the parcel is picked up.</p>"
           }
         },
         "f3": {
           "type": "question",
           "settings": {
             "question": "Can I return something?",
-            "answer": "<p>Yes, within 7 days of delivery as long as the item is unused and in its packaging.</p>"
+            "answer": "<p>Yes, within 5 days of delivery as long as the item is unused and in its packaging. The customer pays return shipping.</p>"
           }
         }
       },
