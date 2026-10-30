@@ -8,15 +8,15 @@
 {%- endcomment -%}
 {%- if settings.delivery_estimate_enable -%}
   {%- liquid
-    assign lo = min_days | default: settings.delivery_min_days | default: 2
-    assign hi = max_days | default: settings.delivery_max_days | default: 5
+    assign lo = min_days | default: settings.delivery_min_days | default: 3
+    assign hi = max_days | default: settings.delivery_max_days | default: 7
     assign cutoff = settings.delivery_cutoff_hour | default: 16
   -%}
   <div class="deliv" data-delivery data-min="{{ lo }}" data-max="{{ hi }}" data-cutoff="{{ cutoff }}">
     <span class="deliv__icon" aria-hidden="true">{%- render 'icon', name: 'truck', size: 16 -%}</span>
     <span class="deliv__text">
-      <strong>Estimated delivery <span data-delivery-window>{{ lo }}–{{ hi }} working days</span></strong>
-      <span class="deliv__sub" data-delivery-cutoff>Order before {{ cutoff }}:00 for same-day dispatch</span>
+      <strong>{{ 'aura.delivery.estimated' | t }} <span data-delivery-window>{{ 'aura.delivery.window' | t: lo: lo, hi: hi }}</span></strong>
+      <span class="deliv__sub" data-delivery-cutoff>{{ 'aura.delivery.cutoff' | t: cutoff: cutoff }}</span>
     </span>
   </div>
 {%- endif -%}

@@ -340,56 +340,6 @@
         "padding_bottom": 36
       }
     },
-    "quotes": {
-      "type": "testimonials",
-      "blocks": {
-        "q1": {
-          "type": "quote",
-          "settings": {
-            "stars": 5,
-            "quote": "Ordered on Tuesday, delivered Thursday. The quality genuinely surprised me for the price.",
-            "name": "Ayesha R.",
-            "detail": "Lahore"
-          }
-        },
-        "q2": {
-          "type": "quote",
-          "settings": {
-            "stars": 5,
-            "quote": "Cash on delivery made it easy to trust a new store. Now half my kitchen is from here.",
-            "name": "Bilal K.",
-            "detail": "Karachi"
-          }
-        },
-        "q3": {
-          "type": "quote",
-          "settings": {
-            "stars": 4,
-            "quote": "Packaging was solid and the product matched the photos exactly.",
-            "name": "Mahnoor S.",
-            "detail": "Islamabad"
-          }
-        }
-      },
-      "block_order": [
-        "q1",
-        "q2",
-        "q3"
-      ],
-      "disabled": true,
-      "settings": {
-        "eyebrow": "From real orders",
-        "title": "People keep coming back",
-        "subtitle": "",
-        "per_view": 3,
-        "show_arrows": true,
-        "show_dots": true,
-        "autoplay": false,
-        "autoplay_interval": 5,
-        "padding_top": 36,
-        "padding_bottom": 36
-      }
-    },
     "faq": {
       "type": "faq",
       "blocks": {
@@ -459,7 +409,6 @@
     "trust",
     "duo",
     "home_kitchen",
-    "quotes",
     "faq",
     "news"
   ]

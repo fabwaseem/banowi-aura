@@ -17,7 +17,7 @@
     {%- endif -%}
     <div class="pcard__badges" style="top: 14px; left: 14px">
       {%- if product.available == false -%}
-        <span class="badge badge--soldout">Sold out</span>
+        <span class="badge badge--soldout">{{ 'products.product.sold_out' | t }}</span>
       {%- elsif on_sale -%}
         {%- assign pct = variant.compare_at_price | minus: variant.price | times: 100 | divided_by: variant.compare_at_price -%}
         <span class="badge badge--sale">-{{ pct }}%</span>
@@ -69,10 +69,10 @@
           type="submit"
           class="btn btn--lime btn--lg"
           data-atc
-          data-label-add="Add to cart"
+          data-label-add="{{ 'products.product.add_to_cart' | t }}"
           {% unless variant.available %}disabled{% endunless %}
         >
-          <span>{% if variant.available %}Add to cart{% else %}Sold out{% endif %}</span>
+          <span>{% if variant.available %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</span>
           {%- render 'icon', name: 'arrow-right', size: 15 -%}
         </button>
       </div>

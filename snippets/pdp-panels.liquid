@@ -31,10 +31,10 @@
 {%- if total > 0 -%}
   {%- if layout == 'tabs' -%}
     <div class="pdp-tabs" data-tabs>
-      <div class="pdp-tabs__strip" role="tablist" aria-label="Product information">
+      <div class="pdp-tabs__strip" role="tablist" aria-label="{{ 'aura.product.info' | t }}">
         {%- if has_desc -%}
           <button type="button" role="tab" id="{{ uid }}-t-desc" aria-controls="{{ uid }}-p-desc" aria-selected="true" class="is-active" data-tab>
-            {{ desc_title | default: 'Description' | escape }}
+            {%- assign _dt = 'aura.product.description' | t -%}{{ desc_title | default: _dt | escape }}
           </button>
         {%- endif -%}
         {%- for b in panel_blocks -%}
@@ -60,7 +60,7 @@
             class="{% if total == 1 %}is-active{% endif %}"
             data-tab
           >
-            Reviews
+            {{ 'aura.product.reviews' | t }}
           </button>
         {%- endif -%}
         <span class="pdp-tabs__ink" aria-hidden="true"></span>
@@ -102,7 +102,7 @@
     <div class="pdp__accordions">
       {%- if has_desc -%}
         <details open>
-          <summary>{{ desc_title | default: 'Description' | escape }} {% render 'icon', name: 'plus', size: 14 %}</summary>
+          <summary>{%- assign _dt = 'aura.product.description' | t -%}{{ desc_title | default: _dt | escape }} {% render 'icon', name: 'plus', size: 14 %}</summary>
           <div class="acc-body rte">{{ product.description }}</div>
         </details>
       {%- endif -%}
@@ -114,7 +114,7 @@
       {%- endfor -%}
       {%- if settings.reviews_enable -%}
         <details id="pdp-reviews">
-          <summary>Reviews {% render 'icon', name: 'plus', size: 14 %}</summary>
+          <summary>{{ 'aura.product.reviews' | t }} {% render 'icon', name: 'plus', size: 14 %}</summary>
           <div class="acc-body">{%- render 'review-widget', product: product -%}</div>
         </details>
       {%- endif -%}

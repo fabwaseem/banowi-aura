@@ -39,7 +39,7 @@
             {%- capture faq_msg -%}{{ section.settings.help_message | default: 'Hi! I have a question before ordering.' }}{%- endcapture -%}
             {%- capture faq_href -%}{%- render 'whatsapp-url', message: faq_msg -%}{%- endcapture -%}
             <a class="btn btn--wa btn--full" href="{{ faq_href | strip }}" target="_blank" rel="noopener noreferrer">
-              {%- render 'icon', name: 'whatsapp', size: 16 -%} Ask on WhatsApp
+              {%- render 'icon', name: 'whatsapp', size: 16 -%} {{ 'aura.general.ask_whatsapp' | t }}
             </a>
           {%- endif -%}
           {%- if section.settings.help_link != blank -%}
@@ -108,8 +108,8 @@
       "name": "FAQ",
       "blocks": [
         { "type": "question" },
-        { "type": "question", "settings": { "question": "How long does delivery take?", "answer": "<p>Most orders arrive in 2–5 working days. You get a tracking number as soon as the parcel is picked up.</p>" } },
-        { "type": "question", "settings": { "question": "Can I return something?", "answer": "<p>Yes, within 7 days of delivery as long as the item is unused and in its packaging.</p>" } }
+        { "type": "question", "settings": { "question": "How long does delivery take?", "answer": "<p>Most orders arrive in 3–7 days. Delivery is free on all orders across Pakistan. You get a tracking number as soon as the parcel is picked up.</p>" } },
+        { "type": "question", "settings": { "question": "Can I return something?", "answer": "<p>Yes, within 5 days of delivery as long as the item is unused and in its packaging. The customer pays return shipping.</p>" } }
       ]
     }
   ]

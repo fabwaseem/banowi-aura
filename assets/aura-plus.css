@@ -2682,3 +2682,35 @@ summary:focus-visible { outline: 2px solid var(--pop); outline-offset: 2px; bord
     background: color-mix(in srgb, var(--ink) 58%, transparent);
   }
 }
+
+/* ---------- language switcher ---------- */
+.lang-switch { position: relative; display: inline-flex; align-items: center; gap: 6px; }
+.lang-switch__icon { display: inline-flex; color: var(--ink-2); }
+.lang-switch__select {
+  appearance: none; -webkit-appearance: none;
+  border: 1px solid var(--hairline); border-radius: 999px;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23555' stroke-width='3'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;
+  padding: 6px 28px 6px 12px; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; line-height: 1.2;
+}
+.lang-switch__select:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.lang-switch--header .lang-switch__icon { display: none; }
+@media (max-width: 749px) { .lang-switch--header { display: none; } }
+.lang-switch--drawer { margin: 18px 0 6px; }
+.lang-switch--footer { margin-top: 16px; }
+
+/* ---------- mega menu: menu tiles + featured products ---------- */
+.nav-panel__grid--menu_tiles { grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 24px; }
+.mega-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1199px) { .mega-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* ---------- legibility: hero lede + duo banner subtitles ---------- */
+.hero__lede p { color: color-mix(in srgb, var(--ink) 82%, transparent); font-weight: 500; }
+.hero__slide--banner .hero__lede {
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  border-radius: 14px; padding: 10px 14px;
+}
+.hero__slide--light .hero__lede { background: color-mix(in srgb, #000 28%, transparent); }
+.hero__slide--light .hero__lede p { color: #fff; }
+.banner-card__sub { color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, 0.45); }
+.banner-card--light .banner-card__sub { color: var(--ink); text-shadow: 0 1px 6px rgba(255, 255, 255, 0.7); font-weight: 500; }

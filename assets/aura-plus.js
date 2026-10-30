@@ -965,8 +965,8 @@
     const title = $('[data-auth-title]', authModal);
     const sub = $('[data-auth-sub]', authModal);
     const copy = {
-      signin: ['Welcome back', 'Sign in to track orders, save your wishlist and check out faster.'],
-      register: ['Create your account', 'One account for orders, addresses and your saved list.'],
+      signin: [window.Aura?.i18n?.signinTitle || 'Welcome back', window.Aura?.i18n?.signinSub || 'Sign in to track orders, save your wishlist and check out faster.'],
+      register: [window.Aura?.i18n?.registerTitle || 'Create your account', window.Aura?.i18n?.registerSub || 'One account for orders, addresses and your saved list.'],
     };
 
     const showPane = (which) => {
@@ -2372,8 +2372,8 @@
     const note = $('[data-delivery-cutoff]', el);
     if (note) {
       note.textContent = pastCutoff
-        ? `Ordered now, this ships tomorrow morning`
-        : `Order within today's ${cutoff}:00 cut-off for same-day dispatch`;
+        ? (window.Aura?.i18n?.shipsTomorrow || `Ordered now, this ships tomorrow morning`)
+        : (window.Aura?.i18n?.cutoffToday || `Order within today's %CUTOFF%:00 cut-off for same-day dispatch`).replace('%CUTOFF%', cutoff);
     }
   });
 
@@ -2568,7 +2568,7 @@
     const resetCopy = () => {
       clearTimeout(copyTimer);
       copyBtn?.classList.remove('is-done');
-      if (copyLabel) copyLabel.textContent = 'Copy';
+      if (copyLabel) copyLabel.textContent = window.Aura?.i18n?.copy || 'Copy';
     };
 
     /* rebuilt on every open, so a cached page can never hand out a stale link */
@@ -2620,7 +2620,7 @@
         return;
       }
       copyBtn.classList.add('is-done');
-      if (copyLabel) copyLabel.textContent = 'Copied';
+      if (copyLabel) copyLabel.textContent = window.Aura?.i18n?.copied || 'Copied';
       clearTimeout(copyTimer);
       copyTimer = setTimeout(resetCopy, 2200);
     });

@@ -1,0 +1,35 @@
+{%- comment -%}
+  Small language switcher (English / اردو). Renders only when the store has
+  more than one published language. Submits the localization form, so it works
+  without JS; the inline onchange just submits on select.
+
+  Accepts:
+  - id:       {String} unique suffix for the form/select ids
+  - modifier: {String} header | drawer | footer
+{%- endcomment -%}
+{%- if localization.available_languages.size > 1 -%}
+  {%- assign ls_id = 'locale-form-' | append: id -%}
+  {%- assign ls_class = 'lang-switch lang-switch--' | append: modifier -%}
+  {%- form 'localization', id: ls_id, class: ls_class -%}
+    <label class="sr-only" for="locale-select-{{ id }}">{{ 'aura.general.language' | t }}</label>
+    <span class="lang-switch__icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+    </span>
+    <select id="locale-select-{{ id }}" name="locale_code" class="lang-switch__select" onchange="this.form.submit()">
+      {%- for language in localization.available_languages -%}
+        {%- liquid
+          case language.iso_code
+            when 'ur'
+              assign lang_label = 'اردو'
+            when 'en'
+              assign lang_label = 'English'
+            else
+              assign lang_label = language.endonym_name
+          endcase
+        -%}
+        <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ lang_label }}</option>
+      {%- endfor -%}
+    </select>
+    <noscript><button type="submit" class="btn btn--sm">{{ 'aura.general.go' | t }}</button></noscript>
+  {%- endform -%}
+{%- endif -%}

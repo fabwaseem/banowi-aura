@@ -16,9 +16,9 @@
     <div class="stock-meter{% if qty <= limit %} is-low{% endif %}" data-stock-meter data-variant-id="{{ variant.id }}">
       <div class="stock-meter__row">
         {%- if qty <= limit -%}
-          <span class="stock-meter__label">Only <strong class="num">{{ qty }}</strong> left in stock</span>
+          <span class="stock-meter__label">{{ 'aura.product.only_left_html' | t: count: qty }}</span>
         {%- else -%}
-          <span class="stock-meter__label">In stock and ready to ship</span>
+          <span class="stock-meter__label">{{ 'aura.product.in_stock' | t }}</span>
         {%- endif -%}
         {%- if settings.stock_meter_sold_note != blank and qty <= limit -%}
           <span class="stock-meter__note">{{ settings.stock_meter_sold_note | escape }}</span>
@@ -29,14 +29,14 @@
   {%- elsif variant.available == false and variant.inventory_policy == 'deny' -%}
     <div class="stock-meter is-out">
       <div class="stock-meter__row">
-        <span class="stock-meter__label">Out of stock right now</span>
+        <span class="stock-meter__label">{{ 'aura.product.out_of_stock' | t }}</span>
       </div>
       {%- if settings.whatsapp_enable -%}
         {%- capture bis_msg -%}Hi {{ shop.name }}! Please let me know when *{{ product.title }}*{% if variant.title != 'Default Title' %} ({{ variant.title }}){% endif %} is back in stock.
 Link: {{ shop.url }}{{ product.url }}{%- endcapture -%}
         {%- capture bis_href -%}{%- render 'whatsapp-url', message: bis_msg -%}{%- endcapture -%}
         <a class="stock-meter__bis" href="{{ bis_href | strip }}" target="_blank" rel="noopener noreferrer">
-          {%- render 'icon', name: 'whatsapp', size: 14 -%} Notify me on WhatsApp
+          {%- render 'icon', name: 'whatsapp', size: 14 -%} {{ 'aura.product.notify_wa' | t }}
         </a>
       {%- endif -%}
     </div>

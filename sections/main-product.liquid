@@ -14,7 +14,7 @@
 <div class="section">
   <div class="container">
     <nav class="crumbs" aria-label="Breadcrumb" style="margin-bottom: 14px">
-      <a href="{{ routes.root_url }}">Home</a>
+      <a href="{{ routes.root_url }}">{{ 'aura.general.home' | t }}</a>
       {%- render 'icon', name: 'chev-right', size: 10 -%}
       {%- if collection -%}
         <a href="{{ collection.url }}">{{ collection.title | escape }}</a>
@@ -44,7 +44,7 @@
             {%- render 'product-badges', product: product, variant: variant, limit: 3 -%}
           </div>
 
-          <button class="pdp__share" type="button" data-drawer-open="share-modal" aria-label="Share this product">
+          <button class="pdp__share" type="button" data-drawer-open="share-modal" aria-label="{{ 'aura.product.share' | t }}">
             {%- render 'icon', name: 'share', size: 16 -%}
           </button>
 
@@ -151,17 +151,17 @@
           <div class="pdp__buy" data-buy-box>
             <div class="qty">
               <button type="button" data-qty-step="-1" aria-label="Decrease quantity">{% render 'icon', name: 'minus', size: 13 %}</button>
-              <input type="text" inputmode="numeric" name="quantity" value="1" aria-label="Quantity">
+              <input type="text" inputmode="numeric" name="quantity" value="1" aria-label="{{ 'products.product.quantity' | t }}">
               <button type="button" data-qty-step="1" aria-label="Increase quantity">{% render 'icon', name: 'plus', size: 13 %}</button>
             </div>
             <button
               type="submit"
               class="btn btn--lime btn--lg"
               data-atc
-              data-label-add="Add to cart"
+              data-label-add="{{ 'products.product.add_to_cart' | t }}"
               {% unless variant.available %}disabled{% endunless %}
             >
-              <span>{% if variant.available %}Add to cart{% else %}Sold out{% endif %}</span>
+              <span>{% if variant.available %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}</span>
               {%- render 'icon', name: 'arrow-right', size: 15 -%}
             </button>
           </div>
@@ -255,7 +255,7 @@
       <span class="num" data-satc-price>{{ variant.price | money }}</span>
     </div>
     <button class="btn btn--lime" type="button" data-satc-add {% unless product.available %}disabled{% endunless %}>
-      {% if product.available %}Add to cart{% else %}Sold out{% endif %}
+      {% if product.available %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}
     </button>
   </div>
 {%- endif -%}
@@ -340,7 +340,7 @@
       "settings": [
         { "type": "paragraph", "content": "Becomes a tab when the section's layout is set to Tabs." },
         { "type": "text", "id": "title", "label": "Title", "default": "Shipping & returns" },
-        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Nationwide delivery in 2–5 working days. 7-day easy returns.</p>" }
+        { "type": "richtext", "id": "content", "label": "Content", "default": "<p>Free delivery on all orders across Pakistan in 3–7 days. 5-day returns; the customer pays return shipping.</p>" }
       ]
     },
     {

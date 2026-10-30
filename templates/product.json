@@ -101,7 +101,7 @@
         "subtitle": "",
         "discount": 10,
         "cta": "Add bundle to cart",
-        "note": "Bundle discount applies automatically at checkout.",
+        "note": "",
         "padding_top": 20,
         "padding_bottom": 20
       }

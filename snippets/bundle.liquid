@@ -73,8 +73,6 @@
 
     {%- if note != blank -%}
       <p class="bundle__note">{{ note | escape }}</p>
-    {%- elsif pct > 0 -%}
-      <p class="bundle__note">Bundle discount applies automatically at checkout.</p>
     {%- endif -%}
   </div>
 {%- endif -%}

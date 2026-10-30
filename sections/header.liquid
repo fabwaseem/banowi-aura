@@ -2,7 +2,7 @@
 <div class="header-wrap">
   <div class="container">
     <header class="header">
-      <button class="icon-btn icon-btn--line header__burger" type="button" data-drawer-open="menu-drawer" aria-label="Open menu">
+      <button class="icon-btn icon-btn--line header__burger" type="button" data-drawer-open="menu-drawer" aria-label="{{ 'aura.header.open_menu' | t }}">
         {%- render 'icon', name: 'menu', size: 18 -%}
       </button>
 
@@ -38,7 +38,7 @@
               for b in section.blocks
                 if b.type == 'mega'
                   assign have = b.settings.menu_title | downcase | strip
-                  if have == want
+                  if have == want or b.settings.match_url != blank and link.url contains b.settings.match_url
                     assign panel_block = b
                     break
                   endif
@@ -125,17 +125,18 @@
         </a>
         {%- if settings.wishlist_enable and section.settings.show_wishlist -%}
           {%- assign wishlist_url = routes.root_url | append: '/pages/wishlist' | replace: '//', '/' -%}
-          <a class="icon-btn icon-btn--line" href="{{ wishlist_url }}" aria-label="Wishlist" style="position: relative">
+          <a class="icon-btn icon-btn--line" href="{{ wishlist_url }}" aria-label="{{ 'aura.header.wishlist' | t }}" style="position: relative">
             {%- render 'icon', name: 'heart', size: 16 -%}
             <span class="cart-count num" data-wishlist-count hidden>0</span>
           </a>
         {%- endif -%}
         {%- if shop.customer_accounts_enabled -%}
-          <a class="icon-btn icon-btn--line" href="{{ routes.account_url }}" aria-label="Account">
+          <a class="icon-btn icon-btn--line" href="{{ routes.account_url }}" aria-label="{{ 'aura.header.account' | t }}">
             {%- render 'icon', name: 'user', size: 16 -%}
           </a>
         {%- endif -%}
-        <button class="icon-btn icon-btn--line" type="button" data-drawer-open="cart-drawer" aria-label="Open cart" style="position: relative">
+        {%- render 'locale-switcher', id: 'hdr', modifier: 'header' -%}
+        <button class="icon-btn icon-btn--line" type="button" data-drawer-open="cart-drawer" aria-label="{{ 'aura.header.open_cart' | t }}" style="position: relative">
           {%- render 'icon', name: 'cart', size: 16 -%}
           <span class="cart-count num" data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
         </button>
@@ -154,8 +155,8 @@
   <div class="drawer__scrim"></div>
   <div class="drawer__panel">
     <div class="drawer__head">
-      <span class="drawer__title">Menu</span>
-      <button class="icon-btn icon-btn--line" type="button" data-drawer-close aria-label="Close menu" data-autofocus>
+      <span class="drawer__title">{{ 'aura.header.menu' | t }}</span>
+      <button class="icon-btn icon-btn--line" type="button" data-drawer-close aria-label="{{ 'aura.header.close_menu' | t }}" data-autofocus>
         {%- render 'icon', name: 'close', size: 16 -%}
       </button>
     </div>
@@ -238,6 +239,8 @@
         {%- endfor -%}
       </ul>
 
+      {%- render 'locale-switcher', id: 'drw', modifier: 'drawer' -%}
+
       {%- comment -%}
         Promo cards from the mega blocks earn their place on mobile too — the
         drawer is otherwise a wall of text.
@@ -306,6 +309,7 @@
       "type": "mega",
       "name": "Mega menu",
       "settings": [
+        { "type": "text", "id": "match_url", "label": "Or match link URL", "info": "e.g. /collections/all. Keeps the panel attached when the menu title is translated." },
         {
           "type": "text",
           "id": "menu_title",
@@ -319,7 +323,8 @@
           "options": [
             { "value": "columns", "label": "Columns — link groups from the menu" },
             { "value": "collections", "label": "Collection tiles — image cards" },
-            { "value": "spotlight", "label": "Spotlight — columns + featured products" }
+            { "value": "spotlight", "label": "Spotlight — columns + featured products" },
+            { "value": "menu_tiles", "label": "Menu tiles + featured products" }
           ],
           "default": "columns"
         },

@@ -53,12 +53,13 @@
 
         {%- comment -%} moved up from the removed bottom bar {%- endcomment -%}
         {%- if section.settings.show_payments -%}
-          <div class="footer__payments" role="img" aria-label="Accepted payment methods">
+          <div class="footer__payments" role="img" aria-label="{{ 'aura.footer.payments' | t }}">
             {%- for type in shop.enabled_payment_types -%}
               {{ type | payment_type_svg_tag: class: 'payment-icon' }}
             {%- endfor -%}
           </div>
         {%- endif -%}
+        {%- render 'locale-switcher', id: 'ftr', modifier: 'footer' -%}
       </div>
 
       {%- for block in section.blocks -%}

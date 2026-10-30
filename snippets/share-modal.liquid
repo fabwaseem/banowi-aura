@@ -55,13 +55,13 @@
 >
   <div class="modal__scrim"></div>
   <div class="modal__card share-card">
-    <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close">
+    <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="{{ 'aura.general.close' | t }}">
       {%- render 'icon', name: 'close', size: 16 -%}
     </button>
 
     <div class="share">
-      <p class="share__eyebrow">Share</p>
-      <h2 class="share__title" id="share-modal-title">Send this to someone</h2>
+      <p class="share__eyebrow">{{ 'aura.share.share' | t }}</p>
+      <h2 class="share__title" id="share-modal-title">{{ 'aura.share.title' | t }}</h2>
 
       <div class="share__preview">
         {%- if s_media != blank -%}
@@ -102,7 +102,7 @@
         </a>
       </div>
 
-      <p class="share__label">Or copy the link</p>
+      <p class="share__label">{{ 'aura.share.or_copy' | t }}</p>
       <div class="share__link">
         <span class="share__link-icon" aria-hidden="true">{%- render 'icon', name: 'link', size: 15 -%}</span>
         <input
@@ -115,7 +115,7 @@
         >
         <button class="share__copy" type="button" data-share-copy>
           <span class="share__copy-check" aria-hidden="true">{%- render 'icon', name: 'check', size: 14 -%}</span>
-          <span data-copy-label>Copy</span>
+          <span data-copy-label>{{ 'aura.share.copy' | t }}</span>
         </button>
       </div>
 

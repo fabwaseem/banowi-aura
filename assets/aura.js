@@ -306,7 +306,7 @@
       }
       if (atc) {
         atc.disabled = !v.available;
-        if (atcLabel) atcLabel.textContent = v.available ? (atc.dataset.labelAdd || 'Add to cart') : 'Sold out';
+        if (atcLabel) atcLabel.textContent = v.available ? (atc.dataset.labelAdd || 'Add to cart') : (window.Aura?.i18n?.soldOut || 'Sold out');
       }
       if (isMain) {
         if (v.featured_media && window.AuraGallery) window.AuraGallery.show(v.featured_media.id);

@@ -7,19 +7,25 @@
     "faq": {
       "type": "faq",
       "blocks": {
-        "f1": { "type": "question", "settings": {} },
+        "f1": {
+          "type": "question",
+          "settings": {
+            "question": "Do you offer cash on delivery?",
+            "answer": "<p>Yes — cash on delivery is available across Pakistan. You pay the courier when the parcel arrives.</p>"
+          }
+        },
         "f2": {
           "type": "question",
           "settings": {
             "question": "How long does delivery take?",
-            "answer": "<p>Most orders arrive in 2–5 working days. You get a tracking number as soon as the parcel is picked up.</p>"
+            "answer": "<p>Most orders arrive in 3–7 days. Delivery is free on all orders across Pakistan. You get a tracking number as soon as the parcel is picked up.</p>"
           }
         },
         "f3": {
           "type": "question",
           "settings": {
             "question": "Can I return something?",
-            "answer": "<p>Yes, within 7 days of delivery as long as the item is unused and in its packaging.</p>"
+            "answer": "<p>Yes, within 5 days of delivery as long as the item is unused and in its packaging. The customer pays return shipping.</p>"
           }
         },
         "f4": {
@@ -30,9 +36,20 @@
           }
         }
       },
-      "block_order": ["f1", "f2", "f3", "f4"],
-      "settings": { "eyebrow": "Good to know", "title": "Questions, answered" }
+      "block_order": [
+        "f1",
+        "f2",
+        "f3",
+        "f4"
+      ],
+      "settings": {
+        "eyebrow": "Good to know",
+        "title": "Questions, answered"
+      }
     }
   },
-  "order": ["main", "faq"]
+  "order": [
+    "main",
+    "faq"
+  ]
 }

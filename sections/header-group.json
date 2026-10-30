@@ -69,7 +69,28 @@
         "nav_open_on": "hover",
         "search_placeholder": "Search products…",
         "show_wishlist": true
-      }
+      },
+      "blocks": {
+        "mega_shop": {
+          "type": "mega",
+          "settings": {
+            "match_url": "/collections/all",
+            "menu_title": "Shop",
+            "layout": "menu_tiles",
+            "columns_count": 4,
+            "flat_style": "tiles",
+            "show_counts": false,
+            "products_heading": "Featured",
+            "products": [
+              "dory-chopper-manual-pull-vegetable-chopper-large",
+              "pump-chopper-2-litre-push-vegetable-chopper"
+            ]
+          }
+        }
+      },
+      "block_order": [
+        "mega_shop"
+      ]
     }
   },
   "order": [

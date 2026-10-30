@@ -80,53 +80,6 @@
         "type": "compare-drawer",
         "settings": {}
       },
-      "newsletter-popup": {
-        "type": "newsletter-popup",
-        "settings": {
-          "enabled": false,
-          "eyebrow": "Welcome offer",
-          "title": "10% off your first order",
-          "text": "<p>Drop your email and we'll send the code straight away. One email a week, no noise.</p>",
-          "placeholder": "you@email.com",
-          "button_label": "Get the code",
-          "success_text": "You are in — check your inbox.",
-          "dismiss_label": "No thanks, I’ll pay full price",
-          "show_whatsapp": true,
-          "whatsapp_label": "Get it on WhatsApp",
-          "whatsapp_message": "Hi! Send me the welcome offer please.",
-          "delay": 12,
-          "exit_intent": true,
-          "show_mobile": true,
-          "remember_days": 14
-        }
-      },
-      "promo-popup": {
-        "type": "promo-popup",
-        "settings": {
-          "enabled": false,
-          "eyebrow": "This week only",
-          "title": "Rs 500 off orders over Rs 4,000",
-          "text": "<p>Stock up and save. Applies automatically at checkout.</p>",
-          "layout": "split",
-          "code": "",
-          "code_label": "Use code",
-          "ends_at": "",
-          "expired_text": "This offer has ended",
-          "cta_label": "Shop the offer",
-          "cta_link": "",
-          "dismiss_label": "No thanks",
-          "show_whatsapp": false,
-          "whatsapp_label": "Order on WhatsApp",
-          "whatsapp_message": "Hi! I would like to use the current offer please.",
-          "pages": "all",
-          "delay": 15,
-          "scroll_percent": 45,
-          "exit_intent": false,
-          "show_mobile": true,
-          "remember_days": 7,
-          "memory_key": "v1"
-        }
-      },
       "social-proof": {
         "type": "social-proof",
         "settings": {
@@ -141,7 +94,7 @@
           "duration": 6,
           "snooze": 30,
           "hook_1": "🔥 Trending now",
-          "hook_2": "⭐ Customer favourite",
+          "hook_2": "🚚 Free delivery across Pakistan",
           "hook_3": "🚚 Cash on delivery"
         }
       }

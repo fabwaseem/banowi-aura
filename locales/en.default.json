@@ -48,5 +48,83 @@
       "title": "Gift card",
       "subtext": "Here's your gift card"
     }
+  },
+  "aura": {
+    "general": {
+      "skip": "Skip to content",
+      "close": "Close",
+      "quick_view": "Quick view",
+      "language": "Language",
+      "go": "Go",
+      "home": "Home",
+      "shop_all": "Shop all products",
+      "ask_whatsapp": "Ask on WhatsApp"
+    },
+    "header": {
+      "menu": "Menu",
+      "open_menu": "Open menu",
+      "close_menu": "Close menu",
+      "open_cart": "Open cart",
+      "wishlist": "Wishlist",
+      "account": "Account",
+      "featured": "Featured"
+    },
+    "footer": {
+      "payments": "Accepted payment methods"
+    },
+    "cart": {
+      "fix": "Let's fix that.",
+      "browse": "Browse what everyone is loving right now.",
+      "browse_cod": "Browse what everyone is loving right now — cash on delivery, nationwide.",
+      "close": "Close cart"
+    },
+    "product": {
+      "share": "Share this product",
+      "description": "Description",
+      "reviews": "Reviews",
+      "info": "Product information",
+      "only_left_html": "Only <strong class=\"num\">{{ count }}</strong> left in stock",
+      "in_stock": "In stock and ready to ship",
+      "out_of_stock": "Out of stock right now",
+      "notify_wa": "Notify me on WhatsApp"
+    },
+    "delivery": {
+      "estimated": "Estimated delivery",
+      "window": "{{ lo }}–{{ hi }} working days",
+      "cutoff": "Order before {{ cutoff }}:00 for same-day dispatch",
+      "ships_tomorrow": "Ordered now, this ships tomorrow morning",
+      "cutoff_today": "Order within today's %CUTOFF%:00 cut-off for same-day dispatch"
+    },
+    "share": {
+      "share": "Share",
+      "title": "Send this to someone",
+      "or_copy": "Or copy the link",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
+    "ask": {
+      "send": "Send question",
+      "or_message": "or message us"
+    },
+    "login": {
+      "welcome": "Welcome back",
+      "signin_sub": "Sign in to track orders, save your wishlist and check out faster.",
+      "register_title": "Create your account",
+      "register_sub": "One account for orders, addresses and your saved list.",
+      "sign_in": "Sign in",
+      "create": "Create account",
+      "with_shop": "Continue with Shop",
+      "with_google": "Continue with Google",
+      "with_apple": "Continue with Apple",
+      "with_facebook": "Continue with Facebook",
+      "or_email": "or use your email",
+      "forgot": "Forgot your password?",
+      "first": "First name",
+      "last": "Last name",
+      "email": "Email",
+      "password": "Password",
+      "min5": "At least 5 characters",
+      "agree_html": "By creating an account you agree to our\n            <a href=\"{{ terms_url }}\">terms</a> and\n            <a href=\"{{ privacy_url }}\">privacy policy</a>."
+    }
   }
 }

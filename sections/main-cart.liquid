@@ -7,11 +7,11 @@
   <div class="container">
     {%- if cart.item_count == 0 -%}
       <div class="card empty-state">
-        <span class="chip chip--lime">Your cart is empty</span>
-        <h1>Let's fix that.</h1>
-        <p>Browse what everyone is loving right now — cash on delivery, nationwide.</p>
+        <span class="chip chip--lime">{{ 'cart.general.empty' | t }}</span>
+        <h1>{{ 'aura.cart.fix' | t }}</h1>
+        <p>{{ 'aura.cart.browse_cod' | t }}</p>
         <a class="cta" href="{{ routes.all_products_collection_url }}">
-          Shop all products
+          {{ 'aura.general.shop_all' | t }}
           <span class="arrow-btn">{% render 'icon', name: 'arrow-up-right', size: 15 %}</span>
         </a>
       </div>
@@ -19,7 +19,7 @@
       <div class="sec-head">
         <div>
           <span class="chip">{{ cart.item_count }} item{% if cart.item_count != 1 %}s{% endif %}</span>
-          <h1 class="sec-head__title">Your cart</h1>
+          <h1 class="sec-head__title">{{ 'cart.general.title' | t }}</h1>
         </div>
         <a class="sec-head__link arrow-hover" href="{{ routes.all_products_collection_url }}">
           Keep shopping
@@ -93,7 +93,7 @@
             {%- endfor -%}
           {%- endif -%}
           <div class="cart-summary__row">
-            <span>Subtotal</span>
+            <span>{{ 'cart.general.subtotal' | t }}</span>
             <strong class="num">{{ cart.total_price | money }}</strong>
           </div>
           <p class="cart-summary__note">Shipping and discount codes are calculated at checkout.</p>

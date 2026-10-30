@@ -36,9 +36,11 @@
   assign is_mega = false
   if layout == 'collections' and block.settings.collections != blank
     assign is_mega = true
-  elsif layout == 'spotlight'
+  elsif layout == 'spotlight' or layout == 'menu_tiles'
     assign is_mega = true
   elsif group_count > 0
+    assign is_mega = true
+  elsif block != blank and block.settings.products != blank
     assign is_mega = true
   elsif has_promo and block != blank
     assign is_mega = true
@@ -156,6 +158,61 @@
                 </span>
               </a>
             {%- endfor -%}
+
+          {%- when 'menu_tiles' -%}
+            <div class="mega-col mega-col--tiles">
+              <div class="mega-tiles">
+                {%- for child in link.links -%}
+                  {%- liquid
+                    assign c_img = null
+                    if child.type == 'collection_link'
+                      assign c_img = child.object.featured_image | default: child.object.products.first.featured_image
+                    elsif child.type == 'catalog_link' or child.url contains '/collections/all'
+                      assign c_img = collections.all.products.first.featured_image
+                    elsif child.object.featured_image
+                      assign c_img = child.object.featured_image
+                    endif
+                  -%}
+                  <a class="mega-tile" href="{{ child.url }}"{% if child.current %} aria-current="page"{% endif %}>
+                    <span class="mega-tile__media">
+                      {%- if c_img -%}
+                        {{ c_img | image_url: width: 400 | image_tag: loading: 'lazy', widths: '200,400', sizes: '200px', alt: '' }}
+                      {%- else -%}
+                        {{ 'collection-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                      {%- endif -%}
+                    </span>
+                    <span class="mega-tile__label">
+                      {{- child.title | escape -}}
+                      {%- render 'icon', name: 'arrow-up-right', size: 12 -%}
+                    </span>
+                  </a>
+                {%- endfor -%}
+              </div>
+            </div>
+            {%- if block.settings.products != blank -%}
+              <div class="mega-col mega-col--products">
+                {%- if true -%}
+                  <span class="mega-eyebrow">{{ 'aura.header.featured' | t }}</span>
+                {%- endif -%}
+                <div class="mega-products">
+                  {%- for prod in block.settings.products limit: 3 -%}
+                    <a class="mega-prod" href="{{ prod.url }}">
+                      <span class="mega-prod__media">
+                        {%- if prod.featured_media -%}
+                          {{ prod.featured_media | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120,240', sizes: '64px', alt: '' }}
+                        {%- else -%}
+                          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                        {%- endif -%}
+                      </span>
+                      <span class="mega-prod__body">
+                        <span class="mega-prod__title">{{ prod.title | escape }}</span>
+                        <span class="mega-prod__price num">{{ prod.price | money }}</span>
+                      </span>
+                    </a>
+                  {%- endfor -%}
+                </div>
+              </div>
+            {%- endif -%}
 
           {%- when 'spotlight' -%}
             <div class="mega-col mega-col--links">

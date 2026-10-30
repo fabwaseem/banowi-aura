@@ -43,7 +43,7 @@
   <div id="login-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="login-modal-title">
     <div class="modal__scrim"></div>
     <div class="modal__card modal__card--auth">
-      <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+      <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="{{ 'aura.general.close' | t }}" data-autofocus>
         {%- render 'icon', name: 'close', size: 16 -%}
       </button>
 
@@ -51,13 +51,13 @@
         {%- if settings.login_kicker != blank -%}
           <span class="chip chip--lime">{{ settings.login_kicker | escape }}</span>
         {%- endif -%}
-        <h2 class="authbox__title" id="login-modal-title" data-auth-title>Welcome back</h2>
-        <p class="authbox__sub" data-auth-sub>Sign in to track orders, save your wishlist and check out faster.</p>
+        <h2 class="authbox__title" id="login-modal-title" data-auth-title>{{ 'aura.login.welcome' | t }}</h2>
+        <p class="authbox__sub" data-auth-sub>{{ 'aura.login.signin_sub' | t }}</p>
 
         {%- unless hosted_auth -%}
           <div class="authbox__tabs" role="tablist" aria-label="Account">
-            <button type="button" role="tab" aria-selected="true" data-auth-tab="signin" class="is-active">Sign in</button>
-            <button type="button" role="tab" aria-selected="false" data-auth-tab="register">Create account</button>
+            <button type="button" role="tab" aria-selected="true" data-auth-tab="signin" class="is-active">{{ 'aura.login.sign_in' | t }}</button>
+            <button type="button" role="tab" aria-selected="false" data-auth-tab="register">{{ 'aura.login.create' | t }}</button>
             <span class="authbox__tabs-ink" aria-hidden="true"></span>
           </div>
         {%- endunless -%}
@@ -66,27 +66,27 @@
           <div class="authbox__express">
             {%- if settings.login_show_shop -%}
               <a class="expressbtn" href="{{ settings.login_url_shop | default: hosted }}">
-                {%- render 'icon', name: 'shop-bag', size: 17 -%}<span>Continue with Shop</span>
+                {%- render 'icon', name: 'shop-bag', size: 17 -%}<span>{{ 'aura.login.with_shop' | t }}</span>
               </a>
             {%- endif -%}
             {%- if settings.login_show_google -%}
               <a class="expressbtn" href="{{ settings.login_url_google | default: hosted }}">
-                {%- render 'icon', name: 'google', size: 17 -%}<span>Continue with Google</span>
+                {%- render 'icon', name: 'google', size: 17 -%}<span>{{ 'aura.login.with_google' | t }}</span>
               </a>
             {%- endif -%}
             {%- if settings.login_show_apple -%}
               <a class="expressbtn" href="{{ settings.login_url_apple | default: hosted }}">
-                {%- render 'icon', name: 'apple', size: 17 -%}<span>Continue with Apple</span>
+                {%- render 'icon', name: 'apple', size: 17 -%}<span>{{ 'aura.login.with_apple' | t }}</span>
               </a>
             {%- endif -%}
             {%- if settings.login_show_facebook -%}
               <a class="expressbtn" href="{{ settings.login_url_facebook | default: hosted }}">
-                {%- render 'icon', name: 'facebook', size: 17 -%}<span>Continue with Facebook</span>
+                {%- render 'icon', name: 'facebook', size: 17 -%}<span>{{ 'aura.login.with_facebook' | t }}</span>
               </a>
             {%- endif -%}
           </div>
           {%- unless hosted_auth and any_express == false -%}
-            <div class="authbox__or"><span>or use your email</span></div>
+            <div class="authbox__or"><span>{{ 'aura.login.or_email' | t }}</span></div>
           {%- endunless -%}
         {%- endif -%}
 
@@ -108,11 +108,11 @@
           {%- form 'customer_login', novalidate: 'novalidate', class: 'authbox__form' -%}
             <input type="hidden" name="return_to" value="" data-auth-return>
             <div class="field">
-              <label for="lm-email">Email</label>
+              <label for="lm-email">{{ 'aura.login.email' | t }}</label>
               <input class="input" id="lm-email" type="email" name="customer[email]" autocomplete="email" required placeholder="you@example.com">
             </div>
             <div class="field">
-              <label for="lm-pass">Password</label>
+              <label for="lm-pass">{{ 'aura.login.password' | t }}</label>
               <input class="input" id="lm-pass" type="password" name="customer[password]" autocomplete="current-password" required placeholder="••••••••">
             </div>
             <button class="btn btn--lime btn--lg btn--full" type="submit">
@@ -120,7 +120,7 @@
             </button>
           {%- endform -%}
           <p class="authbox__aux">
-            <a href="{{ routes.account_recover_url | default: '/account/login#recover' }}">Forgot your password?</a>
+            <a href="{{ routes.account_recover_url | default: '/account/login#recover' }}">{{ 'aura.login.forgot' | t }}</a>
           </p>
         </div>
 
@@ -129,21 +129,21 @@
           {%- form 'create_customer', novalidate: 'novalidate', class: 'authbox__form' -%}
             <div class="authbox__row">
               <div class="field">
-                <label for="lm-first">First name</label>
+                <label for="lm-first">{{ 'aura.login.first' | t }}</label>
                 <input class="input" id="lm-first" type="text" name="customer[first_name]" autocomplete="given-name">
               </div>
               <div class="field">
-                <label for="lm-last">Last name</label>
+                <label for="lm-last">{{ 'aura.login.last' | t }}</label>
                 <input class="input" id="lm-last" type="text" name="customer[last_name]" autocomplete="family-name">
               </div>
             </div>
             <div class="field">
-              <label for="lm-remail">Email</label>
+              <label for="lm-remail">{{ 'aura.login.email' | t }}</label>
               <input class="input" id="lm-remail" type="email" name="customer[email]" autocomplete="email" required placeholder="you@example.com">
             </div>
             <div class="field">
-              <label for="lm-rpass">Password</label>
-              <input class="input" id="lm-rpass" type="password" name="customer[password]" autocomplete="new-password" required placeholder="At least 5 characters">
+              <label for="lm-rpass">{{ 'aura.login.password' | t }}</label>
+              <input class="input" id="lm-rpass" type="password" name="customer[password]" autocomplete="new-password" required placeholder="{{ 'aura.login.min5' | t }}">
             </div>
             {%- if settings.login_marketing_optin -%}
               <label class="authbox__check">
@@ -152,13 +152,11 @@
               </label>
             {%- endif -%}
             <button class="btn btn--lg btn--full" type="submit">
-              Create account {%- render 'icon', name: 'arrow-right', size: 15 -%}
+              {{ 'aura.login.create' | t }} {%- render 'icon', name: 'arrow-right', size: 15 -%}
             </button>
           {%- endform -%}
           <p class="authbox__aux">
-            By creating an account you agree to our
-            <a href="{{ settings.login_terms_url | default: '/policies/terms-of-service' }}">terms</a> and
-            <a href="{{ settings.login_privacy_url | default: '/policies/privacy-policy' }}">privacy policy</a>.
+            {%- assign _tu = settings.login_terms_url | default: '/policies/terms-of-service' -%}{%- assign _pu = settings.login_privacy_url | default: '/policies/privacy-policy' -%}{{ 'aura.login.agree_html' | t: terms_url: _tu, privacy_url: _pu }}
           </p>
         </div>
         {%- endif -%}

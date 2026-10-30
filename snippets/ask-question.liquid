@@ -72,7 +72,7 @@
           {%- endcomment -%}
           <input type="hidden" data-askq-context value="{{ product.title | escape }} — {{ shop.url }}{{ product.url }}">
           <button class="btn btn--lime btn--lg btn--full" type="submit">
-            Send question {%- render 'icon', name: 'arrow-right', size: 15 -%}
+            {{ 'aura.ask.send' | t }} {%- render 'icon', name: 'arrow-right', size: 15 -%}
           </button>
         {%- endform -%}
 
@@ -80,9 +80,9 @@
           {%- capture q_msg -%}Hi {{ shop.name }}! I have a question about *{{ product.title }}*.
 Link: {{ shop.url }}{{ product.url }}{%- endcapture -%}
           {%- capture q_href -%}{%- render 'whatsapp-url', message: q_msg -%}{%- endcapture -%}
-          <div class="authbox__or"><span>or message us</span></div>
+          <div class="authbox__or"><span>{{ 'aura.ask.or_message' | t }}</span></div>
           <a class="btn btn--wa btn--full" href="{{ q_href | strip }}" target="_blank" rel="noopener noreferrer">
-            {%- render 'icon', name: 'whatsapp', size: 16 -%} Ask on WhatsApp
+            {%- render 'icon', name: 'whatsapp', size: 16 -%} {{ 'aura.general.ask_whatsapp' | t }}
           </a>
         {%- endif -%}
       </div>

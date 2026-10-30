@@ -4,8 +4,8 @@
   <div class="drawer__panel">
     <div id="cart-drawer-root" style="display: contents">
       <div class="drawer__head">
-        <span class="drawer__title">Your cart <span style="color: var(--ink-2); font-size: 14px">({{ cart.item_count }})</span></span>
-        <button class="icon-btn icon-btn--line" type="button" data-drawer-close aria-label="Close cart" data-autofocus>
+        <span class="drawer__title">{{ 'cart.general.title' | t }} <span style="color: var(--ink-2); font-size: 14px">({{ cart.item_count }})</span></span>
+        <button class="icon-btn icon-btn--line" type="button" data-drawer-close aria-label="{{ 'aura.cart.close' | t }}" data-autofocus>
           {%- render 'icon', name: 'close', size: 16 -%}
         </button>
       </div>
@@ -13,10 +13,10 @@
       <div class="drawer__body">
         {%- if cart.item_count == 0 -%}
           <div class="empty-state" style="padding: 40px 10px">
-            <span class="chip chip--lime">Your cart is empty</span>
-            <h2 style="font-size: 24px">Let's fix that.</h2>
-            <p>Browse what everyone is loving right now.</p>
-            <a class="btn" href="{{ routes.all_products_collection_url }}" data-drawer-close>Shop all products</a>
+            <span class="chip chip--lime">{{ 'cart.general.empty' | t }}</span>
+            <h2 style="font-size: 24px">{{ 'aura.cart.fix' | t }}</h2>
+            <p>{{ 'aura.cart.browse' | t }}</p>
+            <a class="btn" href="{{ routes.all_products_collection_url }}" data-drawer-close>{{ 'aura.general.shop_all' | t }}</a>
           </div>
         {%- else -%}
           {%- if section.settings.free_shipping_min > 0 -%}
@@ -139,7 +139,7 @@
       {%- if cart.item_count > 0 -%}
         <div class="drawer__foot">
           <div class="cart-summary__row" style="margin-bottom: 12px">
-            <span>Subtotal</span>
+            <span>{{ 'cart.general.subtotal' | t }}</span>
             <strong class="num">{{ cart.total_price | money }}</strong>
           </div>
           <p class="cart-summary__note" style="margin-bottom: 14px">Shipping and discounts calculated at checkout.</p>

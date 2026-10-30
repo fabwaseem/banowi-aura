@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}">
+<html lang="{{ request.locale.iso_code }}"{% if request.locale.iso_code == 'ur' %} dir="rtl"{% endif %}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -50,8 +50,14 @@
       }
     </style>
 
+    {%- if request.locale.iso_code == 'ur' -%}
+      <link rel="preconnect" href="https://fonts.googleapis.com">
+      <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+      <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;600;700&display=swap">
+    {%- endif -%}
     {{ 'aura.css' | asset_url | stylesheet_tag: preload: true }}
     {{ 'aura-plus.css' | asset_url | stylesheet_tag }}
+    {%- if request.locale.iso_code == 'ur' -%}{{ 'aura-rtl.css' | asset_url | stylesheet_tag }}{%- endif -%}
     <script src="{{ 'aura.js' | asset_url }}" defer></script>
     <script src="{{ 'aura-plus.js' | asset_url }}" defer></script>
     <script>
@@ -59,7 +65,19 @@
         moneyFormat: {{ shop.money_format | json }},
         rootUrl: {{ routes.root_url | json }},
         afterAdd: {{ settings.action_after_atc | default: 'drawer' | json }},
-        addedText: {{ settings.action_after_atc_text | default: 'Added to cart' | json }}
+        addedText: {{ settings.action_after_atc_text | default: 'Added to cart' | json }},
+        i18n: {
+          addToCart: {{ 'products.product.add_to_cart' | t | json }},
+          soldOut: {{ 'products.product.sold_out' | t | json }},
+          signinTitle: {{ 'aura.login.welcome' | t | json }},
+          signinSub: {{ 'aura.login.signin_sub' | t | json }},
+          registerTitle: {{ 'aura.login.register_title' | t | json }},
+          registerSub: {{ 'aura.login.register_sub' | t | json }},
+          shipsTomorrow: {{ 'aura.delivery.ships_tomorrow' | t | json }},
+          cutoffToday: {{ 'aura.delivery.cutoff_today' | t | json }},
+          copy: {{ 'aura.share.copy' | t | json }},
+          copied: {{ 'aura.share.copied' | t | json }}
+        }
       };
 
       /* Arm the reveal animations before first paint — deferred scripts run
@@ -84,7 +102,7 @@
     data-customer="{% if customer %}true{% else %}false{% endif %}"
     {% if request.page_type == 'product' %}data-product-handle="{{ product.handle }}"{% endif %}
   >
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{{ 'aura.general.skip' | t }}</a>
 
     {% sections 'header-group' %}
 
@@ -97,14 +115,12 @@
     {% section 'cart-drawer' %}
     {% section 'mobile-dock' %}
     {% section 'compare-drawer' %}
-    {% section 'newsletter-popup' %}
-    {% section 'promo-popup' %}
     {% section 'social-proof' %}
 
-    <div id="quick-view-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Quick view">
+    <div id="quick-view-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="{{ 'aura.general.quick_view' | t }}">
       <div class="modal__scrim"></div>
       <div class="modal__card">
-        <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="Close" data-autofocus>
+        <button class="icon-btn icon-btn--line modal__close" type="button" data-drawer-close aria-label="{{ 'aura.general.close' | t }}" data-autofocus>
           {%- render 'icon', name: 'close', size: 16 -%}
         </button>
         <div data-modal-body></div>
