@@ -7,7 +7,7 @@
   <div class="container">
     <div class="duo duo--wide" style="align-items: start">
       <div class="card" style="padding: clamp(24px, 3.4vw, 44px); display: flex; flex-direction: column; gap: 16px">
-        <span class="chip chip--lime">{{ section.settings.eyebrow | default: 'aura.contact.say_hello' | t | escape }}</span>
+        <span class="chip chip--lime">{%- assign say_hello = 'aura.contact.say_hello' | t -%}{%- if section.settings.eyebrow == blank or section.settings.eyebrow == 'Say hello' -%}{{ say_hello | escape }}{%- else -%}{{ section.settings.eyebrow | escape }}{%- endif -%}</span>
         <h1 style="font-size: clamp(28px, 3.6vw, 46px)">{{ page.title | escape }}</h1>
         {%- if page.content != blank -%}
           <div class="rte">{{ page.content }}</div>
