@@ -39,7 +39,9 @@
                 if b.type == 'mega'
                   assign have = b.settings.menu_title | downcase | strip
                   assign by_url = false
-                  echo '<!-- mega-dbg ' | append: link.url | append: '|' | append: link.type | append: '|' | append: b.settings.match_url | append: '|' | append: routes.root_url | append: ' -->'
+                  if link.type == 'catalog_link' and link.links.size > 0
+                    assign by_url = true
+                  endif
                   if b.settings.match_url != blank
                     assign link_path = link.url | remove_first: routes.root_url | prepend: '/' | replace: '//', '/'
                     assign match_path = b.settings.match_url | strip

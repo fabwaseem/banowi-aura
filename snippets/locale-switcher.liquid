@@ -1,35 +1,54 @@
 {%- comment -%}
-  Small language switcher (English / اردو). Renders only when the store has
-  more than one published language. Submits the localization form, so it works
-  without JS; the inline onchange just submits on select.
+  Language picker (English / اردو): a theme-styled pill button that opens a
+  small panel. Each option submits the localization form with locale_code.
+  Works without JS: the panel is a <details> element, options are submit buttons.
 
   Accepts:
-  - id:       {String} unique suffix for the form/select ids
+  - id:       {String} unique suffix
   - modifier: {String} header | drawer | footer
 {%- endcomment -%}
 {%- if localization.available_languages.size > 1 -%}
-  {%- assign ls_id = 'locale-form-' | append: id -%}
-  {%- assign ls_class = 'lang-switch lang-switch--' | append: modifier -%}
+  {%- liquid
+    assign ls_id = 'locale-form-' | append: id
+    assign ls_class = 'lang-switch lang-switch--' | append: modifier
+    case localization.language.iso_code
+      when 'ur'
+        assign cur_label = 'اردو'
+      when 'en'
+        assign cur_label = 'English'
+      else
+        assign cur_label = localization.language.endonym_name
+    endcase
+  -%}
   {%- form 'localization', id: ls_id, class: ls_class -%}
-    <label class="sr-only" for="locale-select-{{ id }}">{{ 'aura.general.language' | t }}</label>
-    <span class="lang-switch__icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-    </span>
-    <select id="locale-select-{{ id }}" name="locale_code" class="lang-switch__select" onchange="this.form.submit()">
-      {%- for language in localization.available_languages -%}
-        {%- liquid
-          case language.iso_code
-            when 'ur'
-              assign lang_label = 'اردو'
-            when 'en'
-              assign lang_label = 'English'
-            else
-              assign lang_label = language.endonym_name
-          endcase
-        -%}
-        <option value="{{ language.iso_code }}" lang="{{ language.iso_code }}"{% if language.iso_code == localization.language.iso_code %} selected{% endif %}>{{ lang_label }}</option>
-      {%- endfor -%}
-    </select>
-    <noscript><button type="submit" class="btn btn--sm">{{ 'aura.general.go' | t }}</button></noscript>
+    <details class="lang-switch__details" data-lang-switch>
+      <summary class="lang-switch__btn" aria-haspopup="listbox" aria-expanded="false" aria-label="{{ 'aura.general.language' | t }}: {{ cur_label }}">
+        <svg class="lang-switch__globe" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+        <span class="lang-switch__cur">{{ cur_label }}</span>
+        {%- render 'icon', name: 'chev-down', size: 11 -%}
+      </summary>
+      <div class="lang-switch__panel" role="listbox" aria-label="{{ 'aura.general.language' | t }}">
+        {%- for language in localization.available_languages -%}
+          {%- liquid
+            case language.iso_code
+              when 'ur'
+                assign lang_label = 'اردو'
+              when 'en'
+                assign lang_label = 'English'
+              else
+                assign lang_label = language.endonym_name
+            endcase
+            assign is_cur = false
+            if language.iso_code == localization.language.iso_code
+              assign is_cur = true
+            endif
+          -%}
+          <button type="submit" name="locale_code" value="{{ language.iso_code }}" lang="{{ language.iso_code }}" role="option" class="lang-switch__opt{% if is_cur %} is-current{% endif %}" aria-selected="{{ is_cur }}">
+            <span>{{ lang_label }}</span>
+            {%- if is_cur -%}{%- render 'icon', name: 'check', size: 13 -%}{%- endif -%}
+          </button>
+        {%- endfor -%}
+      </div>
+    </details>
   {%- endform -%}
 {%- endif -%}

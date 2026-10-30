@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}"{% if request.locale.iso_code == 'ur' %} dir="rtl"{% endif %}>
+<html lang="{{ request.locale.iso_code }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -57,7 +57,13 @@
     {%- endif -%}
     {{ 'aura.css' | asset_url | stylesheet_tag: preload: true }}
     {{ 'aura-plus.css' | asset_url | stylesheet_tag }}
-    {%- if request.locale.iso_code == 'ur' -%}{{ 'aura-rtl.css' | asset_url | stylesheet_tag }}{%- endif -%}
+    {%- if request.locale.iso_code == 'ur' -%}
+      <style>
+        html[lang="ur"] body { font-family: "Noto Naskh Arabic", var(--font-body); line-height: 1.75; }
+        html[lang="ur"] h1, html[lang="ur"] h2, html[lang="ur"] h3, html[lang="ur"] h4 { font-family: "Noto Naskh Arabic", var(--font-heading); line-height: 1.5; letter-spacing: 0; }
+        html[lang="ur"] .num, html[lang="ur"] .price { font-family: var(--font-body); }
+      </style>
+    {%- endif -%}
     <script src="{{ 'aura.js' | asset_url }}" defer></script>
     <script src="{{ 'aura-plus.js' | asset_url }}" defer></script>
     <script>

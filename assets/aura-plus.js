@@ -2737,3 +2737,31 @@
 
   window.AuraPlus = { waLink, money, wishlist: { read: wlRead, write: wlWrite }, compare: { read: cpRead, write: cpWrite } };
 })();
+
+/* Language picker: aria-expanded sync, Esc and click-outside close, arrow keys */
+(() => {
+  const all = document.querySelectorAll('[data-lang-switch]');
+  if (!all.length) return;
+  all.forEach((d) => {
+    const btn = d.querySelector('summary');
+    const opts = () => Array.from(d.querySelectorAll('.lang-switch__opt'));
+    d.addEventListener('toggle', () => {
+      btn.setAttribute('aria-expanded', d.open ? 'true' : 'false');
+      if (d.open) {
+        all.forEach((o) => { if (o !== d) o.open = false; });
+        (d.querySelector('.lang-switch__opt.is-current') || opts()[0])?.focus();
+      }
+    });
+    d.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && d.open) { d.open = false; btn.focus(); e.preventDefault(); }
+      if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && d.open) {
+        const list = opts(); const i = list.indexOf(document.activeElement);
+        const n = e.key === 'ArrowDown' ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+        list[n].focus(); e.preventDefault();
+      }
+    });
+  });
+  document.addEventListener('click', (e) => {
+    all.forEach((d) => { if (d.open && !d.contains(e.target)) d.open = false; });
+  });
+})();
