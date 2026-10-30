@@ -23,21 +23,21 @@
           "type": "trust",
           "settings": {
             "icon": "refresh",
-            "text": "7-day returns"
+            "text": "5-day returns"
           }
         },
         "trust_checked": {
           "type": "trust",
           "settings": {
             "icon": "shield",
-            "text": "Checked before dispatch"
+            "text": "Nationwide delivery"
           }
         },
         "shipping": {
           "type": "accordion",
           "settings": {
             "title": "Shipping & returns",
-            "content": "<p>Nationwide delivery in 2–5 working days. 7-day easy returns on unused items in original packaging.</p>"
+            "content": "<p>Nationwide delivery in 3–7 days. 5-day returns on unused items in original packaging; the customer pays return shipping.</p>"
           }
         },
         "ask": {
