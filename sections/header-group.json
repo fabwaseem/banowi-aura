@@ -17,7 +17,7 @@
         "a1": {
           "type": "message",
           "settings": {
-            "text": "Free shipping over Rs 3,000",
+            "text": "Free delivery across Pakistan",
             "icon": "truck",
             "link": "",
             "countdown_to": "",
