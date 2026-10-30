@@ -21,7 +21,7 @@
             "lede_title": "",
             "lede_text": "Dory Chopper — Rs 1,099, delivered free across Pakistan.",
             "cta_label": "Shop Dory Chopper",
-            "cta_link": "",
+            "cta_link": "/products/dory-chopper-manual-pull-vegetable-chopper-large",
             "secondary_label": "",
             "secondary_link": "",
             "show_social": true,
@@ -45,7 +45,7 @@
             "lede_title": "",
             "lede_text": "Pump Chopper 2L — Rs 1,399 with free delivery.",
             "cta_label": "Shop Pump Chopper",
-            "cta_link": "shopify://collections/new-arrivals",
+            "cta_link": "/products/pump-chopper-2-litre-push-vegetable-chopper",
             "secondary_label": "",
             "secondary_link": "",
             "show_social": false,
@@ -69,7 +69,7 @@
             "lede_title": "",
             "lede_text": "Pay cash when it arrives, anywhere in Pakistan.",
             "cta_label": "Shop all products",
-            "cta_link": "shopify://collections/health-beauty",
+            "cta_link": "/collections/all",
             "secondary_label": "",
             "secondary_link": "",
             "show_social": false,
@@ -295,7 +295,7 @@
             "chip": "Free delivery",
             "title": "Dory Chopper — Rs 1,099",
             "subtitle": "Pull, chop, done. Cash on Delivery",
-            "link": "shopify://collections/deals-bundles"
+            "link": "/products/dory-chopper-manual-pull-vegetable-chopper-large"
           }
         },
         "b2": {
@@ -305,7 +305,7 @@
             "chip": "Cash on Delivery",
             "title": "Pump Chopper 2L — Rs 1,399",
             "subtitle": "Free delivery across Pakistan",
-            "link": "shopify://collections/home-kitchen"
+            "link": "/products/pump-chopper-2-litre-push-vegetable-chopper"
           }
         }
       },
