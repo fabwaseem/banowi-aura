@@ -144,7 +144,7 @@
         "c2": {
           "type": "category",
           "settings": {
-            "collection": "tech-electronics",
+            "collection": "kitchen-gadgets",
             "label": "",
             "link": ""
           }
@@ -152,7 +152,7 @@
         "c3": {
           "type": "category",
           "settings": {
-            "collection": "health-beauty",
+            "collection": "choppers",
             "label": "",
             "link": ""
           }
@@ -160,7 +160,7 @@
         "c4": {
           "type": "category",
           "settings": {
-            "collection": "storage-organizers",
+            "collection": "new-arrivals",
             "label": "",
             "link": ""
           }
@@ -168,7 +168,7 @@
         "c5": {
           "type": "category",
           "settings": {
-            "collection": "travel-bags",
+            "collection": "trending",
             "label": "",
             "link": ""
           }
@@ -176,23 +176,7 @@
         "c6": {
           "type": "category",
           "settings": {
-            "collection": "desk-mounts",
-            "label": "",
-            "link": ""
-          }
-        },
-        "c7": {
-          "type": "category",
-          "settings": {
-            "collection": "trending",
-            "label": "",
-            "link": ""
-          }
-        },
-        "c8": {
-          "type": "category",
-          "settings": {
-            "collection": "featured-items",
+            "collection": "deals-bundles",
             "label": "",
             "link": ""
           }
@@ -204,9 +188,7 @@
         "c3",
         "c4",
         "c5",
-        "c6",
-        "c7",
-        "c8"
+        "c6"
       ],
       "settings": {
         "show_images": false,
