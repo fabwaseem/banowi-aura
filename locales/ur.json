@@ -16,7 +16,6 @@
         }
       },
       "general": {
-      "or_email": "یا ای میل کریں",
         "page_title": "چیک آؤٹ"
       },
       "customer_account": {
@@ -175,6 +174,7 @@
   "aura": {
     "general": {
       "skip": "مواد پر جائیں",
+      "or_email": "یا ای میل کریں",
       "close": "بند کریں",
       "quick_view": "فوری جائزہ",
       "language": "زبان",

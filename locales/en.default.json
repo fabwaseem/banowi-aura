@@ -1,6 +1,5 @@
 {
   "general": {
-      "or_email": "or email",
     "meta": {
       "page": "Page",
       "tags": "Tagged"
@@ -53,6 +52,7 @@
   "aura": {
     "general": {
       "skip": "Skip to content",
+      "or_email": "or email",
       "close": "Close",
       "quick_view": "Quick view",
       "language": "Language",
