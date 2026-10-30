@@ -18,6 +18,14 @@
   <meta property="og:image:secure_url" content="https:{{ page_image | image_url: width: 1200 }}">
   <meta property="og:image:width" content="{{ page_image.width }}">
   <meta property="og:image:height" content="{{ page_image.height }}">
+{%- else -%}
+  {%- assign share_img = images['banowi-share.png'] -%}
+  {%- if share_img != blank -%}
+  <meta property="og:image" content="https:{{ share_img | image_url: width: 1200 }}">
+  <meta property="og:image:secure_url" content="https:{{ share_img | image_url: width: 1200 }}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="628">
+  {%- endif -%}
 {%- endif -%}
 {%- if request.page_type == 'product' -%}
   <meta property="og:price:amount" content="{{ product.price | money_without_currency | strip_html }}">

@@ -5,7 +5,7 @@
   "@type": "Organization",
   "name": "Banowi",
   "url": {{ shop.url | append: '/' | json }},
-  {%- if settings.favicon != blank %}"logo": {{ settings.favicon | image_url: width: 512 | prepend: 'https:' | json }},{% endif %}
+  {%- assign org_logo = images['banowi-logo-mark.png'] -%}{%- if org_logo != blank %}"logo": {{ org_logo | image_url: width: 600 | prepend: 'https:' | json }},{% endif %}
   "email": "hello@banowi.com",
   "contactPoint": [{
     "@type": "ContactPoint",

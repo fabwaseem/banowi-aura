@@ -542,6 +542,8 @@ p { text-wrap: pretty; }
 }
 .header__logo { display: inline-flex; align-items: center; flex: none; }
 .header__logo img { max-height: 40px; width: auto; }
+.header__logo { gap: 8px; }
+@media (max-width: 749px) { .header__logo img { max-height: 32px; } }
 .header__logo .logo-text {
   font-family: var(--font-heading);
   font-size: 24px;

@@ -68,7 +68,8 @@
         "nav_style": "auto",
         "nav_open_on": "hover",
         "search_placeholder": "Search products…",
-        "show_wishlist": true
+        "show_wishlist": true,
+        "logo": "shopify://shop_images/banowi-logo-mark.png"
       },
       "blocks": {
         "mega_shop": {
