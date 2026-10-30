@@ -24,9 +24,6 @@
   if has_desc
     assign total = total | plus: 1
   endif
-  if settings.reviews_enable
-    assign total = total | plus: 1
-  endif
 -%}
 {%- if total > 0 -%}
   {%- if layout == 'tabs' -%}
@@ -50,19 +47,6 @@
             {{ b.settings.title | escape }}
           </button>
         {%- endfor -%}
-        {%- if settings.reviews_enable -%}
-          <button
-            type="button"
-            role="tab"
-            id="{{ uid }}-t-reviews"
-            aria-controls="{{ uid }}-p-reviews"
-            aria-selected="{% if total == 1 %}true{% else %}false{% endif %}"
-            class="{% if total == 1 %}is-active{% endif %}"
-            data-tab
-          >
-            {{ 'aura.product.reviews' | t }}
-          </button>
-        {%- endif -%}
         <span class="pdp-tabs__ink" aria-hidden="true"></span>
       </div>
 
@@ -85,17 +69,6 @@
             {{ b.settings.content }}
           </div>
         {%- endfor -%}
-        {%- if settings.reviews_enable -%}
-          <div
-            role="tabpanel"
-            id="{{ uid }}-p-reviews"
-            aria-labelledby="{{ uid }}-t-reviews"
-            data-tabpanel
-            {% unless total == 1 %}hidden{% endunless %}
-          >
-            <div id="pdp-reviews">{%- render 'review-widget', product: product -%}</div>
-          </div>
-        {%- endif -%}
       </div>
     </div>
   {%- else -%}
@@ -112,12 +85,6 @@
           <div class="acc-body rte">{{ b.settings.content }}</div>
         </details>
       {%- endfor -%}
-      {%- if settings.reviews_enable -%}
-        <details id="pdp-reviews">
-          <summary>{{ 'aura.product.reviews' | t }} {% render 'icon', name: 'plus', size: 14 %}</summary>
-          <div class="acc-body">{%- render 'review-widget', product: product -%}</div>
-        </details>
-      {%- endif -%}
     </div>
   {%- endif -%}
 {%- endif -%}

@@ -63,7 +63,6 @@
     <h3 class="pcard__title">
       <a href="{{ product.url }}">{{ product.title | escape }}</a>
     </h3>
-    {%- render 'review-badge', product: product -%}
     <div class="pcard__bottom">
       {%- render 'price', product: product -%}
     </div>

@@ -172,14 +172,6 @@
             "label": "",
             "link": ""
           }
-        },
-        "c6": {
-          "type": "category",
-          "settings": {
-            "collection": "deals-bundles",
-            "label": "",
-            "link": ""
-          }
         }
       },
       "block_order": [
@@ -187,8 +179,7 @@
         "c2",
         "c3",
         "c4",
-        "c5",
-        "c6"
+        "c5"
       ],
       "settings": {
         "show_images": false,
