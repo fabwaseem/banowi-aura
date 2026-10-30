@@ -15,39 +15,43 @@
         "slide_1": {
           "type": "slide",
           "settings": {
-            "eyebrow": "Cash on delivery, nationwide",
-            "heading": "Everything your [home] has been waiting for.",
+            "eyebrow": "Free delivery · Cash on Delivery",
+            "heading": "Chop onions in [seconds].",
             "lede_index": "",
             "lede_title": "",
-            "lede_text": "",
-            "cta_label": "Shop all products",
+            "lede_text": "Dory Chopper — Rs 1,099, delivered free across Pakistan.",
+            "cta_label": "Shop Dory Chopper",
             "cta_link": "",
             "secondary_label": "",
             "secondary_link": "",
             "show_social": true,
             "image_style": "banner",
+            "image": "shopify://shop_images/banowi-hero-dory-chopper-desktop.jpg",
+            "image_mobile": "shopify://shop_images/banowi-hero-dory-chopper-mobile.jpg",
             "text_scheme": "dark",
             "overlay": 25,
             "focal_x": 50,
             "focal_y": 50,
-            "float_value": "Fast delivery",
+            "float_value": "Free delivery",
             "float_caption": "All across Pakistan"
           }
         },
         "slide_2": {
           "type": "slide",
           "settings": {
-            "eyebrow": "New this week",
-            "heading": "Fresh [price drops] every week.",
+            "eyebrow": "Cash on Delivery nationwide",
+            "heading": "Push, chop, [done].",
             "lede_index": "",
             "lede_title": "",
-            "lede_text": "",
-            "cta_label": "See the deals",
+            "lede_text": "Pump Chopper 2L — Rs 1,399 with free delivery.",
+            "cta_label": "Shop Pump Chopper",
             "cta_link": "shopify://collections/new-arrivals",
             "secondary_label": "",
             "secondary_link": "",
             "show_social": false,
             "image_style": "banner",
+            "image": "shopify://shop_images/banowi-hero-pump-chopper-desktop.jpg",
+            "image_mobile": "shopify://shop_images/banowi-hero-pump-chopper-mobile.jpg",
             "text_scheme": "dark",
             "overlay": 30,
             "focal_x": 50,
@@ -59,17 +63,19 @@
         "slide_3": {
           "type": "slide",
           "settings": {
-            "eyebrow": "Order in seconds",
-            "heading": "Message us and we'll [do the rest].",
+            "eyebrow": "Free delivery on every order",
+            "heading": "Kitchen gadgets, [delivered free].",
             "lede_index": "",
             "lede_title": "",
-            "lede_text": "",
-            "cta_label": "Browse products",
+            "lede_text": "Pay cash when it arrives, anywhere in Pakistan.",
+            "cta_label": "Shop all products",
             "cta_link": "shopify://collections/health-beauty",
             "secondary_label": "",
             "secondary_link": "",
             "show_social": false,
             "image_style": "banner",
+            "image": "shopify://shop_images/banowi-hero-free-delivery-desktop.jpg",
+            "image_mobile": "shopify://shop_images/banowi-hero-free-delivery-mobile.jpg",
             "text_scheme": "dark",
             "overlay": 30,
             "focal_x": 50,
@@ -285,18 +291,20 @@
         "b1": {
           "type": "banner",
           "settings": {
-            "chip": "New deals",
-            "title": "Fresh price drops",
-            "subtitle": "New offers land every week",
+            "image": "shopify://shop_images/banowi-banner-dory-chopper.jpg",
+            "chip": "Free delivery",
+            "title": "Dory Chopper — Rs 1,099",
+            "subtitle": "Pull, chop, done. Cash on Delivery",
             "link": "shopify://collections/deals-bundles"
           }
         },
         "b2": {
           "type": "banner",
           "settings": {
-            "chip": "Most loved",
-            "title": "The home & kitchen edit",
-            "subtitle": "Small upgrades, big difference",
+            "image": "shopify://shop_images/banowi-banner-pump-chopper.jpg",
+            "chip": "Cash on Delivery",
+            "title": "Pump Chopper 2L — Rs 1,399",
+            "subtitle": "Free delivery across Pakistan",
             "link": "shopify://collections/home-kitchen"
           }
         }
