@@ -1098,11 +1098,16 @@ body:has(.wa-float) .to-top {
    -------------------------------------------------------------------------- */
 .pill-rail {
   position: relative;
+  /* clip the edge fades to the rail's own box: the fades used to reach past
+     the container gutter to the page edge, and an absolutely positioned fade
+     past the rail extends the page's scrollable area — the row then read as
+     cut off at the viewport edge. Clipped, the fade still covers the row's
+     ends exactly where pills scroll underneath it. */
+  overflow: hidden;
   --rail-fade: clamp(40px, 7vw, 84px);
 }
 
-/* The fades sit inside the container, so they need to reach past its gutter to
-   actually meet the page edge — hence the negative inset and matching width. */
+/* The fades sit inside the rail, over the pills at each end. */
 .pill-rail::before,
 .pill-rail::after {
   content: "";

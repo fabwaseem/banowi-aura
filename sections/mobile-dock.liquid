@@ -4,7 +4,7 @@
 -%}
 <nav class="dock" aria-label="Quick navigation">
   <a class="dock__item{% if tpl == 'index' %} is-active{% endif %}" href="{{ routes.root_url }}">
-    {%- render 'icon', name: 'sparkle', size: 19 -%}
+    {%- render 'icon', name: 'home', size: 19 -%}
     Home
   </a>
   {%- comment -%}
@@ -13,7 +13,7 @@
     the destination people actually want.
   {%- endcomment -%}
   <a class="dock__item{% if tpl == 'collection' or tpl == 'list-collections' %} is-active{% endif %}" href="{{ routes.all_products_collection_url }}">
-    {%- render 'icon', name: 'package', size: 19 -%}
+    {%- render 'icon', name: 'store', size: 19 -%}
     Shop
   </a>
   <a class="dock__item{% if tpl == 'search' %} is-active{% endif %}" href="{{ routes.search_url }}" data-search-open>
@@ -29,7 +29,7 @@
     </a>
   {%- endif -%}
   <button class="dock__item" type="button" data-drawer-open="cart-drawer" style="position: relative">
-    {%- render 'icon', name: 'cart', size: 19 -%}
+    {%- render 'icon', name: 'shop-bag', size: 19 -%}
     Cart
     <span class="cart-count num" data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
   </button>

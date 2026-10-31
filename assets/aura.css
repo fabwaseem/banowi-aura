@@ -474,6 +474,9 @@ p { text-wrap: pretty; }
 }
 .pill-form input:focus { outline: none; }
 .pill-form .btn { min-height: 44px; }
+/* very narrow phones: trim the pill button's side padding so the input keeps
+   a usable width instead of the row squeezing past the card */
+@media (max-width: 380px) { .pill-form .btn { padding-inline: 20px; } }
 
 /* quantity stepper */
 .qty {
@@ -544,6 +547,12 @@ p { text-wrap: pretty; }
 .header__logo img { max-height: 40px; width: auto; }
 .header__logo { gap: 8px; }
 @media (max-width: 749px) { .header__logo img { max-height: 32px; } }
+/* very narrow phones: the pill is burger + logo + one icon — shrink the
+   wordmark a touch so the row can never push past the pill */
+@media (max-width: 380px) {
+  .header__logo img { max-height: 28px; }
+  .header__logo .logo-text { font-size: 20px; }
+}
 .header__logo .logo-text {
   font-family: var(--font-heading);
   font-size: 24px;
@@ -1867,6 +1876,10 @@ p { text-wrap: pretty; }
 }
 @media (min-width: 750px) { .news-card { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .news-card__title { font-size: clamp(26px, 3.2vw, 42px); margin: 14px 0 10px; }
+/* grid items default to min-width: auto, which lets a wide child (the form)
+   force the card wider than the viewport — zero it so the card can only ever
+   be as wide as its container and the input shrinks instead */
+.news-card > * { min-width: 0; }
 .news-card__text { color: var(--ink-2); max-width: 46ch; }
 .news-card__note { margin-top: 12px; font-size: 12.5px; color: var(--ink-2); }
 
@@ -1905,7 +1918,12 @@ p { text-wrap: pretty; }
 .footer__hello h2 {
   font-size: clamp(26px, 3.6vw, 48px);
   max-width: 20ch;
+  /* a single long word in the statement must wrap, never push the footer wide */
+  overflow-wrap: anywhere;
 }
+/* same min-width guard as the newsletter card: flex/grid children must be
+   allowed to shrink, or one wide child widens the whole footer */
+.footer__hello > *, .footer__grid > * { min-width: 0; }
 .footer__hello h2 .hl {
   background: linear-gradient(transparent 55%, var(--lime) 55%, var(--lime) 92%, transparent 92%);
 }
@@ -2988,13 +3006,15 @@ p { text-wrap: pretty; }
   display: flex;
   justify-content: space-around;
   align-items: center;
-  padding: 8px 6px;
+  /* same pill geometry as the header pill: 8px vertical inset, 10px sides,
+     the pill radius, and the header pill's floating (scrolled) shadow */
+  padding: 8px 10px;
   background: var(--glass-fill-solid);
   -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
   border: 1px solid var(--glass-line);
   border-radius: var(--radius-pill);
-  box-shadow: var(--glass-edge), var(--shadow-lg);
+  box-shadow: var(--glass-edge), var(--shadow-sm);
 }
 @media (min-width: 750px) { .dock { display: none; } }
 @media (max-width: 749px) {
@@ -3007,7 +3027,7 @@ p { text-wrap: pretty; }
   align-items: center;
   gap: 3px;
   min-width: 56px;
-  padding: 6px 4px;
+  padding: 5px 4px;
   border: 0;
   background: none;
   border-radius: 16px;

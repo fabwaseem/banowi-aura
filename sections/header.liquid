@@ -134,44 +134,15 @@
       </div>
 
       <div class="header__icons">
-        {%- comment -%}
-          Stays an anchor so it still works without JS; aura-plus.js upgrades it
-          to open the overlay instead of navigating.
-        {%- endcomment -%}
-        <a
-          class="icon-btn icon-btn--line"
-          href="{{ routes.search_url }}"
-          aria-label="Search"
-          data-search-open
-          style="display: var(--search-icon-display, none)"
-        >
-          {%- render 'icon', name: 'search', size: 16 -%}
-        </a>
-        {%- if settings.wishlist_enable and section.settings.show_wishlist -%}
-          {%- assign wishlist_url = routes.root_url | append: '/pages/wishlist' | replace: '//', '/' -%}
-          <a class="icon-btn icon-btn--line" href="{{ wishlist_url }}" aria-label="{{ 'aura.header.wishlist' | t }}" style="position: relative">
-            {%- render 'icon', name: 'heart', size: 16 -%}
-            <span class="cart-count num" data-wishlist-count hidden>0</span>
-          </a>
-        {%- endif -%}
         {%- if shop.customer_accounts_enabled -%}
           <a class="icon-btn icon-btn--line" href="{{ routes.account_url }}" aria-label="{{ 'aura.header.account' | t }}">
             {%- render 'icon', name: 'user', size: 16 -%}
           </a>
         {%- endif -%}
-        <button class="icon-btn icon-btn--line" type="button" data-drawer-open="cart-drawer" aria-label="{{ 'aura.header.open_cart' | t }}" style="position: relative">
-          {%- render 'icon', name: 'cart', size: 16 -%}
-          <span class="cart-count num" data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
-        </button>
       </div>
     </header>
   </div>
 </div>
-
-{%- comment -%} mobile search icon only below 750px {%- endcomment -%}
-<style>
-  @media (max-width: 749px) { .header { --search-icon-display: inline-flex; } }
-</style>
 
 <!-- mobile menu drawer -->
 <div id="menu-drawer" class="drawer drawer--left" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
