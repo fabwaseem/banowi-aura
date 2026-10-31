@@ -134,15 +134,58 @@
       </div>
 
       <div class="header__icons">
+        {%- comment -%}
+          Stays an anchor so it still works without JS; aura-plus.js upgrades it
+          to open the overlay instead of navigating.
+        {%- endcomment -%}
+        <a
+          class="icon-btn icon-btn--line"
+          href="{{ routes.search_url }}"
+          aria-label="Search"
+          data-search-open
+          style="display: var(--search-icon-display, none)"
+        >
+          {%- render 'icon', name: 'search', size: 16 -%}
+        </a>
+        {%- if settings.wishlist_enable and section.settings.show_wishlist -%}
+          {%- assign wishlist_url = routes.root_url | append: '/pages/wishlist' | replace: '//', '/' -%}
+          <a class="icon-btn icon-btn--line" href="{{ wishlist_url }}" aria-label="{{ 'aura.header.wishlist' | t }}" style="position: relative">
+            {%- render 'icon', name: 'heart', size: 16 -%}
+            <span class="cart-count num" data-wishlist-count hidden>0</span>
+          </a>
+        {%- endif -%}
         {%- if shop.customer_accounts_enabled -%}
           <a class="icon-btn icon-btn--line" href="{{ routes.account_url }}" aria-label="{{ 'aura.header.account' | t }}">
             {%- render 'icon', name: 'user', size: 16 -%}
           </a>
         {%- endif -%}
+        <button class="icon-btn icon-btn--line" type="button" data-drawer-open="cart-drawer" aria-label="{{ 'aura.header.open_cart' | t }}" style="position: relative">
+          {%- render 'icon', name: 'cart', size: 16 -%}
+          <span class="cart-count num" data-count="{{ cart.item_count }}">{{ cart.item_count }}</span>
+        </button>
       </div>
     </header>
   </div>
 </div>
+
+{%- comment -%}
+  Header search/cart/wishlist live in the floating bottom dock on mobile, so
+  they are hidden below 750px (the dock itself is hidden at >=750px). Desktop
+  keeps the pre-a328165 behavior exactly: cart + wishlist visible; the search
+  anchor keeps its original inline var, which is unset on desktop, so it stays
+  hidden there as before — desktop search is the inline .header__search form,
+  untouched. The old style block that set the var below 750px is deliberately
+  NOT restored: it would re-show the search icon on mobile.
+{%- endcomment -%}
+<style>
+  @media (max-width: 749px) {
+    .header__icons [data-search-open],
+    .header__icons [data-drawer-open="cart-drawer"],
+    .header__icons a[href*="pages/wishlist"] {
+      display: none !important;
+    }
+  }
+</style>
 
 <!-- mobile menu drawer -->
 <div id="menu-drawer" class="drawer drawer--left" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Menu">
