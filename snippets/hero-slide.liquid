@@ -87,17 +87,38 @@
             the browser picked the 900w candidate for a 665 device-px display
             (412px viewport at 1.75 DPR). calc(100vw - 32px) lands on 665, so
             the 700w candidate is picked.
+            Hidden slides ship their artwork deferred (data-src/data-srcset
+            instead of a live src): three eager banners would otherwise all
+            compete for the first-load pipe on slow mobile. The slider JS
+            materializes a slide's artwork when it is about to show, and
+            sweeps the rest in on window load — the active slide is always
+            rendered live, exactly as before.
           {%- endcomment -%}
           <source
             media="(max-width: 749px)"
-            srcset="{{ art_mobile | image_url: width: 700, format: 'webp' }} 700w, {{ art_mobile | image_url: width: 900, format: 'webp' }} 900w, {{ art_mobile | image_url: width: 1200, format: 'webp' }} 1200w"
+            {%- if active -%}
+              srcset="{{ art_mobile | image_url: width: 700, format: 'webp' }} 700w, {{ art_mobile | image_url: width: 900, format: 'webp' }} 900w, {{ art_mobile | image_url: width: 1200, format: 'webp' }} 1200w"
+            {%- else -%}
+              data-srcset="{{ art_mobile | image_url: width: 700, format: 'webp' }} 700w, {{ art_mobile | image_url: width: 900, format: 'webp' }} 900w, {{ art_mobile | image_url: width: 1200, format: 'webp' }} 1200w"
+            {%- endif -%}
             sizes="calc(100vw - 32px)"
           >
-          {{
-            art
-            | image_url: width: 2200, format: 'webp'
-            | image_tag: loading: 'eager', fetchpriority: img_priority, widths: '900,1300,1700,2200', sizes: bg_sizes, alt: art.alt
-          }}
+          {%- if active -%}
+            {{
+              art
+              | image_url: width: 2200, format: 'webp'
+              | image_tag: loading: 'eager', fetchpriority: img_priority, widths: '900,1300,1700,2200', sizes: bg_sizes, alt: art.alt
+            }}
+          {%- else -%}
+            <img
+              data-src="{{ art | image_url: width: 2200, format: 'webp' }}"
+              data-srcset="{{ art | image_url: width: 900, format: 'webp' }} 900w, {{ art | image_url: width: 1300, format: 'webp' }} 1300w, {{ art | image_url: width: 1700, format: 'webp' }} 1700w, {{ art | image_url: width: 2200, format: 'webp' }} 2200w"
+              sizes="{{ bg_sizes }}"
+              loading="eager"
+              fetchpriority="auto"
+              alt="{{ art.alt | escape }}"
+            >
+          {%- endif -%}
         </picture>
       {%- else -%}
         {%- comment -%}
@@ -108,19 +129,34 @@
         <picture>
           <source
             media="(max-width: 749px)"
-            srcset="{{ art_url_mobile }}?width=900 900w, {{ art_url_mobile }}?width=1300 1300w, {{ art_url_mobile }}?width=1700 1700w"
+            {%- if active -%}
+              srcset="{{ art_url_mobile }}?width=900 900w, {{ art_url_mobile }}?width=1300 1300w, {{ art_url_mobile }}?width=1700 1700w"
+            {%- else -%}
+              data-srcset="{{ art_url_mobile }}?width=900 900w, {{ art_url_mobile }}?width=1300 1300w, {{ art_url_mobile }}?width=1700 1700w"
+            {%- endif -%}
             sizes="1300px"
           >
-          <img
-            src="{{ art_url }}?width=2200"
-            srcset="{{ art_url }}?width=900 900w, {{ art_url }}?width=1300 1300w, {{ art_url }}?width=1700 1700w, {{ art_url }}?width=2200 2200w"
-            sizes="{{ bg_sizes }}"
-            width="2062"
-            height="763"
-            loading="eager"
-            fetchpriority="{{ img_priority }}"
-            alt=""
-          >
+          {%- if active -%}
+            <img
+              src="{{ art_url }}?width=2200"
+              srcset="{{ art_url }}?width=900 900w, {{ art_url }}?width=1300 1300w, {{ art_url }}?width=1700 1700w, {{ art_url }}?width=2200 2200w"
+              sizes="{{ bg_sizes }}"
+              width="2062"
+              height="763"
+              loading="eager"
+              fetchpriority="{{ img_priority }}"
+              alt=""
+            >
+          {%- else -%}
+            <img
+              data-src="{{ art_url }}?width=2200"
+              data-srcset="{{ art_url }}?width=900 900w, {{ art_url }}?width=1300 1300w, {{ art_url }}?width=1700 1700w, {{ art_url }}?width=2200 2200w"
+              sizes="{{ bg_sizes }}"
+              loading="eager"
+              fetchpriority="auto"
+              alt=""
+            >
+          {%- endif -%}
         </picture>
       {%- endif -%}
     </div>

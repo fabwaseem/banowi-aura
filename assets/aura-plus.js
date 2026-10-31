@@ -1937,6 +1937,31 @@
     let timer = null;
     let leaveTimer = null;
 
+    /* Hidden slides ship their artwork deferred (data-src/data-srcset, no
+       live src) so three eager banners don't all compete for the first-load
+       pipe on slow mobile. Materialize a slide's artwork before it shows,
+       and sweep the rest in once the page has loaded, so the 6s autoplay
+       always has its image ready. Sources first, then the img src, so the
+       <picture> picks the right candidate the moment it activates. */
+    const materialize = (slide) => {
+      slide.querySelectorAll('source[data-srcset]').forEach((s) => {
+        s.setAttribute('srcset', s.dataset.srcset);
+        s.removeAttribute('data-srcset');
+      });
+      slide.querySelectorAll('img[data-src]').forEach((img) => {
+        if (img.dataset.srcset) img.setAttribute('srcset', img.dataset.srcset);
+        img.setAttribute('src', img.dataset.src);
+        img.removeAttribute('data-src');
+        img.removeAttribute('data-srcset');
+      });
+    };
+
+    if (document.readyState === 'complete') {
+      slides.forEach(materialize);
+    } else {
+      window.addEventListener('load', () => slides.forEach(materialize));
+    }
+
     const paint = (next, reverse) => {
       if (next === index) return;
       const current = slides[index];
@@ -1959,6 +1984,10 @@
       leaveTimer = setTimeout(() => current.classList.remove('is-leaving'), duration + 40);
 
       index = next;
+      /* the incoming slide's artwork may still be deferred — give it a live
+         src before it fades in, so a fast first advance never shows an
+         empty panel */
+      materialize(slides[index]);
       slides[index].classList.add('is-active');
       slides[index].removeAttribute('aria-hidden');
       slides[index].inert = false;
