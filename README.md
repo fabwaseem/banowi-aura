@@ -1,5 +1,8 @@
 # Aura — Banowi's custom Shopify theme
 
+Part of the Banowi family: [Banowi AI Commerce Agent](https://github.com/fabwaseem/banowi-business-manager), [Banowi Commerce](https://github.com/fabwaseem/banowi), the [Aura theme](https://github.com/fabwaseem/banowi-aura) and the [mobile app](https://github.com/fabwaseem/banowi-app).
+
+
 A from-scratch Online Store 2.0 theme with one design language everywhere:
 **sage-porcelain canvas, white bento cards, ink pills, lime highlight, cobalt pop,
 arrow-in-circle motifs.**
@@ -184,3 +187,11 @@ number.
 | `custom.stock_start` | Sold count, when `units_sold` is absent |
 | `custom.offer_ends` | Per-product countdown |
 | `judgeme.badge`, `judgeme.widget`, `judgeme.review_widget_data` | Judge.me reviews (written by the app) |
+
+## License
+
+[MIT](LICENSE)
+
+## Author
+
+Built by [Waseem Anjum](https://fabwaseem.com).
